@@ -168,12 +168,13 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
     if (scene !== landscape.current) {
       landscape.show(scene);
     }
+    // The clock first: the sun and the moon's arc avoids it, so it must be measured with its digits.
+    clock.update(new Date(time));
     sky.render(time, scene, landscape.group, {
       realSky: prefs.realSky,
       exactHeight: prefs.exactHeight,
       textBox: textBox(),
     });
-    clock.update(new Date(time));
   };
 
   const applyLook = () => {
