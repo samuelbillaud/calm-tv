@@ -9,7 +9,7 @@ The time, a landscape that follows the real sky, and only the apps you use.
 [![Demo](https://github.com/samuelbillaud/calm-tv/actions/workflows/demo.yml/badge.svg)](https://github.com/samuelbillaud/calm-tv/actions/workflows/demo.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-[**Try the demo in your browser →**](https://samuelbillaud.github.io/calm-tv/)
+[**Try the demo in your browser →**](https://samuelbillaud.github.io/calm-tv/demo/) · [Website and guides](https://samuelbillaud.github.io/calm-tv/)
 
 English · [Français](README.fr.md)
 
