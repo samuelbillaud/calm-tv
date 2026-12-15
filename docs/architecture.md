@@ -28,11 +28,13 @@ src/
   lib/                  Small shared helpers
     assert.ts           `defined`, `itemAt`, `requireElement`: no non-null assertions
     stats.ts            Median, percentiles, frame rate and dropped frames (pure)
+    apps.ts             Which apps are the user's, short names, local icons (pure)
 
   platform/             Everything that touches the device
     types.ts            The Platform interface
     tizen.ts            Samsung TV implementation (Tizen web APIs)
     demo.ts             Browser implementation, with sample apps and inputs
+    known-apps.ts       Well-known apps: short names, store IDs, Calm TV's own tiles
     tizen-api.d.ts      Typings for the Tizen APIs in use
 
   sky/                  The sky
@@ -65,6 +67,9 @@ src/
 
   styles/               base, sky, home, overlays, motion (keyframes and boot)
 
+public/
+  app-icons/            Your own app icons, named after the app ID (not committed)
+
 tests/
   unit/                 Pure modules, in Node
   browser/              The real interface in Chromium: navigation, popovers, reorder, launch
@@ -94,7 +99,19 @@ exactly when the last tile has landed, on a fast computer as on a slow TV.
 **One arc per day.** The sun and moon's on-screen arc is computed once per day: their height is adjusted so they
 pass above the clock or below the date, while their timing and direction stay real. They never jump during the day.
 
-**A classic script for the TV.** Tizen 7's web engine is Chromium 94. The build targets it, and outputs a single
+**Only the user's apps.** A 2023 TV reports nearly 500 apps, and hundreds of system parts say they can be shown.
+Calm TV keeps the apps from the Samsung store (a package ID of exactly ten letters and digits, Tizen's rule for
+store apps) and the few preinstalled apps people use, listed by ID in `lib/apps.ts`; Samsung pages installed like
+store apps are left out. Store names lose their tagline ("Spotify - Music and Podcasts" → "Spotify"), and
+well-known apps get the name people use ("OQEE by Free" → "Free").
+
+**The best icon available, never an empty tile.** In order: your own icon (`public/app-icons/<app ID>.png`, not
+committed because icons are often brand logos); for a well-known app, Smart Hub's own tile, which the TV keeps in a
+cache by store ID (`/opt/share/webappservice/apps_icon/all/<store ID>/304x304.png`: the official artwork, already
+on the TV, with no request to the internet); the icon the app ships; and if an image cannot be loaded, a tile drawn
+by Calm TV in the brand's colour, or with the app's name.
+
+**A classic script for the TV.** Tizen 7's web engine is Chromium 94 (Tizen 9's is Chromium 120). The build targets it, and outputs a single
 IIFE script without `type="module"`, which is the safest way to load code from a packaged app.
 
 **Never a frozen screen.** The safety net is installed before anything else. If the start fails or the boot does
@@ -104,6 +121,11 @@ only recorded for the diagnostics: an error in a detail must not take down a hom
 **Measured on the TV.** Start-up, key → frame, OK → launch, the frame rate of the animations and the JS memory are
 measured by the app itself and shown in About & diagnostics, so a change can be judged on the real engine. Frames
 are only sampled during the boot and for a second after each key: measuring never keeps the TV busy.
+
+**Costly DOM calls once, and late.** The TV's engine is many times slower than a computer. `getPointAtLength` walks
+an SVG path from its start: each landscape's ground is sampled once, the first time the landscape is shown (start-up
+went from 9.1 s to 2.5 s on a 2023 TV). Some Tizen getters are costly too: `ApplicationInformation.size` measures
+the package on disk, synchronously, and is never read.
 
 **Typed, tested, small.** TypeScript in strict mode (plus `noUncheckedIndexedAccess`), only erasable syntax so Node
 runs the scripts directly, and tests at three levels: pure logic, interface behaviour, and pixels.

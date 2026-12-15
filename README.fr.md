@@ -49,7 +49,7 @@ tu construis toi-même, sous la forme d’une simple appli web Tizen.
 ## État du projet
 
 Calm TV est jeune. L’interface est complète et tourne dans n’importe quel navigateur ; l’intégration TV est en
-cours de validation sur une Samsung Q68C de 2023 (Tizen 7).
+cours de validation sur une Samsung Q68C de 2023 (Tizen 9).
 
 | Sur la TV                                             | État                                                                                          |
 | ----------------------------------------------------- | --------------------------------------------------------------------------------------------- |
@@ -118,7 +118,9 @@ Tout ce que tu voudras probablement changer se trouve dans **[apps/tv/src/config
 - `DEFAULT_FAVORITES` : les applis épinglées au premier lancement ;
 - `INPUT_NAMES` : des noms parlants pour tes entrées (`'HDMI 2': 'Switch'`) ;
 - `SAMSUNG_APPS` : les identifiants des écrans Samsung sur ton modèle ;
-- `CUSTOM_ICONS` : ta propre icône pour n’importe quelle appli.
+- ta propre icône pour n’importe quelle appli : une image nommée d’après son identifiant dans
+  `apps/tv/public/app-icons/` (par exemple `org.tizen.netflix-app.png`). Le dossier n’est pas commité : les icônes
+  sont souvent des logos de marque.
 
 Puis sur la TV, dans **Réglages › Personnaliser l’accueil** : paysage, style et taille de la sélection, position de
 l’horloge, étoiles filantes, ciel en temps réel et hauteur astronomique exacte.

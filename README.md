@@ -49,7 +49,7 @@ Calm TV replaces all of that with a quiet screen that you build yourself, as a r
 ## Project status
 
 Calm TV is young. The interface is complete and runs in any browser; the TV integration is being validated on a
-2023 Samsung Q68C (Tizen 7).
+2023 Samsung Q68C (Tizen 9).
 
 | On the TV                                    | Status                                                                  |
 | -------------------------------------------- | ----------------------------------------------------------------------- |
@@ -118,7 +118,8 @@ Everything you are likely to change lives in **[apps/tv/src/config.ts](apps/tv/s
 - `DEFAULT_FAVORITES`: the apps pinned on first launch;
 - `INPUT_NAMES`: friendly names for your inputs (`'HDMI 2': 'Switch'`);
 - `SAMSUNG_APPS`: the IDs of the Samsung screens on your model;
-- `CUSTOM_ICONS`: your own icon for any app.
+- your own icon for any app: put an image named after its ID in `apps/tv/public/app-icons/` (for example
+  `org.tizen.netflix-app.png`). The folder is not committed: icons are often brand logos.
 
 Then on the TV, in **Settings › Customise home screen**: landscape, focus style and size, clock position, shooting
 stars, real-time sky and exact astronomical height.
