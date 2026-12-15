@@ -104,6 +104,22 @@ anything, then writes `apps/tv/release/tv-probe-<date>.md` with a verdict. This 
 [home-button.md](home-button.md). The report may contain identifiers of your TV (serial number, DUID): remove them
 before sharing it in an issue.
 
+## 7. Report from the TV (optional)
+
+```sh
+pnpm tv:report
+```
+
+When the developer shell and the remote inspector are closed, Calm TV itself tells what the TV's public APIs answer.
+This installs a report build (the normal one, plus network access to your computer and to the TV's local API) and
+writes what it sends to `apps/tv/release/tv-report-<date>.json`: the installed and running apps, the local API's
+answers without what identifies the TV, whether the icons load, then the measures every 20 seconds.
+
+The last step, `perf`, presses keys by itself for about two minutes: it moves along the row and opens and closes
+Applications, with every effect, then without the full-screen blur of Applications, without any blur, without the
+tiles' shadows, and without both. The terminal shows the frame rate of each: leave the remote alone until it
+appears. Run `pnpm tv:package` and `pnpm tv:install` afterwards to go back to the normal build.
+
 ## What works on the TV
 
 | Feature                                 | Tizen API                                            | Status                               |

@@ -5,6 +5,8 @@
  *   pnpm tv:install    install the package on the TV
  *   pnpm tv:run        start it
  *   pnpm tv:probe      read what the TV allows (read only) → release/tv-probe-<date>.md
+ *   pnpm tv:report     install a report build and receive what the TV's public APIs tell
+ *                      → release/tv-report-<date>.json (then tv:package + tv:install to go back)
  *
  * Settings (environment variables, or a .env.local file next to package.json):
  *   TV_IP              IP address of the TV (developer mode must point to this computer)
@@ -24,10 +26,20 @@ import {
   renameSync,
   writeFileSync,
 } from 'node:fs';
-import { homedir } from 'node:os';
+import { createServer } from 'node:http';
+import { homedir, networkInterfaces } from 'node:os';
 import { basename, join } from 'node:path';
 
 import { formatReport, PROBES, summaryLine, toResult, verdict } from './probe.ts';
+import {
+  describePart,
+  hostAddressFor,
+  MAX_REPORT_BYTES,
+  parsePart,
+  REPORT_PORT,
+  reportFileName,
+  reportManifest,
+} from './report.ts';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const DIST = join(ROOT, 'dist');
@@ -47,32 +59,14 @@ const wgt = join(RELEASE, `calm-tv-${version}.wgt`);
 
 const commands: Record<string, () => void> = {
   package() {
-    run('pnpm', ['build']);
-    const manifest = readFileSync(join(ROOT, 'tizen', 'config.xml'), 'utf8').replace(
-      /(<widget[^>]*\sversion=")[^"]*/,
-      `$1${version}`,
-    );
-
-    writeFileSync(join(DIST, 'config.xml'), manifest);
-    copyFileSync(join(ROOT, 'tizen', 'icon.png'), join(DIST, 'icon.png'));
-    run(tizen, ['package', '--type', 'wgt', '--sign', required('TIZEN_PROFILE'), '--', DIST]);
-    const built = readdirSync(DIST).find((file) => file.endsWith('.wgt'));
-
-    if (!built) {
-      fail('Tizen did not produce a .wgt file.');
-    }
-    mkdirSync(RELEASE, { recursive: true });
-    renameSync(join(DIST, built), wgt);
-    console.log(`\n✓ ${wgt}`);
+    buildPackage((manifest) => manifest);
   },
 
   install() {
     if (!existsSync(wgt)) {
       fail(`${wgt} not found. Run "pnpm tv:package" first.`);
     }
-    const target = connect();
-
-    run(tizen, ['install', '--name', basename(wgt), '--target', target, '--', RELEASE]);
+    installPackage(connect());
   },
 
   run() {
@@ -108,7 +102,89 @@ const commands: Record<string, () => void> = {
     writeFileSync(report, formatReport(results, { date, version }));
     console.log(`\n${verdict(results).conclusion}\n\n✓ ${report}`);
   },
+
+  // Builds Calm TV with the report code and the network access it needs, installs it, starts it,
+  // and writes every report it receives. Only public APIs are used: see scripts/report.ts.
+  report() {
+    const host = hostAddressFor(required('TV_IP'), networkInterfaces());
+
+    if (!host) {
+      fail('No network address found on this computer.');
+    }
+    const origin = `http://${host}:${REPORT_PORT}`;
+    const file = join(RELEASE, reportFileName(new Date()));
+    const report: Record<string, unknown> = {};
+
+    process.env.VITE_REPORT_URL = `${origin}/report`;
+    buildPackage((manifest) => reportManifest(manifest, origin));
+    const target = connect();
+
+    createServer((request, response) => {
+      const chunks: Buffer[] = [];
+      let size = 0;
+
+      response.setHeader('Access-Control-Allow-Origin', '*');
+      if (request.method !== 'POST' || request.url !== '/report') {
+        response.writeHead(404).end();
+
+        return;
+      }
+      request.on('data', (chunk: Buffer) => {
+        size += chunk.length;
+        if (size <= MAX_REPORT_BYTES) {
+          chunks.push(chunk);
+        }
+      });
+      request.on('end', () => {
+        const part = size <= MAX_REPORT_BYTES ? parsePart(Buffer.concat(chunks).toString()) : null;
+
+        if (!part) {
+          response.writeHead(400).end();
+
+          return;
+        }
+        report[part.step] = part.data;
+        writeFileSync(file, `${JSON.stringify(report, null, 2)}\n`);
+        response.writeHead(204).end();
+        console.log(`✓ ${new Date().toLocaleTimeString()} · ${describePart(part)}`);
+      });
+    }).listen(REPORT_PORT, '0.0.0.0', () => {
+      installPackage(target);
+      run(tizen, ['run', '--pkgid', APP_ID, '--target', target]);
+      console.log(
+        `\nWaiting for reports on ${origin}, written to ${file}. The steps come 3 s after Calm ` +
+          'TV starts; the last one, "perf", presses keys by itself for about two minutes: leave the ' +
+          'remote alone until it arrives. Then the measures every 20 s. Ctrl+C to ' +
+          'stop, then "pnpm tv:package" and "pnpm tv:install" to go back to the normal build.\n',
+      );
+    });
+  },
 };
+
+/** Builds and signs Calm TV into `wgt`, with the manifest given by `manifest`. */
+function buildPackage(manifest: (xml: string) => string): void {
+  run('pnpm', ['build']);
+  const xml = readFileSync(join(ROOT, 'tizen', 'config.xml'), 'utf8').replace(
+    /(<widget[^>]*\sversion=")[^"]*/,
+    `$1${version}`,
+  );
+
+  writeFileSync(join(DIST, 'config.xml'), manifest(xml));
+  copyFileSync(join(ROOT, 'tizen', 'icon.png'), join(DIST, 'icon.png'));
+  run(tizen, ['package', '--type', 'wgt', '--sign', required('TIZEN_PROFILE'), '--', DIST]);
+  const built = readdirSync(DIST).find((file) => file.endsWith('.wgt'));
+
+  if (!built) {
+    fail('Tizen did not produce a .wgt file.');
+  }
+  mkdirSync(RELEASE, { recursive: true });
+  renameSync(join(DIST, built), wgt);
+  console.log(`\n✓ ${wgt}`);
+}
+
+function installPackage(target: string): void {
+  run(tizen, ['install', '--name', basename(wgt), '--target', target, '--', RELEASE]);
+}
 
 /** Connects sdb to the TV and returns its device name (as listed by `sdb devices`). */
 function connect(): string {

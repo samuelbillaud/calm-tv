@@ -1,0 +1,44 @@
+/**
+ * Report builds only (`pnpm tv:report`): sends what the TV tells about itself to this computer, one
+ * step at a time, then the measures regularly, so they include the moments spent using Calm TV.
+ * Normal builds never contain this code: `VITE_REPORT_URL` is not set for them.
+ */
+
+import type { Metrics } from './metrics.ts';
+import type { Platform } from './platform/index.ts';
+
+import { runPerf } from './perf.ts';
+import { REPORT_STEPS, tvReportStep } from './platform/index.ts';
+
+const FIRST_AFTER_MS = 3000;
+const MEASURES_EVERY_MS = 20_000;
+
+export function startReports(url: string, platform: Platform, metrics: Metrics): void {
+  // A plain-text body is a "simple" request: no preflight, which the TV's web runtime may refuse.
+  const post = (step: string, data: unknown) =>
+    fetch(url, { method: 'POST', body: JSON.stringify({ step, data }) }).catch(() => {});
+  const measures = () =>
+    post('measures', {
+      version: __APP_VERSION__,
+      system: platform.systemInfo(),
+      metrics: metrics.snapshot(),
+      userAgent: navigator.userAgent,
+      sentAt: new Date().toISOString(),
+    });
+
+  setTimeout(async () => {
+    await measures();
+    for (const step of REPORT_STEPS) {
+      // One step after the other on purpose: the first step missing is the one that never ended.
+      // eslint-disable-next-line no-await-in-loop
+      await post(step, await tvReportStep(step)?.catch((error: unknown) => String(error)));
+    }
+    // Last, as it presses keys: the scenarios replayed with and without the costly effects.
+    await post('perf', await runPerf().catch((error: unknown) => String(error)));
+    setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        void measures();
+      }
+    }, MEASURES_EVERY_MS);
+  }, FIRST_AFTER_MS);
+}

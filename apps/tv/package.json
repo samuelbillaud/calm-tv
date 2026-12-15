@@ -24,6 +24,7 @@
     "tv:install": "node scripts/tv.ts install",
     "tv:run": "node scripts/tv.ts run",
     "tv:probe": "node scripts/tv.ts probe",
+    "tv:report": "node scripts/tv.ts report",
     "icons": "node scripts/icons.ts",
     "size": "node scripts/size.ts"
   },

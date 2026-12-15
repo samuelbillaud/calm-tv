@@ -42,6 +42,19 @@ interface TizenApi {
     ): void;
     launch(id: string, success?: () => void, error?: TizenErrorCallback): void;
     getCurrentApplication(): { appInfo: TizenApplicationInformation; hide(): void; exit(): void };
+    /** Missing on older firmware: only checked for by the report build. */
+    addAppStatusChangeListener?: unknown;
+    getAppsUsageInfo?: unknown;
+  };
+  /** Messages between an app and its service; only checked for by the report build. */
+  messageport?: unknown;
+  /** Only used by the report build (needs the filesystem.read privilege). */
+  filesystem?: {
+    listDirectory(
+      path: string,
+      success: (names: string[]) => void,
+      error?: TizenErrorCallback,
+    ): void;
   };
   package: {
     setPackageInfoEventListener(listener: {
@@ -102,6 +115,8 @@ interface WebApis {
     getRealModel(): string;
     getFirmware(): string;
   };
+  /** Only checked for by the report build. */
+  appcommon?: unknown;
 }
 
 declare var tizen: TizenApi | undefined;

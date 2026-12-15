@@ -19,7 +19,7 @@ import { isUserApp, shortName } from '../lib/apps.ts';
 import { KNOWN_APPS, smartHubIcon } from './known-apps.ts';
 
 /** Turns a callback-style Tizen call into a promise. */
-const call = <T>(
+export const call = <T>(
   fn: (success: (value: T) => void, error: (e: { message: string }) => void) => void,
 ): Promise<T> =>
   new Promise((resolve, reject) => {

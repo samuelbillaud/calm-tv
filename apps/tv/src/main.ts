@@ -2,6 +2,7 @@ import { startApp } from './app.ts';
 import { installDevKeys } from './dev.ts';
 import { createMetrics } from './metrics.ts';
 import { detectPlatform, exitApp, isTizen } from './platform/index.ts';
+import { startReports } from './report.ts';
 import { installSafetyNet } from './safety.ts';
 
 import './styles/base.css';
@@ -38,6 +39,9 @@ async function main() {
   safety.booted();
   if (!platform.isTV) {
     installDevKeys(app);
+  }
+  if (import.meta.env.VITE_REPORT_URL && platform.isTV) {
+    startReports(import.meta.env.VITE_REPORT_URL, platform, metrics);
   }
 }
 
