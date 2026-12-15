@@ -42,7 +42,9 @@ describe('popovers', () => {
     await userEvent.keyboard('{ArrowUp}{ArrowRight}{ArrowRight}{ArrowRight}{Enter}');
     await wait(50);
   };
-  const openPopover = () => $('[data-popover]:not(.closing)')?.dataset.popover;
+  // Not `$`: it throws when nothing matches, and the popover is expected to close.
+  const openPopover = () =>
+    document.querySelector<HTMLElement>('[data-popover]:not(.closing)')?.dataset.popover;
 
   it('opens the settings, then "Customise home screen" first', async () => {
     await mount({ time: NOON });
