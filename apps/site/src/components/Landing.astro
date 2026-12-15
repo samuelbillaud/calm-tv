@@ -284,9 +284,9 @@ const screens = { settings, launchpad, sources };
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-    height: 4rem;
-    padding: 0 clamp(1rem, 4vw, 2.5rem);
+    gap: var(--space-4);
+    height: var(--space-16);
+    padding: 0 var(--page-x);
     background: var(--calm-glass);
     backdrop-filter: blur(20px) saturate(160%);
     -webkit-backdrop-filter: blur(20px) saturate(160%);
@@ -314,7 +314,7 @@ const screens = { settings, launchpad, sources };
   .brand {
     display: inline-flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: var(--space-3);
     font-weight: 700;
     font-size: 1.05rem;
     letter-spacing: -0.01em;
@@ -328,11 +328,12 @@ const screens = { settings, launchpad, sources };
   .links {
     display: flex;
     align-items: center;
-    gap: clamp(0.5rem, 1.5vw, 1.25rem);
+    gap: var(--space-2);
   }
 
   /* Text links: an underline on hover, thin and set below the letters. */
   .links > a {
+    padding: var(--space-1) var(--space-2);
     font-size: 0.9rem;
     color: var(--calm-text-muted);
     text-decoration: underline transparent;
@@ -351,8 +352,8 @@ const screens = { settings, launchpad, sources };
   .links > a:focus-visible,
   .brand:focus-visible {
     outline: 2px solid var(--calm-accent);
-    outline-offset: 4px;
-    border-radius: 4px;
+    outline-offset: var(--space-1);
+    border-radius: var(--space-1);
   }
 
   /* The GitHub icon: a ghost button, a round tint on hover, like the toggles beside it. */
@@ -385,7 +386,8 @@ const screens = { settings, launchpad, sources };
   .hero {
     position: relative;
     overflow: hidden;
-    padding: calc(4rem + clamp(3rem, 8vw, 6rem)) clamp(1rem, 4vw, 2.5rem) clamp(3rem, 6vw, 5rem);
+    padding: calc(var(--space-16) + clamp(var(--space-12), 8vw, var(--space-24))) var(--page-x)
+      clamp(var(--space-12), 6vw, var(--space-20));
     color: #fff;
     text-align: center;
     background: linear-gradient(
@@ -472,7 +474,7 @@ const screens = { settings, launchpad, sources };
 
   .lead {
     max-width: 38rem;
-    margin: 1.5rem auto 0;
+    margin: var(--space-6) auto 0;
     font-size: clamp(1.05rem, 2vw, 1.25rem);
     color: rgba(255, 255, 255, 0.84);
   }
@@ -481,15 +483,15 @@ const screens = { settings, launchpad, sources };
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 0.75rem;
-    margin-top: 2rem;
+    gap: var(--space-3);
+    margin-top: var(--space-8);
   }
 
   .button {
     display: inline-flex;
     align-items: center;
-    min-height: 3rem;
-    padding: 0 1.5rem;
+    min-height: var(--space-12);
+    padding: 0 var(--space-6);
     border-radius: var(--calm-radius-pill);
     font-weight: 600;
     text-decoration: none;
@@ -509,7 +511,7 @@ const screens = { settings, launchpad, sources };
 
   .button:focus-visible {
     outline: 3px solid var(--calm-accent);
-    outline-offset: 3px;
+    outline-offset: var(--space-1);
   }
 
   .hero .button:focus-visible {
@@ -541,14 +543,16 @@ const screens = { settings, launchpad, sources };
   /* ---------- The TV: rounded bezel, 16:9, a small stand ---------- */
   .tv {
     position: relative;
+    --bezel: clamp(var(--space-2), 0.9vw, var(--space-3));
+
     max-width: 68rem;
-    margin: clamp(2.5rem, 6vw, 4.5rem) auto 0;
+    margin: clamp(var(--space-10), 6vw, var(--space-16)) auto 0;
   }
 
   .screen {
     position: relative;
     aspect-ratio: 16 / 9;
-    padding: clamp(6px, 0.9vw, 12px);
+    padding: var(--bezel);
     border-radius: clamp(18px, 2.4vw, 32px);
     background: linear-gradient(160deg, #2b2e3d, #0c0d14);
     box-shadow: 0 40px 100px rgba(10, 8, 40, 0.45);
@@ -561,14 +565,14 @@ const screens = { settings, launchpad, sources };
   .stand {
     display: block;
     width: 22%;
-    height: clamp(6px, 0.8vw, 10px);
+    height: var(--space-2);
     margin: 0 auto;
     border-radius: 0 0 var(--calm-radius-sm) var(--calm-radius-sm);
     background: linear-gradient(#1a1c27, #2c2f3e);
   }
 
   figcaption {
-    margin-top: 1rem;
+    margin-top: var(--space-4);
     font-size: 0.9rem;
     opacity: 0.8;
   }
@@ -588,12 +592,12 @@ const screens = { settings, launchpad, sources };
   .section {
     max-width: 75rem;
     margin: 0 auto;
-    padding: clamp(5rem, 10vw, 8rem) clamp(1rem, 4vw, 2.5rem) 0;
+    padding: var(--section-gap) var(--page-x) 0;
   }
 
   .copy {
     max-width: 44rem;
-    margin: 0 auto 3rem;
+    margin: 0 auto var(--space-12);
     text-align: center;
   }
 
@@ -608,7 +612,7 @@ const screens = { settings, launchpad, sources };
 
   .copy p {
     max-width: 65ch;
-    margin: 1rem auto 0;
+    margin: var(--space-4) auto 0;
     font-size: 1.15rem;
     color: var(--calm-text-muted);
   }
@@ -632,9 +636,9 @@ const screens = { settings, launchpad, sources };
   .poster,
   iframe {
     position: absolute;
-    inset: clamp(6px, 0.9vw, 12px);
-    width: calc(100% - 2 * clamp(6px, 0.9vw, 12px));
-    height: calc(100% - 2 * clamp(6px, 0.9vw, 12px));
+    inset: var(--bezel);
+    width: calc(100% - 2 * var(--bezel));
+    height: calc(100% - 2 * var(--bezel));
     border: 0;
     object-fit: cover;
   }
@@ -648,26 +652,26 @@ const screens = { settings, launchpad, sources };
   .split {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-    gap: 2rem clamp(2rem, 6vw, 5rem);
+    gap: var(--space-8) clamp(var(--space-8), 6vw, var(--space-20));
     align-items: start;
   }
 
   .features {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 2.5rem;
+    gap: 0 var(--space-10);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
   .features li {
-    padding: 1.5rem 0 2rem;
+    padding: var(--space-6) 0 var(--space-8);
     border-top: 1px solid var(--calm-hairline);
   }
 
   .features h3 {
-    margin: 0 0 0.4rem;
+    margin: 0 0 var(--space-2);
     font-size: 1.15rem;
     letter-spacing: -0.01em;
   }
@@ -682,21 +686,21 @@ const screens = { settings, launchpad, sources };
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 1.75rem;
+    gap: var(--space-8);
   }
 
   .screen-switch {
     display: inline-flex;
-    gap: 4px;
-    padding: 4px;
+    gap: var(--space-1);
+    padding: var(--space-1);
     border-radius: var(--calm-radius-pill);
     background: var(--calm-accent-soft);
     border: 1px solid var(--calm-hairline);
   }
 
   .screen-switch button {
-    min-height: 2.5rem;
-    padding: 0 1.1rem;
+    min-height: var(--space-10);
+    padding: 0 var(--space-4);
     border: 0;
     border-radius: var(--calm-radius-pill);
     background: transparent;
@@ -756,7 +760,7 @@ const screens = { settings, launchpad, sources };
 
   .install p {
     max-width: 65ch;
-    margin: 1rem 0 2rem;
+    margin: var(--space-4) 0 var(--space-8);
     font-size: 1.15rem;
     color: var(--calm-text-muted);
   }
@@ -768,7 +772,7 @@ const screens = { settings, launchpad, sources };
   }
 
   .principles li {
-    padding: 1.1rem 0;
+    padding: var(--space-4) 0;
     border-top: 1px solid var(--calm-hairline);
     font-size: 1.25rem;
     font-weight: 600;
@@ -783,10 +787,10 @@ const screens = { settings, launchpad, sources };
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 1rem;
+    gap: var(--space-4);
     max-width: 75rem;
-    margin: clamp(5rem, 10vw, 8rem) auto 0;
-    padding: 2rem clamp(1rem, 4vw, 2.5rem) 3rem;
+    margin: var(--section-gap) auto 0;
+    padding: var(--space-8) var(--page-x) var(--space-12);
     border-top: 1px solid var(--calm-hairline);
     font-size: 0.9rem;
     color: var(--calm-text-muted);
@@ -794,7 +798,7 @@ const screens = { settings, launchpad, sources };
 
   .footer-links {
     display: flex;
-    gap: 1.5rem;
+    gap: var(--space-6);
   }
 
   .footer a {

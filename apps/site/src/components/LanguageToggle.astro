@@ -27,8 +27,8 @@ const { label, languages } = Astro.props;
 <style>
   .segmented {
     display: inline-flex;
-    gap: 4px;
-    padding: 4px;
+    gap: var(--space-1);
+    padding: var(--space-1);
     border-radius: var(--calm-radius-pill);
     background: var(--calm-accent-soft);
     border: 1px solid var(--calm-hairline);
@@ -39,7 +39,7 @@ const { label, languages } = Astro.props;
     place-items: center;
     min-width: 2.25rem;
     height: 1.75rem;
-    padding: 0 0.5rem;
+    padding: 0 var(--space-2);
     border-radius: var(--calm-radius-pill);
     color: var(--calm-text-muted);
     font-size: 0.75rem;

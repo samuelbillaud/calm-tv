@@ -198,7 +198,7 @@ const { after, afterAlt, labels } = Astro.props;
   .label {
     position: absolute;
     bottom: 2.2cqi;
-    padding: 0.5em 1em;
+    padding: var(--space-2) var(--space-4);
     border-radius: var(--calm-radius-pill);
     background: rgba(10, 12, 22, 0.55);
     backdrop-filter: blur(12px);
@@ -268,7 +268,7 @@ const { after, afterAlt, labels } = Astro.props;
 
   .compare:has(input:focus-visible) {
     outline: 3px solid var(--calm-accent);
-    outline-offset: 4px;
+    outline-offset: var(--space-1);
   }
 </style>
 
