@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { REPOSITORY, rewriteLinks, toPage } from '../scripts/docs.ts';
+import { REPOSITORY, rewriteLinks, toPage, withoutContents } from '../scripts/docs.ts';
 
 /** Links as written in docs/tv-setup.md. */
 const rewrite = (markdown: string) => rewriteLinks(markdown, 'tv-setup.md');
@@ -51,5 +51,21 @@ describe('rewriteLinks', () => {
       '[a](#troubleshooting) [b](/demo/) [c](https://example.com/x.md) [d](mailto:x@y.z)';
 
     expect(rewrite(markdown)).toBe(markdown);
+  });
+});
+
+describe('withoutContents', () => {
+  it('removes a list of links to the headings of the page', () => {
+    const markdown =
+      'Intro.\n\n- [1. Install](#1-install)\n- [Troubleshooting](#troubleshooting)\n\n## 1. Install\n';
+
+    expect(withoutContents(markdown)).toBe('Intro.\n\n## 1. Install\n');
+  });
+
+  it('keeps a list that also holds other items', () => {
+    const markdown =
+      'Intro.\n\n- [Install](#install)\n- [Tizen](https://tizen.org)\n\n## Install\n';
+
+    expect(withoutContents(markdown)).toBe(markdown);
   });
 });
