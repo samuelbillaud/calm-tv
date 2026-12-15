@@ -219,6 +219,9 @@ importers:
       '@astrojs/check':
         specifier: 0.9.12
         version: 0.9.12(prettier@3.10.3)(typescript@6.0.3)
+      '@calm-tv/icons':
+        specifier: workspace:*
+        version: link:../../packages/icons
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.12
@@ -234,6 +237,9 @@ importers:
 
   apps/tv:
     devDependencies:
+      '@calm-tv/icons':
+        specifier: workspace:*
+        version: link:../../packages/icons
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.12
@@ -252,6 +258,8 @@ importers:
       vitest:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+
+  packages/icons: {}
 
 packages:
 
