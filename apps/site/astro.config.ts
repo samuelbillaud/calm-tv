@@ -16,6 +16,7 @@ export default defineConfig({
       title: 'Calm TV',
       description: 'A calm, ad-free home screen for Samsung TVs.',
       favicon: '/favicon.png',
+      customCss: ['./src/styles/theme.css'],
       // The home page is in English and French; the guides, in English for now (shown as such in French).
       defaultLocale: 'root',
       locales: {
