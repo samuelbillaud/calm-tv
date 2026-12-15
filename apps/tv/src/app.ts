@@ -636,6 +636,9 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
     await loadApps();
     options.metrics?.mark('apps');
   }
+  // Again, now that the row is laid out: the sun and the moon's daily arc avoids the clock, whose
+  // place depends on the row (painted before it, they would jump a second later).
+  tick();
   every(1000, tick);
   platform.onAppsChanged(() => void loadApps());
   platform.onResume(() => {
