@@ -40,12 +40,6 @@ export const SAMSUNG_APPS: Record<
   smartHub: null, // original Samsung home screen
 };
 
-/**
- * Optional custom icons, keyed by app ID. Takes precedence over the icon shipped with the app.
- * Put the files in `public/app-icons/`. Example: `{ 'org.tizen.netflix-app': 'app-icons/netflix.png' }`
- */
-export const CUSTOM_ICONS: Readonly<Record<string, string>> = {};
-
 /** Friendly names for the inputs you use, keyed by the name the TV gives them. */
 export const INPUT_NAMES: Readonly<Record<string, string>> = {
   'HDMI 2': 'Switch',

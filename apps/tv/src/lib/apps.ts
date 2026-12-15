@@ -41,6 +41,30 @@ export function isUserApp(app: InstalledApp): boolean {
   return STORE_PACKAGE.test(app.packageId) || PRELOADED_APPS.has(app.id);
 }
 
+/** Image files that can be an app's icon. */
+const ICON_FILE = /^(.+)\.(png|jpe?g|webp|svg)$/i;
+
+/**
+ * Your own icons, from the files of `public/app-icons/` (not committed): each file is named after the
+ * ID of its app, e.g. `org.tizen.netflix-app.png`. Returns their paths in the build, by app ID.
+ */
+export function iconsByAppId(files: readonly string[]): Record<string, string> {
+  const icons: Record<string, string> = {};
+
+  for (const file of files) {
+    const id = ICON_FILE.exec(file)?.[1];
+    const path = `app-icons/${file}`;
+    const other = id === undefined ? undefined : icons[id];
+
+    // Two images for one app: the first by name wins, whatever order the folder lists them in.
+    if (id && !file.startsWith('.') && (other === undefined || path < other)) {
+      icons[id] = path;
+    }
+  }
+
+  return icons;
+}
+
 /** What separates an app's name from its tagline in store names ("Spotify - Music and Podcasts"). */
 const TAGLINE = /\s+[-–—:|]\s+/;
 
