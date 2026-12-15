@@ -42,6 +42,8 @@ interface TizenApi {
     ): void;
     launch(id: string, success?: () => void, error?: TizenErrorCallback): void;
     getCurrentApplication(): { appInfo: TizenApplicationInformation; hide(): void; exit(): void };
+    /** One app, synchronously; only timed by the report build for now. */
+    getAppInfo?(id: string): TizenApplicationInformation;
     /** Missing on older firmware: only checked for by the report build. */
     addAppStatusChangeListener?: unknown;
     getAppsUsageInfo?: unknown;

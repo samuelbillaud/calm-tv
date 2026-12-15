@@ -49,6 +49,17 @@ function inputKind(source: TizenVideoSourceInfo): InputSource['kind'] {
 
 const FULL_SCREEN = ['0px', '0px', '1920px', '1080px'];
 
+function toAppInfo(info: TizenApplicationInformation): AppInfo {
+  const known = KNOWN_APPS[info.id];
+
+  return {
+    id: info.id,
+    name: known?.name ?? shortName(info.name),
+    icon: __APP_ICONS__[info.id] ?? (known ? smartHubIcon(known.storeId) : info.iconPath || null),
+    face: known?.face,
+  };
+}
+
 export function createTizenPlatform(api: TizenApi): Platform {
   const ownId = safe(() => api.application.getCurrentApplication().appInfo.id);
   const sources = new Map<string, TizenVideoSourceInfo>();
@@ -67,24 +78,21 @@ export function createTizenPlatform(api: TizenApi): Platform {
 
       const list = apps
         .filter((info) => (includeHidden || isUserApp(info)) && info.id !== ownId)
-        .map((info): AppInfo => {
-          const known = KNOWN_APPS[info.id];
-
-          return {
-            id: info.id,
-            name: known?.name ?? shortName(info.name),
-            icon:
-              __APP_ICONS__[info.id] ??
-              (known ? smartHubIcon(known.storeId) : info.iconPath || null),
-            face: known?.face,
-          };
-        });
+        .map(toAppInfo);
 
       // A statement, not `toSorted()`: that one needs Chrome 110, the TV runs Chromium 94.
       list.sort((a, b) => a.name.localeCompare(b.name));
 
       return list;
     },
+
+    // 2 to 3 ms per app on a 2023 TV, synchronous: only for the few apps of the home row.
+    appsById: (ids) =>
+      ids.flatMap((id) => {
+        const info = safe(() => api.application.getAppInfo?.(id));
+
+        return info && isUserApp(info) && info.id !== ownId ? [toAppInfo(info)] : [];
+      }),
 
     launchApp: (app) => call<void>((ok, ko) => api.application.launch(app.id, () => ok(), ko)),
 

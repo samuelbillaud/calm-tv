@@ -29,7 +29,7 @@ const APP_FIELDS = [
   'packageId',
 ] as const;
 
-export type ReportStep = 'apps' | 'running' | 'localApi' | 'icons' | 'iconCache';
+export type ReportStep = 'apps' | 'running' | 'localApi' | 'icons' | 'iconCache' | 'appsTiming';
 
 export const REPORT_STEPS: readonly ReportStep[] = [
   'apps',
@@ -37,6 +37,7 @@ export const REPORT_STEPS: readonly ReportStep[] = [
   'localApi',
   'icons',
   'iconCache',
+  'appsTiming',
 ];
 
 export async function collectStep(api: TizenApi, step: ReportStep): Promise<unknown> {
@@ -92,6 +93,8 @@ export async function collectStep(api: TizenApi, step: ReportStep): Promise<unkn
 
       return icons;
     }
+    case 'appsTiming':
+      return appsTiming(api);
     case 'iconCache': {
       // Smart Hub's own tiles, cached on the TV by store ID; the local API names each store ID.
       const folders = await listDirectory(api, `${ICON_CACHE}all`).catch((error: unknown) =>
@@ -214,3 +217,55 @@ function attempt<T>(fn: () => T): T | null {
     return null;
   }
 }
+
+/**
+ * How long reading the apps takes, to choose what the start waits for: the whole list at once
+ * (`getAppsInfo`, asynchronous), or each app of the home row alone (`getAppInfo`, synchronous).
+ * `longestFrameMs` is the longest time between two frames meanwhile: a frozen screen.
+ */
+async function appsTiming(api: TizenApi) {
+  const ids = [...document.querySelectorAll<HTMLElement>('#row .cell[data-id]')].map(
+    (cell) => cell.dataset.id ?? '',
+  );
+  const one: Record<string, number | string> = {};
+
+  for (const id of ids) {
+    const start = performance.now();
+
+    try {
+      api.application.getAppInfo?.(id);
+      one[id] = since2(start);
+    } catch (error) {
+      one[id] = String(error);
+    }
+  }
+  const all: { ms: number; apps: number; longestFrameMs: number }[] = [];
+
+  for (let run = 0; run < 3; run++) {
+    let longest = 0;
+    let previous = performance.now();
+    let watching = true;
+    const watch = (time: number) => {
+      longest = Math.max(longest, time - previous);
+      previous = time;
+      if (watching) {
+        requestAnimationFrame(watch);
+      }
+    };
+
+    requestAnimationFrame(watch);
+    const start = performance.now();
+    // eslint-disable-next-line no-await-in-loop
+    const apps = await installedApps(api);
+    const ms = since2(start);
+
+    // eslint-disable-next-line no-await-in-loop
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    watching = false;
+    all.push({ ms, apps: apps.length, longestFrameMs: Math.round(longest) });
+  }
+
+  return { getAppInfo: one, getAppsInfo: all };
+}
+
+const since2 = (start: number) => Math.round((performance.now() - start) * 10) / 10;

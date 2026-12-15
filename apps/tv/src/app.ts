@@ -168,12 +168,13 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
     if (scene !== landscape.current) {
       landscape.show(scene);
     }
+    // The clock first: the sun and the moon's arc avoids it, so it must be measured with its digits.
+    clock.update(new Date(time));
     sky.render(time, scene, landscape.group, {
       realSky: prefs.realSky,
       exactHeight: prefs.exactHeight,
       textBox: textBox(),
     });
-    clock.update(new Date(time));
   };
 
   const applyLook = () => {
@@ -208,7 +209,13 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
   };
 
   const loadApps = async () => {
-    apps = await platform.listApps().catch(() => []);
+    const list = await platform.listApps().catch(() => null);
+
+    // A failed read keeps the apps already shown (the home row read first, at the start).
+    if (!list && apps.length > 0) {
+      return;
+    }
+    apps = list ?? [];
     favorites = prefs.favorites
       ? pruneFavorites(prefs.favorites, apps, MAX_FAVORITES)
       : defaultFavorites(apps, DEFAULT_FAVORITES, MAX_FAVORITES);
@@ -612,7 +619,26 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
 
   // ---------- Start ----------
   applyLook();
-  await loadApps();
+  // The sky and the landscape get their colours before anything is awaited: their gradients have
+  // none until then, and the TV showed black mountains while it read the apps.
+  tick();
+  options.metrics?.mark('painted');
+  // The home row first, from the saved favourites alone: the whole list (for Applications) comes
+  // next, without holding the start up. Without saved favourites, the defaults are found by name
+  // in the whole list, so it is awaited.
+  const quick = prefs.favorites ? platform.appsById(prefs.favorites.slice(0, MAX_FAVORITES)) : [];
+
+  if (quick.length > 0) {
+    apps = quick;
+    favorites = pruneFavorites(prefs.favorites ?? [], quick, MAX_FAVORITES);
+    renderRow();
+    void loadApps().then(() => options.metrics?.mark('apps'));
+  } else {
+    await loadApps();
+    options.metrics?.mark('apps');
+  }
+  // Again, now that the row is laid out: the sun and the moon's daily arc avoids the clock, whose
+  // place depends on the row (painted before it, they would jump a second later).
   tick();
   every(1000, tick);
   platform.onAppsChanged(() => void loadApps());
