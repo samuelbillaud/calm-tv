@@ -7,4 +7,6 @@ declare const __APP_ICONS__: Readonly<Record<string, string>>;
 interface ImportMetaEnv {
   /** Set by `pnpm tv:report` only: where a report build sends its report. */
   readonly VITE_REPORT_URL?: string;
+  /** `boot` with `pnpm tv:report boot`: only the intro's runs. */
+  readonly VITE_REPORT_ONLY?: string;
 }

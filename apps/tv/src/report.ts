@@ -7,6 +7,7 @@
 import type { Metrics } from './metrics.ts';
 import type { Platform } from './platform/index.ts';
 
+import { bootPerfRunning, recordBootRun, startBootPerf } from './boot-perf.ts';
 import { runPerf } from './perf.ts';
 import { REPORT_STEPS, tvReportStep } from './platform/index.ts';
 
@@ -26,6 +27,17 @@ export function startReports(url: string, platform: Platform, metrics: Metrics):
       sentAt: new Date().toISOString(),
     });
 
+  // One of the intro's runs: only its measure, then the page reloads for the next one.
+  if (bootPerfRunning()) {
+    void recordBootRun(metrics).then((summary) => summary && post('bootPerf', summary));
+
+    return;
+  }
+  if (import.meta.env.VITE_REPORT_ONLY === 'boot') {
+    setTimeout(startBootPerf, FIRST_AFTER_MS);
+
+    return;
+  }
   setTimeout(async () => {
     await measures();
     for (const step of REPORT_STEPS) {
@@ -37,6 +49,8 @@ export function startReports(url: string, platform: Platform, metrics: Metrics):
     await post('listApps', await timeListApps(platform));
     // Last, as it presses keys: the scenarios replayed with and without the costly effects.
     await post('perf', await runPerf().catch((error: unknown) => String(error)));
+    // Then the intro, played again with each variant: the page reloads for each run.
+    startBootPerf();
     setInterval(() => {
       if (document.visibilityState === 'visible') {
         void measures();

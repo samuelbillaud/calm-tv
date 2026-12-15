@@ -93,3 +93,64 @@ export function summarizePerf(
 
   return result;
 }
+
+/** The intro of Calm TV, played again by reloading the page with each of these styles. */
+export type BootVariant = 'normal' | 'noHeroFade' | 'heroLayer' | 'heroNoShadow' | 'heroFadeOnly';
+
+/** The styles of each intro variant; the tiles and the top bar always play, as the boot waits for them. */
+export const BOOT_VARIANTS: Readonly<Record<BootVariant, string>> = {
+  normal: '',
+  noHeroFade: '.boot .hero { animation: none !important; }',
+  // The clock made a layer before it moves: its shadow is drawn once, then moved and faded.
+  heroLayer: '.boot .hero { will-change: transform, opacity; }',
+  heroNoShadow: '.hero .time { filter: none !important; }',
+  heroFadeOnly: '.boot .hero { animation-name: fade-in !important; }',
+};
+
+/** Each intro variant is played this many times, interleaved. */
+export const BOOT_REPEATS = 3;
+
+export const bootPlan = (repeats: number = BOOT_REPEATS): BootVariant[] =>
+  Array.from({ length: repeats }, () => Object.keys(BOOT_VARIANTS) as BootVariant[]).flat();
+
+export interface BootRun {
+  variant: BootVariant;
+  /** Frames sampled from the script to a second after the boot, and the share dropped. */
+  frames: number;
+  dropped: number;
+  /** Milliseconds from the page's start to the end of the boot. */
+  readyMs: number | null;
+}
+
+/** The runs of each variant put together: dropped frames weighted by the frames of each run. */
+export function summarizeBoot(
+  runs: readonly BootRun[],
+): Partial<Record<BootVariant, { runs: number; dropped: number; readyMs: number | null }>> {
+  const result: Partial<
+    Record<BootVariant, { runs: number; dropped: number; readyMs: number | null }>
+  > = {};
+
+  for (const variant of Object.keys(BOOT_VARIANTS) as BootVariant[]) {
+    const own = runs.filter((run) => run.variant === variant);
+    const frames = own.reduce((sum, run) => sum + run.frames, 0);
+
+    if (own.length === 0) {
+      continue;
+    }
+    const ready = own.map((run) => run.readyMs).filter((ms) => ms !== null);
+
+    result[variant] = {
+      runs: own.length,
+      dropped:
+        frames > 0
+          ? Math.round(
+              (own.reduce((sum, run) => sum + run.dropped * run.frames, 0) / frames) * 1000,
+            ) / 1000
+          : 0,
+      readyMs:
+        ready.length > 0 ? Math.round(ready.reduce((sum, ms) => sum + ms, 0) / ready.length) : null,
+    };
+  }
+
+  return result;
+}

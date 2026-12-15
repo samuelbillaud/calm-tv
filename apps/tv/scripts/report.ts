@@ -89,6 +89,9 @@ export function describePart({ step, data }: ReportPart): string {
   if (step === 'perf') {
     return describePerf(data);
   }
+  if (step === 'bootPerf') {
+    return describeBoot(data);
+  }
   if (Array.isArray(data)) {
     const shown = data.filter(
       (app: unknown) => typeof app === 'object' && app !== null && 'show' in app && app.show,
@@ -126,4 +129,22 @@ export function describePerf(data: unknown): string {
   );
 
   return [`perf (${seconds ?? '?'} s):`, ...lines].join('\n');
+}
+
+/** One line per intro variant: dropped frames and when the boot ended. */
+export function describeBoot(data: unknown): string {
+  if (typeof data !== 'object' || data === null || !('results' in data)) {
+    return `bootPerf: ${JSON.stringify(data)}`;
+  }
+  const { results } = data as {
+    results: Record<string, { runs: number; dropped: number; readyMs: number | null }>;
+  };
+
+  return [
+    'bootPerf:',
+    ...Object.entries(results).map(
+      ([variant, { runs, dropped, readyMs }]) =>
+        `  ${variant.padEnd(16)} ${(dropped * 100).toFixed(0)} % dropped, ready at ${readyMs ?? '?'} ms (${runs} runs)`,
+    ),
+  ].join('\n');
 }

@@ -116,6 +116,8 @@ const commands: Record<string, () => void> = {
     const report: Record<string, unknown> = {};
 
     process.env.VITE_REPORT_URL = `${origin}/report`;
+    // `pnpm tv:report boot`: only the intro's runs (about a minute), without the other steps.
+    process.env.VITE_REPORT_ONLY = process.argv[3] === 'boot' ? 'boot' : '';
     buildPackage((manifest) => reportManifest(manifest, origin));
     const target = connect();
 

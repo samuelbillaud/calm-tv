@@ -118,7 +118,9 @@ answers without what identifies the TV, whether the icons load, then the measure
 The last step, `perf`, presses keys by itself for about four minutes: it moves along the row, opens and closes
 Applications, and opens each menu of the top bar, moves down in it and closes it (never OK inside a menu, never on an
 app). It plays them as they are, then without the blurs, without the shadows, and without both. The terminal shows
-the dropped frames of each: leave the remote alone until it appears. Run `pnpm tv:package` and `pnpm tv:install` afterwards to go back to the normal build.
+the dropped frames of each: leave the remote alone until it appears. Then Calm TV reloads itself about ten times, to play its intro again with and without each of its animations,
+and sends the dropped frames of each (`bootPerf`). `pnpm tv:report boot` plays only the intro's runs (about a
+minute). Run `pnpm tv:package` and `pnpm tv:install` afterwards to go back to the normal build.
 
 ## What works on the TV
 

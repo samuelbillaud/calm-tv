@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
-import { describePerf } from '../../scripts/report.ts';
-import { PERF_SCENARIOS, PERF_VARIANTS, perfPlan, summarizePerf } from '../../src/lib/perf.ts';
+import { describeBoot, describePerf } from '../../scripts/report.ts';
+import {
+  BOOT_VARIANTS,
+  bootPlan,
+  PERF_SCENARIOS,
+  PERF_VARIANTS,
+  perfPlan,
+  summarizeBoot,
+  summarizePerf,
+} from '../../src/lib/perf.ts';
 
 const at60 = Array.from({ length: 60 }, () => 1000 / 60);
 const at30 = Array.from({ length: 30 }, () => 1000 / 30);
@@ -68,5 +76,31 @@ describe('describePerf', () => {
 
   it('shows an error as it came', () => {
     expect(describePerf('Error: boom')).toBe('perf: "Error: boom"');
+  });
+});
+
+describe('intro runs', () => {
+  it('plays every variant, then again', () => {
+    const variants = Object.keys(BOOT_VARIANTS);
+
+    expect(bootPlan(2)).toEqual([...variants, ...variants]);
+  });
+
+  it('weighs the dropped frames of each run by its frames', () => {
+    const result = summarizeBoot([
+      { variant: 'normal', frames: 100, dropped: 0.6, readyMs: 2000 },
+      { variant: 'normal', frames: 300, dropped: 0.2, readyMs: 2200 },
+      { variant: 'noHeroFade', frames: 200, dropped: 0.1, readyMs: null },
+    ]);
+
+    expect(result).toEqual({
+      normal: { runs: 2, dropped: 0.3, readyMs: 2100 },
+      noHeroFade: { runs: 1, dropped: 0.1, readyMs: null },
+    });
+    expect(describeBoot({ results: result }).split('\n')).toEqual([
+      'bootPerf:',
+      '  normal           30 % dropped, ready at 2100 ms (2 runs)',
+      '  noHeroFade       10 % dropped, ready at ? ms (1 runs)',
+    ]);
   });
 });
