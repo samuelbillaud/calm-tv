@@ -73,6 +73,11 @@ const fr = {
   added: '{name} ajoutée à l’accueil',
   removed: '{name} retirée de l’accueil',
 
+  failTitle: 'Calm TV a rencontré un problème',
+  failHint: "Le bouton Home de la télécommande ramène toujours à l'accueil Samsung.",
+  failRetry: 'Réessayer',
+  failQuit: 'Quitter Calm TV',
+
   help: '<span><b>← → ↑ ↓</b> naviguer</span><span><b>Entrée</b> ouvrir</span><span><b>OK long</b> organiser</span><span><b>Échap</b> retour</span><span><b>T</b> journée accélérée</span><span><b>P</b> paysage</span>',
 
   scenes: {
@@ -154,6 +159,11 @@ const en: Dictionary = {
   homeFull: 'The home screen is full ({max} apps)',
   added: '{name} added to home',
   removed: '{name} removed from home',
+
+  failTitle: 'Calm TV ran into a problem',
+  failHint: "The remote's Home button always takes you back to the Samsung home screen.",
+  failRetry: 'Try again',
+  failQuit: 'Quit Calm TV',
 
   help: '<span><b>← → ↑ ↓</b> navigate</span><span><b>Enter</b> open</span><span><b>Long OK</b> organise</span><span><b>Esc</b> back</span><span><b>T</b> fast-forward day</span><span><b>P</b> landscape</span>',
 
