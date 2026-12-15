@@ -1,4 +1,5 @@
 import { startApp } from './app.ts';
+import { applyBootVariant } from './boot-perf.ts';
 import { installDevKeys } from './dev.ts';
 import { createMetrics } from './metrics.ts';
 import { detectPlatform, exitApp, isTizen } from './platform/index.ts';
@@ -19,6 +20,10 @@ const safety = installSafetyNet({
   reload: () => window.location.reload(),
   exit: isTizen() ? () => void exitApp() : undefined,
 });
+
+if (import.meta.env.VITE_REPORT_URL) {
+  applyBootVariant();
+}
 const motion = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 async function main() {
