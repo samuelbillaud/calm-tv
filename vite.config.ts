@@ -1,6 +1,8 @@
+import type { Plugin } from 'vite';
+
 import { playwright } from '@vitest/browser-playwright';
 import { readFileSync } from 'node:fs';
-import { type Plugin, defineConfig } from 'vite';
+import { defineConfig } from 'vitest/config';
 
 const { version } = JSON.parse(readFileSync(new URL('package.json', import.meta.url), 'utf8')) as {
   version: string;
