@@ -1,6 +1,6 @@
 ---
 /**
- * Light / dark / automatic theme, as a segmented control, with Lucide's icons (src/icons.ts). Same storage and attribute as Starlight's own picker
+ * Light / dark / automatic theme, as a segmented control run by Zag's toggle group (one tab stop, arrow keys), with Lucide's icons (src/icons.ts). Same storage and attribute as Starlight's own picker
  * (`starlight-theme` in localStorage, `data-theme` on <html>), so the choice follows from the home page to the guides.
  */
 interface Props {
@@ -10,21 +10,36 @@ interface Props {
 import Icon from './Icon.astro';
 
 const { labels } = Astro.props;
+// Fixed ids, shared by the toggle group and the tooltips (src/scripts/tooltips.ts).
+const uid = `theme-${Math.random().toString(36).slice(2, 8)}`;
 ---
 
-<calm-theme-toggle class="segmented" role="group" aria-label={labels.group}>
+<calm-theme-toggle class="segmented" aria-label={labels.group} data-uid={uid}>
   <button
     type="button"
-    data-theme-value="light"
+    data-value="light"
+    id={`${uid}-light`}
     aria-label={labels.light}
     data-tooltip={labels.light}
   >
     <Icon name="sun" size="1rem" />
   </button>
-  <button type="button" data-theme-value="dark" aria-label={labels.dark} data-tooltip={labels.dark}>
+  <button
+    type="button"
+    data-value="dark"
+    id={`${uid}-dark`}
+    aria-label={labels.dark}
+    data-tooltip={labels.dark}
+  >
     <Icon name="moon" size="1rem" />
   </button>
-  <button type="button" data-theme-value="auto" aria-label={labels.auto} data-tooltip={labels.auto}>
+  <button
+    type="button"
+    data-value="auto"
+    id={`${uid}-auto`}
+    aria-label={labels.auto}
+    data-tooltip={labels.auto}
+  >
     <Icon name="sunMoon" size="1rem" />
   </button>
 </calm-theme-toggle>
@@ -59,7 +74,7 @@ const { labels } = Astro.props;
     color: var(--calm-text);
   }
 
-  button[aria-pressed='true'] {
+  button[data-state='on'] {
     background: var(--calm-bg-raised);
     color: var(--calm-text);
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
@@ -72,6 +87,11 @@ const { labels } = Astro.props;
 </style>
 
 <script>
+  import * as toggleGroup from '@zag-js/toggle-group';
+  import { normalizeProps, spreadProps, VanillaMachine } from '@zag-js/vanilla';
+
+  import { attachTooltips } from '../scripts/tooltips.ts';
+
   type Theme = 'auto' | 'dark' | 'light';
 
   const STORAGE_KEY = 'starlight-theme';
@@ -84,9 +104,6 @@ const { labels } = Astro.props;
   function apply(theme: Theme) {
     document.documentElement.dataset.theme = theme === 'auto' ? system() : theme;
     localStorage.setItem(STORAGE_KEY, theme === 'auto' ? '' : theme);
-    document.querySelectorAll<HTMLButtonElement>('calm-theme-toggle button').forEach((button) => {
-      button.setAttribute('aria-pressed', String(button.dataset.themeValue === theme));
-    });
   }
 
   matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
@@ -97,10 +114,30 @@ const { labels } = Astro.props;
 
   class CalmThemeToggle extends HTMLElement {
     connectedCallback() {
-      apply(stored());
-      this.querySelectorAll<HTMLButtonElement>('button').forEach((button) => {
-        button.addEventListener('click', () => apply(parse(button.dataset.themeValue)));
+      const id = this.dataset.uid ?? 'theme';
+      const items = [...this.querySelectorAll<HTMLButtonElement>('button')];
+      const machine = new VanillaMachine(toggleGroup.machine, {
+        id,
+        ids: { item: (value) => `${id}-${value}` },
+        defaultValue: [stored()],
+        deselectable: false,
+        onValueChange: ({ value }) => apply(parse(value[0])),
       });
+
+      const render = () => {
+        const api = toggleGroup.connect(machine.service, normalizeProps);
+
+        spreadProps(this, api.getRootProps(), id);
+        items.forEach((item) => {
+          spreadProps(item, api.getItemProps({ value: item.dataset.value ?? '' }), id);
+        });
+      };
+
+      apply(stored());
+      machine.subscribe(render);
+      machine.start();
+      render();
+      attachTooltips(this);
     }
   }
 

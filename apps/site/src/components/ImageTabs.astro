@@ -1,8 +1,9 @@
 ---
 import type { IconName } from '../icons.ts';
 /**
- * One large image at a time, picked by a segmented control, with a cross-fade and no jump: the images share one
- * cell. Tabs may carry an icon; on narrow screens only the icons stay, and their label shows as a tooltip.
+ * One large image at a time, picked by tabs, with a cross-fade and no jump: the images share one cell. Zag runs the
+ * tabs (arrow keys, Home, End, ARIA tabs pattern); without JavaScript the first image stays. Tabs may carry an icon:
+ * on narrow screens only the icons stay, and their label shows as a tooltip.
  */
 import type { ImageMetadata } from 'astro';
 
@@ -17,17 +18,23 @@ interface Props {
 
 const { label, items } = Astro.props;
 const compact = items.every((item) => item.icon !== undefined);
+const uid = `tabs-${Math.random().toString(36).slice(2, 8)}`;
 ---
 
-<calm-image-tabs class="tabs">
-  <div class:list={['switch', { compact }]} role="group" aria-label={label}>
+<calm-image-tabs class="tabs" data-uid={uid}>
+  <div class:list={['switch', { compact }]} role="tablist" aria-label={label}>
     {items.map((item, index) => (
       <button
         type="button"
-        data-index={index}
-        aria-pressed={index === 0 ? 'true' : 'false'}
+        role="tab"
+        id={`${uid}-tab-${index}`}
+        data-value={index}
+        aria-selected={index === 0 ? 'true' : 'false'}
+        aria-controls={`${uid}-panel-${index}`}
+        tabindex={index === 0 ? 0 : -1}
         aria-label={compact ? item.label : undefined}
         data-tooltip={compact ? item.label : undefined}
+        data-tooltip-narrow={compact ? '' : undefined}
       >
         {item.icon && <Icon name={item.icon} size="1.125rem" />}
         <span class="text" aria-hidden={compact ? 'true' : undefined}>
@@ -38,14 +45,21 @@ const compact = items.every((item) => item.icon !== undefined);
   </div>
   <div class="images">
     {items.map((item, index) => (
-      <Image
-        class="image"
-        src={item.image}
-        alt={item.alt}
-        widths={[800, 1200, 1600]}
-        sizes="(max-width: 1100px) 100vw, 1100px"
-        data-active={index === 0 ? '' : undefined}
-      />
+      <div
+        class="panel"
+        role="tabpanel"
+        id={`${uid}-panel-${index}`}
+        data-value={index}
+        aria-labelledby={`${uid}-tab-${index}`}
+        hidden={index !== 0}
+      >
+        <Image
+          src={item.image}
+          alt={item.alt}
+          widths={[800, 1200, 1600]}
+          sizes="(max-width: 1100px) 100vw, 1100px"
+        />
+      </div>
     ))}
   </div>
 </calm-image-tabs>
@@ -93,7 +107,7 @@ const compact = items.every((item) => item.icon !== undefined);
     color: var(--calm-text);
   }
 
-  button[aria-pressed='true'] {
+  button[aria-selected='true'] {
     background: var(--calm-bg-raised);
     color: var(--calm-text);
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
@@ -102,13 +116,6 @@ const compact = items.every((item) => item.icon !== undefined);
   button:focus-visible {
     outline: 2px solid var(--calm-accent);
     outline-offset: 0;
-  }
-
-  /* Wide screens show the labels: no tooltip needed. */
-  @media (min-width: 721px) {
-    .compact button::after {
-      display: none;
-    }
   }
 
   /* Narrow screens: icons only, labels as tooltips. */
@@ -131,10 +138,14 @@ const compact = items.every((item) => item.icon !== undefined);
     box-shadow: var(--calm-shadow);
   }
 
-  .images :global(.image) {
+  /* Hidden panels stay laid out to cross-fade; visibility follows the fade, so screen readers skip them too. */
+  .panel {
+    display: block;
     grid-area: 1 / 1;
-    width: 100%;
-    height: auto;
+    transition: opacity 0.35s var(--calm-ease);
+  }
+
+  .panel[hidden] {
     opacity: 0;
     visibility: hidden;
     transition:
@@ -142,37 +153,66 @@ const compact = items.every((item) => item.icon !== undefined);
       visibility 0s linear 0.35s;
   }
 
-  /* Hidden images are hidden from screen readers too: visibility follows the fade. */
-  .images :global(.image[data-active]) {
-    opacity: 1;
-    visibility: visible;
-    transition: opacity 0.35s var(--calm-ease);
+  .panel:focus-visible {
+    outline: 3px solid var(--calm-accent);
+    outline-offset: calc(-1 * var(--space-1));
+  }
+
+  .panel :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
   }
 
   @media (prefers-reduced-motion: reduce) {
     button,
-    .images :global(.image) {
+    .panel,
+    .panel[hidden] {
       transition: none;
     }
   }
 </style>
 
 <script>
+  import * as tabs from '@zag-js/tabs';
+  import { normalizeProps, spreadProps, VanillaMachine } from '@zag-js/vanilla';
+
+  import { attachTooltips } from '../scripts/tooltips.ts';
+
   class CalmImageTabs extends HTMLElement {
     connectedCallback() {
-      const buttons = [...this.querySelectorAll<HTMLButtonElement>('button')];
-      const images = [...this.querySelectorAll<HTMLElement>('.image')];
+      const uid = this.dataset.uid ?? 'tabs';
+      const list = this.querySelector<HTMLElement>('[role="tablist"]');
+      const triggers = [...this.querySelectorAll<HTMLElement>('[role="tab"]')];
+      const panels = [...this.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
+      const machine = new VanillaMachine(tabs.machine, {
+        id: uid,
+        ids: {
+          trigger: (value) => `${uid}-tab-${value}`,
+          content: (value) => `${uid}-panel-${value}`,
+        },
+        defaultValue: '0',
+      });
 
-      for (const button of buttons) {
-        button.addEventListener('click', () => {
-          const index = Number(button.dataset.index);
+      const render = () => {
+        const api = tabs.connect(machine.service, normalizeProps);
 
-          buttons.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
-          images.forEach((image, position) =>
-            image.toggleAttribute('data-active', position === index),
-          );
+        spreadProps(this, api.getRootProps(), uid);
+        if (list) {
+          spreadProps(list, api.getListProps(), uid);
+        }
+        triggers.forEach((trigger) => {
+          spreadProps(trigger, api.getTriggerProps({ value: trigger.dataset.value ?? '' }), uid);
         });
-      }
+        panels.forEach((panel) => {
+          spreadProps(panel, api.getContentProps({ value: panel.dataset.value ?? '' }), uid);
+        });
+      };
+
+      machine.subscribe(render);
+      machine.start();
+      render();
+      attachTooltips(this);
     }
   }
 

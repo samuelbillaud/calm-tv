@@ -1,51 +1,18 @@
-/*
- * Tooltips for buttons that only show an icon: put the label in `data-tooltip` (and `aria-label`, which screen
- * readers use: the tooltip is drawn, not read). Shown at once on keyboard focus, after a short wait on hover.
- */
+/* The tooltips of src/scripts/tooltips.ts: Zag places them, these rules dress them. */
 
-[data-tooltip] {
-  position: relative;
-}
-
-[data-tooltip]::after {
-  content: attr(data-tooltip);
-  position: absolute;
-  top: calc(100% + var(--space-2));
-  left: 50%;
-  z-index: 30;
+.tooltip {
   padding: var(--space-1) var(--space-2);
   border-radius: var(--calm-radius-xs);
   background: var(--calm-tooltip-bg, #16171d);
   color: var(--calm-tooltip-text, #f4f4f8);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
   font: 500 0.75rem/1.4 var(--calm-font);
-  letter-spacing: normal;
   white-space: nowrap;
   pointer-events: none;
-  opacity: 0;
-  visibility: hidden;
-  transform: translate(-50%, calc(-1 * var(--space-1)));
-  transition:
-    opacity 0.15s var(--calm-ease),
-    transform 0.15s var(--calm-ease),
-    visibility 0s linear 0.15s;
 }
 
-[data-tooltip]:hover::after {
-  opacity: 1;
-  visibility: visible;
-  transform: translate(-50%, 0);
-  transition:
-    opacity 0.15s var(--calm-ease) 0.6s,
-    transform 0.15s var(--calm-ease) 0.6s,
-    visibility 0s linear 0.6s;
-}
-
-[data-tooltip]:focus-visible::after {
-  opacity: 1;
-  visibility: visible;
-  transform: translate(-50%, 0);
-  transition: none;
+.tooltip[data-state='open'] {
+  animation: calm-tooltip-in 0.15s var(--calm-ease);
 }
 
 :root[data-theme='dark'] {
@@ -53,9 +20,22 @@
   --calm-tooltip-text: #16171d;
 }
 
+/* Wide screens show the label these tooltips repeat. */
+@media (min-width: 721px) {
+  .tooltip[data-narrow] {
+    display: none;
+  }
+}
+
+@keyframes calm-tooltip-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--space-1)));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  [data-tooltip]::after,
-  [data-tooltip]:hover::after {
-    transform: translate(-50%, 0);
+  .tooltip[data-state='open'] {
+    animation: none;
   }
 }
