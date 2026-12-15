@@ -61,6 +61,11 @@ export interface Platform {
   init(): void;
   /** Installed apps, sorted by name. Hidden system apps only with `includeHidden` (diagnostics). */
   listApps(options?: { includeHidden?: boolean }): Promise<AppInfo[]>;
+  /**
+   * These apps only, at once, in this order; those that are not installed (or not the user's) are
+   * left out. Reading a few apps is quick, where the whole list takes the TV most of a second.
+   */
+  appsById(ids: readonly string[]): AppInfo[];
   /** Starts an app. On the TV, our page goes to the background until the user comes back home. */
   launchApp(app: AppInfo): Promise<void>;
   listInputs(): Promise<InputSource[]>;

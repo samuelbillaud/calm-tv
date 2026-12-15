@@ -33,6 +33,8 @@ export function startReports(url: string, platform: Platform, metrics: Metrics):
       // eslint-disable-next-line no-await-in-loop
       await post(step, await tvReportStep(step)?.catch((error: unknown) => String(error)));
     }
+    // The whole list as Calm TV reads it, sorted and with its icons: the platform's own cost.
+    await post('listApps', await timeListApps(platform));
     // Last, as it presses keys: the scenarios replayed with and without the costly effects.
     await post('perf', await runPerf().catch((error: unknown) => String(error)));
     setInterval(() => {
@@ -41,4 +43,18 @@ export function startReports(url: string, platform: Platform, metrics: Metrics):
       }
     }, MEASURES_EVERY_MS);
   }, FIRST_AFTER_MS);
+}
+
+async function timeListApps(platform: Platform) {
+  const runs: number[] = [];
+
+  for (let run = 0; run < 3; run++) {
+    const start = performance.now();
+
+    // eslint-disable-next-line no-await-in-loop
+    await platform.listApps().catch(() => []);
+    runs.push(Math.round(performance.now() - start));
+  }
+
+  return { ms: runs };
 }

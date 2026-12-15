@@ -57,6 +57,10 @@ export function createDemoPlatform(): Platform {
     isTV: false,
     init() {},
     listApps: async () => DEMO_APPS.slice(),
+    appsById: (ids) =>
+      ids
+        .map((id) => DEMO_APPS.find((demo) => demo.id === id))
+        .filter((demo) => demo !== undefined),
     launchApp: async () => {},
     listInputs: async () => DEMO_INPUTS.slice(),
     switchToInput: async () => {},

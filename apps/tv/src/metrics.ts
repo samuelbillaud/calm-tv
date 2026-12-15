@@ -20,7 +20,8 @@ import {
   summarizeFrames,
 } from './lib/stats.ts';
 
-export type BootMark = 'script' | 'platform' | 'started' | 'ready';
+/** In order: script loaded, platform found, sky and landscape painted, apps read, app started, boot done. */
+export type BootMark = 'script' | 'platform' | 'painted' | 'apps' | 'started' | 'ready';
 
 /** Frames are sampled for this long after a key, and after the boot. */
 export const SAMPLE_AFTER_MS = 1000;
