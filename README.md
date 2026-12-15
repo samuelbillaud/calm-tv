@@ -89,7 +89,7 @@ The one-time setup (developer mode, Samsung certificate) is described step by st
 **[docs/tv-setup.md](docs/tv-setup.md)**. After that:
 
 ```sh
-pnpm tv:package   # build and sign release/calm-tv-<version>.wgt
+pnpm tv:package   # build and sign apps/tv/release/calm-tv-<version>.wgt
 pnpm tv:install   # install it on the TV
 pnpm tv:run       # start it
 ```

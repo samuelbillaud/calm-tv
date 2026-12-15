@@ -91,7 +91,7 @@ Tizen Studio. La configuration initiale (mode développeur, certificat Samsung) 
 **[docs/tv-setup.md](docs/tv-setup.md)** (en anglais). Ensuite :
 
 ```sh
-pnpm tv:package   # construit et signe release/calm-tv-<version>.wgt
+pnpm tv:package   # construit et signe apps/tv/release/calm-tv-<version>.wgt
 pnpm tv:install   # l’installe sur la TV
 pnpm tv:run       # le lance
 ```

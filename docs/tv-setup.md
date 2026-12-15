@@ -74,7 +74,7 @@ repository's `.gitignore` already excludes `*.p12` files.
 
    ```sh
    pnpm install
-   pnpm tv:package   # build and sign release/calm-tv-<version>.wgt
+   pnpm tv:package   # build and sign apps/tv/release/calm-tv-<version>.wgt
    pnpm tv:install   # install it on the TV
    pnpm tv:run       # start it
    ```
