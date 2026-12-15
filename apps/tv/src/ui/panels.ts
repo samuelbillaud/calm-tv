@@ -89,7 +89,37 @@ const separator = (): HTMLElement => element('div', 'separator');
 const switchControl = (on: boolean): HTMLElement => element('div', `switch${on ? ' on' : ''}`);
 const pill = (on: boolean, text: string): HTMLElement =>
   element('span', `pill${on ? '' : ' off'}`, text);
-const chevron = (): HTMLElement => element('div', 'meta', '›');
+
+/** A chevron icon (a trusted SVG string from src/icons.ts). */
+function chevronIcon(svg: string): HTMLElement {
+  const el = element('span', 'chevron');
+
+  el.innerHTML = svg;
+
+  return el;
+}
+
+/** Opens a submenu. */
+function chevron(): HTMLElement {
+  const el = element('div', 'meta');
+
+  el.append(chevronIcon(ICONS.chevronRight));
+
+  return el;
+}
+
+/** A value changed with ← and →: the value between two chevrons. */
+function choice(value: string): HTMLElement {
+  const el = element('div', 'meta choice');
+
+  el.append(
+    chevronIcon(ICONS.chevronLeft),
+    element('span', '', value),
+    chevronIcon(ICONS.chevronRight),
+  );
+
+  return el;
+}
 
 function signalBars(level: number): HTMLElement {
   const bars = element('span', 'bars');
@@ -255,15 +285,15 @@ export function createPanelSpecs(ctx: PanelContext): PopoverSpec<PanelId>[] {
 
         return [
           toggle('realSky', t('realSky')),
-          row(t('landscape'), `‹ ${p.scene === 'random' ? t('random') : sceneName(p.scene)} ›`, {
+          row(t('landscape'), choice(p.scene === 'random' ? t('random') : sceneName(p.scene)), {
             enter: () => changeScene(1),
             adjust: changeScene,
           }),
-          row(t('focusStyle'), `‹ ${p.focusStyle === 'zoom' ? t('focusZoom') : t('focusRing')} ›`, {
+          row(t('focusStyle'), choice(p.focusStyle === 'zoom' ? t('focusZoom') : t('focusRing')), {
             enter: changeFocus,
             adjust: changeFocus,
           }),
-          row(t('focusSize'), `‹ ${p.zoom} % ›`, {
+          row(t('focusSize'), choice(`${p.zoom} %`), {
             adjust: changeZoom,
             dim: p.focusStyle !== 'zoom',
           }),
