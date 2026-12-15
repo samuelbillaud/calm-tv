@@ -128,8 +128,8 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
   // ---------- Views ----------
   const toast = createToast($('#toast'));
   const clock = createClock($('#time'), $('#date'), $('#topclock'));
-  const sceneFor = (t: number): SceneId =>
-    prefs.scene === 'random' ? sceneOfDay(t, SCENE_IDS, SEASONAL_SCENES) : prefs.scene;
+  const sceneFor = (time: number): SceneId =>
+    prefs.scene === 'random' ? sceneOfDay(time, SCENE_IDS, SEASONAL_SCENES) : prefs.scene;
   const landscape = createLandscape(
     $<HTMLElement>('#land') as unknown as SVGSVGElement,
     $('#snowfall'),
@@ -155,18 +155,18 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
       : null;
 
   const tick = () => {
-    const t = now();
-    const scene = sceneFor(t);
+    const time = now();
+    const scene = sceneFor(time);
 
     if (scene !== landscape.current) {
       landscape.show(scene);
     }
-    sky.render(t, scene, landscape.group, {
+    sky.render(time, scene, landscape.group, {
       realSky: prefs.realSky,
       exactHeight: prefs.exactHeight,
       textBox: textBox(),
     });
-    clock.update(new Date(t));
+    clock.update(new Date(time));
   };
 
   const applyLook = () => {
@@ -314,7 +314,7 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
       setPref,
       openSystem,
       switchToInput,
-      openPanel: (id, rowIndex) => void popovers.open(id, rowIndex),
+      openPanel: (id, panelRow) => void popovers.open(id, panelRow),
     }),
   );
 
