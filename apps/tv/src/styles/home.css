@@ -369,7 +369,8 @@
   transform: translate(-50%, 0);
 }
 .intro .tip,
-.cell.grabbed .tip {
+.cell.grabbed .tip,
+.no-app-names .tip {
   opacity: 0 !important;
 }
 

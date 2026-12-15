@@ -122,7 +122,7 @@ Tout ce que tu voudras probablement changer se trouve dans **[apps/tv/src/config
   `apps/tv/public/app-icons/` (par exemple `org.tizen.netflix-app.png`). Le dossier n’est pas commité : les icônes
   sont souvent des logos de marque.
 
-Puis sur la TV, dans **Réglages › Personnaliser l’accueil** : paysage, style et taille de la sélection, position de
+Puis sur la TV, dans **Réglages › Personnaliser l’accueil** : paysage, style et taille de la sélection, nom de l’appli sélectionnée, position de
 l’horloge, étoiles filantes, ciel en temps réel et hauteur astronomique exacte.
 
 Ajouter un paysage, c’est une entrée dans [apps/tv/src/scenes/catalog.ts](apps/tv/src/scenes/catalog.ts) et son nom dans

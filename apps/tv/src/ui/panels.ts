@@ -265,7 +265,7 @@ export function createPanelSpecs(ctx: PanelContext): PopoverSpec<PanelId>[] {
       rows: () => {
         const p = ctx.prefs;
         const toggle = (
-          key: 'realSky' | 'clockCentered' | 'meteors' | 'exactHeight',
+          key: 'realSky' | 'clockCentered' | 'appNames' | 'meteors' | 'exactHeight',
           label: string,
         ): Row => {
           const flip = () => ctx.setPref(key, !ctx.prefs[key]);
@@ -299,6 +299,7 @@ export function createPanelSpecs(ctx: PanelContext): PopoverSpec<PanelId>[] {
             adjust: changeZoom,
             dim: p.focusStyle !== 'zoom',
           }),
+          toggle('appNames', t('appNames')),
           toggle('clockCentered', t('centeredClock')),
           toggle('meteors', t('shootingStars')),
           toggle('exactHeight', t('exactHeight')),

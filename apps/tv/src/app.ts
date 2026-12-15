@@ -181,6 +181,7 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
     stage.style.setProperty('--z', String(prefs.zoom / 100));
     stage.style.setProperty('--zn', String(1 + (prefs.zoom / 100 - 1) * 0.3));
     stage.classList.toggle('clock-top', !prefs.clockCentered);
+    stage.classList.toggle('no-app-names', !prefs.appNames);
     sky.invalidate();
   };
 

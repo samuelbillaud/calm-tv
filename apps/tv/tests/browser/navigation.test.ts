@@ -52,6 +52,9 @@ describe('home screen', () => {
   });
 });
 
+/** The opacity of the selected tile's name. */
+const nameShown = () => getComputedStyle($('#row .cell.focused .tip')).opacity;
+
 describe('popovers', () => {
   it('opens the settings, then "Customise home screen" first', async () => {
     await mount({ time: NOON });
@@ -108,6 +111,29 @@ describe('popovers', () => {
     await wait(50);
     await userEvent.keyboard('{ArrowDown}{ArrowRight}');
     expect(saved().scene).toBe('desert');
+  });
+
+  it('hides the name of the selected app when the option is off', async () => {
+    const { saved } = await mount({ time: NOON });
+
+    await wait(300);
+    expect(nameShown()).toBe('1');
+    await openSettings();
+    await userEvent.keyboard('{Enter}');
+    await wait(50);
+    // Real sky, landscape, focus style, focus size, then the app names.
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}');
+    expect($('[data-popover] .prow.focused').textContent).toContain('Name of the selected app');
+    await userEvent.keyboard('{Enter}');
+    expect(saved().appNames).toBe(false);
+    // Back home, on a tile: its name stays hidden.
+    await userEvent.keyboard('{Escape}');
+    await wait(50);
+    await userEvent.keyboard('{Escape}');
+    await wait(250);
+    await userEvent.keyboard('{ArrowDown}');
+    await wait(300);
+    expect(nameShown()).toBe('0');
   });
 });
 

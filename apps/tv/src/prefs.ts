@@ -23,6 +23,8 @@ export interface Prefs {
   /** Follow the real time of day (`false` = always daylight). */
   realSky: boolean;
   clockCentered: boolean;
+  /** Show the name of the selected app in a tooltip above it. */
+  appNames: boolean;
   meteors: boolean;
   /** Real angular height of the sun and moon (`false` = arc stretched to fill the sky). */
   exactHeight: boolean;
@@ -35,6 +37,7 @@ export const DEFAULT_PREFS: Readonly<Prefs> = {
   zoom: 120,
   realSky: true,
   clockCentered: true,
+  appNames: true,
   meteors: true,
   exactHeight: true,
 };
@@ -49,6 +52,7 @@ const VALIDATORS: { [K in keyof Prefs]: (value: unknown) => value is Prefs[K] } 
   zoom: (v): v is ZoomStep => (ZOOM_STEPS as readonly unknown[]).includes(v),
   realSky: isBoolean,
   clockCentered: isBoolean,
+  appNames: isBoolean,
   meteors: isBoolean,
   exactHeight: isBoolean,
 };
