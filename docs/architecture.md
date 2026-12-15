@@ -5,8 +5,10 @@ dependency and no framework: the interface is small, its states are few, and a T
 
 ## Layout of the code
 
-The repository is a pnpm workspace. The TV app is the `calm-tv` package in `apps/tv/`; the tooling shared by every
-package (Oxlint, Oxfmt, commitlint) and the documentation (`docs/`) stay at the root. Inside `apps/tv/`:
+The repository is a pnpm workspace. The TV app is the `calm-tv` package in `apps/tv/`; the website (Astro and
+Starlight, published on GitHub Pages with the demo under `/demo/`) is in `apps/site/` and turns `docs/` into its
+guides at every build. The tooling shared by every package (Oxlint, Oxfmt, commitlint) and the documentation
+(`docs/`) stay at the root. Inside `apps/tv/`:
 
 ```
 index.html              The stage: sky, landscape, top bar, clock, app row, overlays

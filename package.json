@@ -1,7 +1,7 @@
 {
   "name": "calm-tv-workspace",
   "private": true,
-  "description": "Calm TV: the TV app (apps/tv) and, later, its website. Shared tooling lives here.",
+  "description": "Calm TV: the TV app (apps/tv) and its website (apps/site). Shared tooling lives here.",
   "license": "MIT",
   "author": "Samuel Billaud",
   "repository": "github:samuelbillaud/calm-tv",

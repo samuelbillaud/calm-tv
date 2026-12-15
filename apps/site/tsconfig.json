@@ -1,0 +1,11 @@
+{
+  // Astro's checks need TypeScript 5 or 6: the site keeps its own version, the TV app is on 7.
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "types": ["node"]
+  },
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": ["dist"]
+}

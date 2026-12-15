@@ -1,0 +1,90 @@
+/*
+ * Starlight, dressed like the home page and the TV app: same font, same accent, rounder and calmer.
+ * Only Starlight's variables and a few of its elements are changed; the structure stays its own.
+ */
+
+@import './tokens.css';
+
+:root {
+  --sl-font: var(--calm-font);
+  --sl-font-mono: var(--calm-font-mono);
+  --sl-color-accent-low: #23205a;
+  --sl-color-accent: #6f68f0;
+  --sl-color-accent-high: #c9c6ff;
+  --sl-color-black: var(--calm-bg);
+  --sl-color-bg-nav: var(--calm-glass);
+  --sl-color-bg-sidebar: var(--calm-bg);
+  --sl-color-hairline-shade: var(--calm-hairline);
+  --sl-nav-height: 4rem;
+}
+
+:root[data-theme='light'] {
+  --sl-color-accent-low: #e6e4ff;
+  --sl-color-accent: #5148d6;
+  --sl-color-accent-high: #2c2690;
+  --sl-color-white: var(--calm-text);
+  --sl-color-black: var(--calm-bg);
+}
+
+/* Frosted header, like the app's top bar. */
+.header {
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border-bottom: 1px solid var(--calm-hairline);
+}
+
+/* Search: a pill. */
+site-search button[data-open-modal] {
+  border-radius: var(--calm-radius-pill);
+  border-color: var(--calm-hairline);
+}
+
+site-search dialog {
+  border-radius: var(--calm-radius-lg);
+}
+
+/* Sidebar: soft rounded rows instead of hard bars. */
+.sidebar-content a {
+  border-radius: var(--calm-radius-sm);
+}
+
+.sidebar-content a[aria-current='page'] {
+  background: var(--calm-accent-soft);
+  color: var(--calm-accent);
+  font-weight: 600;
+}
+
+.sidebar-content a:hover {
+  background: var(--calm-accent-soft);
+}
+
+/* Content. */
+.sl-markdown-content :is(img, picture, video) {
+  border-radius: var(--calm-radius-md);
+}
+
+.sl-markdown-content pre {
+  border-radius: var(--calm-radius-md);
+}
+
+.sl-markdown-content :not(pre) > code {
+  border-radius: var(--calm-radius-xs);
+  padding: 0.1em 0.35em;
+}
+
+.sl-markdown-content table {
+  border-radius: var(--calm-radius-md);
+  overflow: hidden;
+}
+
+.starlight-aside {
+  border-radius: var(--calm-radius-md);
+}
+
+.pagination-links a {
+  border-radius: var(--calm-radius-lg);
+}
+
+.sl-link-button {
+  border-radius: var(--calm-radius-pill);
+}

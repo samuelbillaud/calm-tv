@@ -1,0 +1,10 @@
+---
+/** Starlight's language picker, replaced by the site's segmented control. */
+import { languageLinks } from '../../i18n/locales.ts';
+import LanguageToggle from '../LanguageToggle.astro';
+---
+
+<LanguageToggle
+  label={Astro.locals.t('languageSelect.accessibleLabel')}
+  languages={languageLinks(Astro.url.pathname, import.meta.env.BASE_URL)}
+/>

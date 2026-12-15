@@ -1,0 +1,807 @@
+---
+/**
+ * The home page, in English or French. Built outside Starlight to have the room of a landing page, with the same
+ * tokens, theme and toggles as the guides.
+ */
+import { Icon } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
+
+import hero from '../assets/docs/hero.jpg';
+import landscapes from '../assets/docs/landscapes.jpg';
+import launchpad from '../assets/docs/launchpad.jpg';
+import settings from '../assets/docs/settings.jpg';
+import sources from '../assets/docs/sources.jpg';
+import { HOME } from '../i18n/home.ts';
+import { type Locale, languageLinks } from '../i18n/locales.ts';
+import BeforeAfter from './BeforeAfter.astro';
+import LanguageToggle from './LanguageToggle.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+import '../styles/tokens.css';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const text = HOME[locale];
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const home = locale === 'fr' ? `${base}fr/` : base;
+const guides = `${home}docs/tv-setup/`;
+const demo = `${base}demo/`;
+const repository = 'https://github.com/samuelbillaud/calm-tv';
+const screens = { settings, launchpad, sources };
+---
+
+<!doctype html>
+<html lang={text.lang} data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{text.title}</title>
+    <meta name="description" content={text.description} />
+    <meta property="og:title" content={text.title} />
+    <meta property="og:description" content={text.description} />
+    <meta property="og:image" content={new URL(hero.src, Astro.site).href} />
+    <link rel="icon" href={`${base}favicon.png`} />
+    {languageLinks(Astro.url.pathname, base).map((language) => (
+      <link
+        rel="alternate"
+        hreflang={language.code}
+        href={new URL(language.href, Astro.site).href}
+      />
+    ))}
+    {/* Same as Starlight's theme provider, before the first paint: no flash of the wrong theme. */}
+    <script is:inline>
+      (() => {
+        const stored = localStorage.getItem('starlight-theme');
+        const theme =
+          stored || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+
+        document.documentElement.dataset.theme = theme === 'light' ? 'light' : 'dark';
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href={home}>
+        <img src={`${base}favicon.png`} alt="" width="28" height="28" />
+        <span>Calm TV</span>
+      </a>
+      <nav class="links">
+        <a href={guides}>{text.nav.guides}</a>
+        <a href={demo}>{text.nav.demo}</a>
+        <a class="icon-link" href={repository} aria-label={text.nav.github} title={text.nav.github}>
+          <Icon name="github" size="1.25rem" />
+        </a>
+        <ThemeToggle labels={text.theme} />
+        <LanguageToggle
+          label={text.nav.language}
+          languages={languageLinks(Astro.url.pathname, base)}
+        />
+      </nav>
+    </header>
+    <script>
+      class CalmScreens extends HTMLElement {
+        connectedCallback() {
+          const buttons = [...this.querySelectorAll<HTMLButtonElement>('button')];
+          const shots = [...this.querySelectorAll<HTMLElement>('.shot')];
+
+          for (const button of buttons) {
+            button.addEventListener('click', () => {
+              const index = Number(button.dataset.index);
+
+              buttons.forEach((other) =>
+                other.setAttribute('aria-pressed', String(other === button)),
+              );
+              shots.forEach((shot, position) =>
+                shot.toggleAttribute('data-active', position === index),
+              );
+            });
+          }
+        }
+      }
+
+      if (!customElements.get('calm-screens')) {
+        customElements.define('calm-screens', CalmScreens);
+      }
+    </script>
+    {/*
+      The bar melts into the sky while it is over the hero, and turns to frosted glass below it.
+      Inline, so the right look is there from the first paint.
+    */}
+    <script is:inline>
+      (() => {
+        const nav = document.querySelector('.nav');
+        const update = () => nav.toggleAttribute('data-over-hero', scrollY < 24);
+
+        update();
+        addEventListener('scroll', update, { passive: true });
+      })();
+    </script>
+
+    <main>
+      <section class="hero">
+        <div class="sky" aria-hidden="true">
+          <span class="star s1"></span>
+          <span class="star s2"></span>
+          <span class="star s3"></span>
+          <span class="star s4"></span>
+          <span class="star s5"></span>
+          <span class="star s6"></span>
+        </div>
+        <div class="hero-copy">
+          <h1>
+            {text.heading[0]}
+            <br />
+            {text.heading[1]}
+          </h1>
+          <p class="lead">{text.lead}</p>
+          <div class="actions">
+            <a class="button primary" href={demo}>
+              {text.primary}
+            </a>
+            <a class="button secondary" href={guides}>
+              {text.secondary}
+            </a>
+          </div>
+        </div>
+        <figure class="tv rise">
+          <div class="screen">
+            <BeforeAfter after={hero} afterAlt={text.compare.afterAlt} labels={text.compare} />
+          </div>
+          <span class="stand" aria-hidden="true"></span>
+          <figcaption>{text.compare.note}</figcaption>
+        </figure>
+      </section>
+
+      <section class="section">
+        <div class="copy">
+          <h2>{text.skyTitle}</h2>
+          <p>{text.skyText}</p>
+        </div>
+        <Image
+          class="panorama"
+          src={landscapes}
+          alt={text.skyAlt}
+          widths={[900, 1400, 1944]}
+          sizes="(max-width: 1200px) 100vw, 1200px"
+        />
+      </section>
+
+      <section class="section live">
+        <div class="copy">
+          <h2>{text.liveTitle}</h2>
+          <p>{text.liveText}</p>
+        </div>
+        <figure class="tv">
+          <div class="screen">
+            <Image class="poster" src={hero} alt="" widths={[800, 1200]} sizes="1100px" />
+            <iframe src={demo} title={text.tvLabel} loading="lazy"></iframe>
+          </div>
+          <span class="stand" aria-hidden="true"></span>
+          <figcaption>{text.tvHint}</figcaption>
+        </figure>
+      </section>
+
+      <section class="section split">
+        <h2>{text.featuresTitle}</h2>
+        <ul class="features">
+          {text.features.map((feature) => (
+            <li>
+              <h3>{feature.title}</h3>
+              <p>{feature.text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="section">
+        <div class="copy">
+          <h2>{text.screensTitle}</h2>
+        </div>
+        <calm-screens class="screens">
+          <div class="screen-switch" role="group" aria-label={text.screensLabel}>
+            {text.screens.map((screen, index) => (
+              <button
+                type="button"
+                data-index={index}
+                aria-pressed={index === 0 ? 'true' : 'false'}
+              >
+                {screen.caption}
+              </button>
+            ))}
+          </div>
+          <div class="shots">
+            {text.screens.map((screen, index) => (
+              <Image
+                class="shot"
+                src={screens[screen.image as keyof typeof screens]}
+                alt={screen.alt}
+                widths={[800, 1200, 1600]}
+                sizes="(max-width: 1100px) 100vw, 1100px"
+                data-active={index === 0 ? '' : undefined}
+              />
+            ))}
+          </div>
+        </calm-screens>
+      </section>
+
+      <section class="section split install">
+        <div>
+          <h2>{text.ctaTitle}</h2>
+          <p>{text.ctaText}</p>
+          <a class="button primary" href={guides}>
+            {text.ctaButton}
+          </a>
+        </div>
+        <ul class="principles">
+          {text.principles.map((principle) => (
+            <li>{principle}</li>
+          ))}
+        </ul>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>{text.footer.license}</span>
+      <span class="footer-links">
+        <a href={guides}>{text.footer.guides}</a>
+        <a href={repository}>{text.footer.github}</a>
+      </span>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    background: var(--calm-bg);
+    color: var(--calm-text);
+    font-family: var(--calm-font);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.5;
+  }
+</style>
+
+<style>
+  a {
+    color: inherit;
+  }
+
+  /* ---------- Navigation: melted into the sky at the top, frosted glass below ---------- */
+  .nav {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    height: 4rem;
+    padding: 0 clamp(1rem, 4vw, 2.5rem);
+    background: var(--calm-glass);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    border-bottom: 1px solid var(--calm-hairline);
+    transition:
+      background-color 0.3s var(--calm-ease),
+      border-color 0.3s var(--calm-ease);
+  }
+
+  /* Over the night sky, whatever the theme: light ink, the toggles in white glass. */
+  .nav[data-over-hero] {
+    --calm-text: #f4f4f8;
+    --calm-text-muted: rgba(244, 244, 248, 0.72);
+    --calm-hairline: rgba(255, 255, 255, 0.16);
+    --calm-accent-soft: rgba(255, 255, 255, 0.1);
+    --calm-bg-raised: rgba(255, 255, 255, 0.24);
+
+    color: var(--calm-text);
+    background: transparent;
+    border-bottom-color: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+
+  .brand img {
+    border-radius: 8px;
+  }
+
+  .links {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.5rem, 1.5vw, 1.25rem);
+  }
+
+  .links > a {
+    font-size: 0.9rem;
+    color: var(--calm-text-muted);
+    text-decoration: none;
+    transition: color 0.2s var(--calm-ease);
+  }
+
+  .links > a:hover {
+    color: var(--calm-text);
+  }
+
+  .links > a:focus-visible,
+  .brand:focus-visible {
+    outline: 2px solid var(--calm-accent);
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+
+  .icon-link {
+    display: inline-flex;
+  }
+
+  /* ---------- Hero: the dusk sky of the app ---------- */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding: calc(4rem + clamp(3rem, 8vw, 6rem)) clamp(1rem, 4vw, 2.5rem) clamp(3rem, 6vw, 5rem);
+    color: #fff;
+    text-align: center;
+    background: linear-gradient(
+      180deg,
+      var(--calm-night) 0%,
+      var(--calm-twilight) 38%,
+      var(--calm-violet) 62%,
+      var(--calm-rose) 82%,
+      var(--calm-peach) 100%
+    );
+  }
+
+  .sky {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .star {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: #fff;
+    opacity: 0.7;
+    animation: twinkle 4s ease-in-out infinite;
+  }
+
+  .s1 {
+    top: 11%;
+    left: 12%;
+  }
+
+  .s2 {
+    top: 17%;
+    left: 78%;
+    animation-delay: 1.2s;
+  }
+
+  .s3 {
+    top: 9%;
+    left: 52%;
+    animation-delay: 2.1s;
+  }
+
+  .s4 {
+    top: 24%;
+    left: 30%;
+    animation-delay: 0.6s;
+  }
+
+  .s5 {
+    top: 13%;
+    left: 92%;
+    animation-delay: 2.8s;
+  }
+
+  .s6 {
+    top: 28%;
+    left: 66%;
+    animation-delay: 1.7s;
+  }
+
+  @keyframes twinkle {
+    50% {
+      opacity: 0.15;
+    }
+  }
+
+  .hero-copy {
+    position: relative;
+    max-width: 50rem;
+    margin: 0 auto;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(2.6rem, 7vw, 5rem);
+    line-height: 1.04;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  .lead {
+    max-width: 38rem;
+    margin: 1.5rem auto 0;
+    font-size: clamp(1.05rem, 2vw, 1.25rem);
+    color: rgba(255, 255, 255, 0.84);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3rem;
+    padding: 0 1.5rem;
+    border-radius: var(--calm-radius-pill);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      transform 0.2s var(--calm-ease),
+      background-color 0.2s var(--calm-ease);
+  }
+
+  .button:hover {
+    transform: translateY(-1px);
+  }
+
+  .button:active {
+    transform: translateY(0);
+  }
+
+  .button:focus-visible {
+    outline: 3px solid var(--calm-accent);
+    outline-offset: 3px;
+  }
+
+  .hero .button:focus-visible {
+    outline-color: #fff;
+  }
+
+  .primary {
+    background: #fff;
+    color: #1b1d2a;
+    box-shadow: 0 10px 30px rgba(20, 16, 60, 0.3);
+  }
+
+  .install .primary {
+    background: var(--calm-text);
+    color: var(--calm-bg);
+    box-shadow: none;
+  }
+
+  .secondary {
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #fff;
+  }
+
+  .secondary:hover {
+    background: rgba(255, 255, 255, 0.22);
+  }
+
+  /* ---------- The TV: rounded bezel, 16:9, a small stand ---------- */
+  .tv {
+    position: relative;
+    max-width: 68rem;
+    margin: clamp(2.5rem, 6vw, 4.5rem) auto 0;
+  }
+
+  .screen {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    padding: clamp(6px, 0.9vw, 12px);
+    border-radius: clamp(18px, 2.4vw, 32px);
+    background: linear-gradient(160deg, #2b2e3d, #0c0d14);
+    box-shadow: 0 40px 100px rgba(10, 8, 40, 0.45);
+  }
+
+  .screen > :global(*) {
+    border-radius: clamp(12px, 1.6vw, 22px);
+  }
+
+  .stand {
+    display: block;
+    width: 22%;
+    height: clamp(6px, 0.8vw, 10px);
+    margin: 0 auto;
+    border-radius: 0 0 var(--calm-radius-sm) var(--calm-radius-sm);
+    background: linear-gradient(#1a1c27, #2c2f3e);
+  }
+
+  figcaption {
+    margin-top: 1rem;
+    font-size: 0.9rem;
+    opacity: 0.8;
+  }
+
+  .rise {
+    animation: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(32px);
+    }
+  }
+
+  /* ---------- Sections ---------- */
+  .section {
+    max-width: 75rem;
+    margin: 0 auto;
+    padding: clamp(5rem, 10vw, 8rem) clamp(1rem, 4vw, 2.5rem) 0;
+  }
+
+  .copy {
+    max-width: 44rem;
+    margin: 0 auto 3rem;
+    text-align: center;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: clamp(2.2rem, 4.5vw, 3.2rem);
+    line-height: 1.08;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  .copy p {
+    max-width: 65ch;
+    margin: 1rem auto 0;
+    font-size: 1.15rem;
+    color: var(--calm-text-muted);
+  }
+
+  .panorama {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--calm-radius-xl);
+    box-shadow: var(--calm-shadow);
+  }
+
+  .live {
+    text-align: center;
+  }
+
+  .live .screen {
+    overflow: hidden;
+  }
+
+  .poster,
+  iframe {
+    position: absolute;
+    inset: clamp(6px, 0.9vw, 12px);
+    width: calc(100% - 2 * clamp(6px, 0.9vw, 12px));
+    height: calc(100% - 2 * clamp(6px, 0.9vw, 12px));
+    border: 0;
+    object-fit: cover;
+  }
+
+  .live figcaption {
+    color: var(--calm-text-muted);
+    opacity: 1;
+  }
+
+  /* Heading on the left, the content on the right. */
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 2rem clamp(2rem, 6vw, 5rem);
+    align-items: start;
+  }
+
+  .features {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 2.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .features li {
+    padding: 1.5rem 0 2rem;
+    border-top: 1px solid var(--calm-hairline);
+  }
+
+  .features h3 {
+    margin: 0 0 0.4rem;
+    font-size: 1.15rem;
+    letter-spacing: -0.01em;
+  }
+
+  .features p {
+    margin: 0;
+    color: var(--calm-text-muted);
+  }
+
+  /* One screen at a time, large: a segmented control picks it. */
+  .screens {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.75rem;
+  }
+
+  .screen-switch {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: var(--calm-radius-pill);
+    background: var(--calm-accent-soft);
+    border: 1px solid var(--calm-hairline);
+  }
+
+  .screen-switch button {
+    min-height: 2.5rem;
+    padding: 0 1.1rem;
+    border: 0;
+    border-radius: var(--calm-radius-pill);
+    background: transparent;
+    color: var(--calm-text-muted);
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 0.2s var(--calm-ease),
+      color 0.2s var(--calm-ease);
+  }
+
+  .screen-switch button:hover {
+    color: var(--calm-text);
+  }
+
+  .screen-switch button[aria-pressed='true'] {
+    background: var(--calm-bg-raised);
+    color: var(--calm-text);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+  }
+
+  .screen-switch button:focus-visible {
+    outline: 2px solid var(--calm-accent);
+    outline-offset: 0;
+  }
+
+  /* The three images share one cell: no jump when switching, only a cross-fade. */
+  .shots {
+    display: grid;
+    width: 100%;
+    max-width: 68rem;
+    border-radius: clamp(18px, 2.6vw, 36px);
+    overflow: hidden;
+    box-shadow: var(--calm-shadow);
+  }
+
+  .shots :global(.shot) {
+    grid-area: 1 / 1;
+    width: 100%;
+    height: auto;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.35s var(--calm-ease),
+      visibility 0s linear 0.35s;
+  }
+
+  /* Hidden ones are hidden from screen readers too: visibility follows the fade. */
+  .shots :global(.shot[data-active]) {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.35s var(--calm-ease);
+  }
+
+  .install p {
+    max-width: 65ch;
+    margin: 1rem 0 2rem;
+    font-size: 1.15rem;
+    color: var(--calm-text-muted);
+  }
+
+  .principles {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .principles li {
+    padding: 1.1rem 0;
+    border-top: 1px solid var(--calm-hairline);
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .principles li:last-child {
+    border-bottom: 1px solid var(--calm-hairline);
+  }
+
+  .footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+    max-width: 75rem;
+    margin: clamp(5rem, 10vw, 8rem) auto 0;
+    padding: 2rem clamp(1rem, 4vw, 2.5rem) 3rem;
+    border-top: 1px solid var(--calm-hairline);
+    font-size: 0.9rem;
+    color: var(--calm-text-muted);
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 1.5rem;
+  }
+
+  .footer a {
+    text-decoration: none;
+  }
+
+  .footer a:hover {
+    color: var(--calm-text);
+  }
+
+  @media (max-width: 900px) {
+    .split {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 720px) {
+    .links > a:not(.icon-link) {
+      display: none;
+    }
+
+    .features {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .star,
+    .rise {
+      animation: none;
+    }
+
+    .button,
+    .nav,
+    .shots :global(.shot) {
+      transition: none;
+    }
+  }
+</style>

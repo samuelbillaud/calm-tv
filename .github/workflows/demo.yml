@@ -1,6 +1,7 @@
 name: Demo
 
-# The browser demo (sample apps, keyboard as the remote) on GitHub Pages, from main.
+# The website (apps/site) on GitHub Pages, from main, with the browser demo (sample apps, keyboard as the remote)
+# under /demo/. The file keeps its name: the README's badge points to it.
 on:
   push:
     branches: [main]
@@ -34,6 +35,6 @@ jobs:
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: apps/tv/dist
+          path: apps/site/dist
       - id: deployment
         uses: actions/deploy-pages@v4
