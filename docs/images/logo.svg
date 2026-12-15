@@ -18,12 +18,12 @@
   </defs>
   <g clip-path="url(#calm-shape)">
     <rect width="512" height="300" fill="url(#calm-sky)" />
-    <circle cx="256" cy="300" r="92" fill="#f8f4e6" clip-path="url(#calm-sky-area)" />
+    <circle cx="256" cy="300" r="106" fill="#f8f4e6" clip-path="url(#calm-sky-area)" />
     <rect y="300" width="512" height="212" fill="url(#calm-sea)" />
     <g fill="#f8f4e6">
-      <rect x="166" y="322" width="180" height="30" rx="15" opacity=".85" />
-      <rect x="200" y="368" width="112" height="26" rx="13" opacity=".55" />
-      <rect x="232" y="410" width="48" height="22" rx="11" opacity=".3" />
+      <rect x="176" y="322" width="160" height="24" rx="12" opacity=".85" />
+      <rect x="204" y="362" width="104" height="20" rx="10" opacity=".55" />
+      <rect x="231" y="396" width="50" height="16" rx="8" opacity=".3" />
     </g>
   </g>
 </svg>
