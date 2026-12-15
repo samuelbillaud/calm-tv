@@ -1,0 +1,17 @@
+version: 2
+updates:
+  # Security updates only: a limit of 0 turns version updates off, not the security ones.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    commit-message:
+      prefix: fix
+      include: scope
+    # One PR for all security updates: one CI run instead of one per package, plus rebases.
+    groups:
+      security:
+        applies-to: security-updates
+        patterns:
+          - '*'
