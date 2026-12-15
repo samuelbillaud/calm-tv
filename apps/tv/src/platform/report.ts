@@ -52,7 +52,7 @@ export async function collectStep(api: TizenApi, step: ReportStep): Promise<unkn
       const running = await runningApps(api).catch(() => []);
       const ownId = attempt(() => api.application.getCurrentApplication().appInfo.id);
       const device = await ask(LOCAL_API);
-      const applications: Record<string, unknown> = {};
+      const applications: Record<string, { status: number | null; body: string; ms: number }> = {};
 
       for (const id of appsToAsk(ownId, running.map((context) => context.appId))) {
         // One at a time: the TV's local API is slow, and is not asked for everything at once.
@@ -60,7 +60,7 @@ export async function collectStep(api: TizenApi, step: ReportStep): Promise<unkn
         applications[id] = await ask(`${LOCAL_API}applications/${id}`);
       }
 
-      return { device: { ...device, body: redactJson(device.body) }, applications };
+      return { device: { ...device, body: redactJson(device.body) }, applications: cut(applications) };
     }
     case 'icons': {
       const icons: Record<string, boolean | null> = {};
@@ -92,7 +92,7 @@ async function ask(url: string) {
     const response = await fetch(url, { signal: controller.signal });
     const body = await response.text();
 
-    return { status: response.status, body: body.slice(0, MAX_BODY), ms: since(start) };
+    return { status: response.status, body, ms: since(start) };
   } catch (error) {
     return { status: null, body: String(error), ms: since(start) };
   } finally {
@@ -122,12 +122,23 @@ function iconLoads(path: string): Promise<boolean | null> {
   });
 }
 
+/** The answer without what identifies the TV; an answer that is not JSON is only cut. */
 function redactJson(body: string): unknown {
   try {
     return redact(JSON.parse(body));
   } catch {
-    return body;
+    return body.slice(0, MAX_BODY);
   }
+}
+
+/** Long answers cut, once they no longer need to be read as JSON. */
+function cut(answers: Record<string, { body: string }>): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(answers).map(([id, answer]) => [
+      id,
+      { ...answer, body: answer.body.slice(0, MAX_BODY) },
+    ]),
+  );
 }
 
 const since = (start: number) => Math.round(performance.now() - start);
