@@ -21,9 +21,15 @@ const MAX_BODY = 600;
  */
 const APP_FIELDS = ['id', 'name', 'iconPath', 'version', 'show', 'categories', 'packageId'] as const;
 
-export type ReportStep = 'apps' | 'running' | 'localApi' | 'icons';
+export type ReportStep = 'apps' | 'running' | 'localApi' | 'icons' | 'iconCache';
 
-export const REPORT_STEPS: readonly ReportStep[] = ['apps', 'running', 'localApi', 'icons'];
+export const REPORT_STEPS: readonly ReportStep[] = [
+  'apps',
+  'running',
+  'localApi',
+  'icons',
+  'iconCache',
+];
 
 export async function collectStep(api: TizenApi, step: ReportStep): Promise<unknown> {
   switch (step) {
@@ -73,6 +79,51 @@ export async function collectStep(api: TizenApi, step: ReportStep): Promise<unkn
 
       return icons;
     }
+    case 'iconCache': {
+      // Smart Hub's own tiles, cached on the TV by store ID; the local API names each store ID.
+      const folders = await listDirectory(api, `${ICON_CACHE}all`).catch((error: unknown) =>
+        String(error),
+      );
+
+      if (typeof folders === 'string') {
+        return { error: folders };
+      }
+      const tiles: Record<string, unknown> = {};
+
+      for (const storeId of folders.filter((name) => /^\d+$/.test(name))) {
+        // eslint-disable-next-line no-await-in-loop
+        const answer = await ask(`${LOCAL_API}applications/${storeId}`);
+        // eslint-disable-next-line no-await-in-loop
+        const loads = await iconLoads(`${ICON_CACHE}all/${storeId}/304x304.png`);
+
+        tiles[storeId] = { name: nameIn(answer.body), loads };
+      }
+
+      return { folders, tiles };
+    }
+  }
+}
+
+const ICON_CACHE = '/opt/share/webappservice/apps_icon/';
+
+function listDirectory(api: TizenApi, path: string): Promise<string[]> {
+  const { filesystem } = api;
+
+  if (!filesystem) {
+    return Promise.reject(new Error('tizen.filesystem is missing'));
+  }
+
+  return call<string[]>((ok, ko) => filesystem.listDirectory(path, ok, ko));
+}
+
+/** The app name in an answer of the local API, if any. */
+function nameIn(body: string): string | null {
+  try {
+    const { name } = JSON.parse(body) as { name?: unknown };
+
+    return typeof name === 'string' ? name : null;
+  } catch {
+    return null;
   }
 }
 

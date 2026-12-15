@@ -33,6 +33,7 @@ export function reportManifest(xml: string, reportOrigin: string): string {
     `  ${INTERNET}`,
     `  <access origin="${reportOrigin}" subdomains="false"/>`,
     `  <access origin="${LOCAL_API_ORIGIN}" subdomains="false"/>`,
+    '  <tizen:privilege name="http://tizen.org/privilege/filesystem.read"/>',
   ];
 
   return xml.replace('</widget>', `${additions.join('\n')}\n</widget>`);

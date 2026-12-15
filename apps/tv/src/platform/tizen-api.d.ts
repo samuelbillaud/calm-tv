@@ -48,6 +48,14 @@ interface TizenApi {
   };
   /** Messages between an app and its service; only checked for by the report build. */
   messageport?: unknown;
+  /** Only used by the report build (needs the filesystem.read privilege). */
+  filesystem?: {
+    listDirectory(
+      path: string,
+      success: (names: string[]) => void,
+      error?: TizenErrorCallback,
+    ): void;
+  };
   package: {
     setPackageInfoEventListener(listener: {
       oninstalled(info: unknown): void;
