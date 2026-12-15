@@ -22,10 +22,9 @@ License:
 
 ## Clock font
 
-The clock's font, `apps/tv/src/styles/fonts/clock.woff2`, is
-[M PLUS Rounded 1c](https://github.com/coz-m/MPLUS_FONTS) Medium, cut down to the characters of a time and renamed
-_Calm TV Clock_. Copyright 2021 The M+ FONTS Project Authors. It is used under the SIL Open Font License 1.1, whose
-full text is in `apps/tv/src/styles/fonts/OFL.txt`.
+The clock's font, `apps/tv/src/styles/fonts/clock.woff2`, is [Inter](https://github.com/rsms/inter) Display Regular,
+cut down to the characters of a time and renamed _Calm TV Clock_. Copyright 2020 The Inter Project Authors. It is used
+under the SIL Open Font License 1.1, whose full text is in `apps/tv/src/styles/fonts/OFL.txt`.
 
 ## Astronomy
 
