@@ -28,9 +28,15 @@ export function defaultFavorites(
   return ids.slice(0, max);
 }
 
-/** Drops apps that are no longer installed, keeping the order. */
-export const pruneFavorites = (favorites: readonly string[], apps: readonly AppInfo[]): string[] =>
-  favorites.filter((id) => apps.some((app) => app.id === id));
+/**
+ * Drops apps that are no longer installed, keeping the order, and the apps beyond `max` (a home
+ * screen saved when more apps were allowed).
+ */
+export const pruneFavorites = (
+  favorites: readonly string[],
+  apps: readonly AppInfo[],
+  max: number,
+): string[] => favorites.filter((id) => apps.some((app) => app.id === id)).slice(0, max);
 
 export type ToggleResult =
   | { status: 'added'; favorites: string[] }

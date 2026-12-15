@@ -208,7 +208,7 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
   const loadApps = async () => {
     apps = await platform.listApps().catch(() => []);
     favorites = prefs.favorites
-      ? pruneFavorites(prefs.favorites, apps)
+      ? pruneFavorites(prefs.favorites, apps, MAX_FAVORITES)
       : defaultFavorites(apps, DEFAULT_FAVORITES, MAX_FAVORITES);
     launchpad.render(apps, favorites);
     renderRow();

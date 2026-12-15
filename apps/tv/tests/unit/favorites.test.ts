@@ -26,10 +26,16 @@ describe('defaultFavorites', () => {
 
 describe('pruneFavorites', () => {
   it('drops uninstalled apps and keeps the order', () => {
-    expect(pruneFavorites(['demo.m6', 'gone', 'demo.tf1'], DEMO_APPS)).toEqual([
+    expect(pruneFavorites(['demo.m6', 'gone', 'demo.tf1'], DEMO_APPS, 5)).toEqual([
       'demo.m6',
       'demo.tf1',
     ]);
+  });
+
+  it('keeps the first apps when more were saved than allowed', () => {
+    expect(
+      pruneFavorites(['demo.m6', 'demo.tf1', 'demo.youtube', 'demo.netflix'], DEMO_APPS, 2),
+    ).toEqual(['demo.m6', 'demo.tf1']);
   });
 });
 

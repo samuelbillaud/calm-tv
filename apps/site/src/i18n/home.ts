@@ -84,7 +84,7 @@ const en = {
   features: [
     {
       title: 'Only your apps',
-      text: 'Up to seven favourites on the home screen, every other app one click away. Long-press OK to reorder them.',
+      text: 'Up to five favourites on the home screen, every other app one click away. Long-press OK to reorder them.',
     },
     {
       title: 'Made for a remote',
@@ -225,7 +225,7 @@ const fr: HomeTexts = {
   features: [
     {
       title: 'Seulement tes applis',
-      text: 'Jusqu’à sept favorites sur l’accueil, toutes les autres à un clic. Un appui long sur OK pour les réorganiser.',
+      text: 'Jusqu’à cinq favorites sur l’accueil, toutes les autres à un clic. Un appui long sur OK pour les réorganiser.',
     },
     {
       title: 'Pensé pour la télécommande',
