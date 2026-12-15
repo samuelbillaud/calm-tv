@@ -63,14 +63,18 @@ export function createTizenPlatform(api: TizenApi): Platform {
         api.application.getAppsInfo(ok, ko),
       );
 
-      return apps
+      const list = apps
         .filter((info) => (includeHidden || info.show) && info.id !== ownId)
         .map((info): AppInfo => ({
           id: info.id,
           name: info.name,
           icon: CUSTOM_ICONS[info.id] ?? (info.iconPath || null),
-        }))
-        .sort((a, b) => a.name.localeCompare(b.name));
+        }));
+
+      // A statement, not `toSorted()`: that one needs Chrome 110, the TV runs Chromium 94.
+      list.sort((a, b) => a.name.localeCompare(b.name));
+
+      return list;
     },
 
     launchApp: (app) => call<void>((ok, ko) => api.application.launch(app.id, () => ok(), ko)),
@@ -98,10 +102,14 @@ export function createTizenPlatform(api: TizenApi): Platform {
         };
       };
 
-      return [
+      const inputs = [
         ...value.connected.map((s) => toInput(s, true)),
         ...value.disconnected.map((s) => toInput(s, false)),
-      ].sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }));
+      ];
+
+      inputs.sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }));
+
+      return inputs;
     },
 
     // To verify on the TV: shows the input full screen inside Calm TV, so Back/Home return to the launcher.
