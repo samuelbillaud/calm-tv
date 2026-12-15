@@ -253,7 +253,8 @@
 }
 .lgrid {
   display: grid;
-  grid-template-columns: repeat(5, 150px);
+  /* --columns is LAUNCHPAD_COLUMNS, set by launchpad.ts. */
+  grid-template-columns: repeat(var(--columns), 150px);
   gap: 64px 96px;
 }
 .lgrid .label {

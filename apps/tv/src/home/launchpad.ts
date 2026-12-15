@@ -7,6 +7,7 @@
 
 import type { AppInfo } from '../platform/types.ts';
 
+import { MAX_FAVORITES } from '../config.ts';
 import { t } from '../i18n.ts';
 import { ICONS } from '../icons.ts';
 import { requireElement } from '../lib/assert.ts';
@@ -14,7 +15,8 @@ import { forceReflow } from '../ui/geometry.ts';
 import { gridPositions, scrollToShow } from '../ui/navigation.ts';
 import { createTile } from './tiles.ts';
 
-export const LAUNCHPAD_COLUMNS = 5;
+/** One row per section start: the favourites always fit on the first row. */
+export const LAUNCHPAD_COLUMNS = MAX_FAVORITES;
 
 /**
  * Room kept around the selected app when the grid scrolls: the faded edge of the window (48 px, in
@@ -55,6 +57,8 @@ function section(title: string | null, tiles: HTMLElement[]): HTMLElement {
 export function createLaunchpad(overlay: HTMLElement): Launchpad {
   const viewport = requireElement('.lscroll', overlay);
   const content = requireElement('.lcontent', overlay);
+
+  content.style.setProperty('--columns', String(LAUNCHPAD_COLUMNS));
   let cells: HTMLElement[] = [];
   let sections: number[] = [];
   let scroll = 0;
