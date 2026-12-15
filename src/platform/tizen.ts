@@ -5,7 +5,14 @@
  * "to verify" are written against the public documentation and fail gracefully if unsupported.
  */
 
-import type { AppInfo, BluetoothDevice, InputSource, NetworkInfo, Platform, SystemTarget } from './types.ts';
+import type {
+  AppInfo,
+  BluetoothDevice,
+  InputSource,
+  NetworkInfo,
+  Platform,
+  SystemTarget,
+} from './types.ts';
 
 import { CUSTOM_ICONS, SAMSUNG_APPS } from '../config.ts';
 
@@ -58,13 +65,11 @@ export function createTizenPlatform(api: TizenApi): Platform {
 
       return apps
         .filter((info) => (includeHidden || info.show) && info.id !== ownId)
-        .map(
-          (info): AppInfo => ({
-            id: info.id,
-            name: info.name,
-            icon: CUSTOM_ICONS[info.id] ?? (info.iconPath || null),
-          }),
-        )
+        .map((info): AppInfo => ({
+          id: info.id,
+          name: info.name,
+          icon: CUSTOM_ICONS[info.id] ?? (info.iconPath || null),
+        }))
         .sort((a, b) => a.name.localeCompare(b.name));
     },
 

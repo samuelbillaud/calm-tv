@@ -9,7 +9,12 @@ import type { AppInfo, InputSource, Platform, SystemTarget } from './platform/ty
 
 import { runBoot } from './boot.ts';
 import { DEFAULT_FAVORITES, LOCATION, MAX_FAVORITES } from './config.ts';
-import { defaultFavorites, moveFavorite, pruneFavorites, toggleFavorite } from './home/favorites.ts';
+import {
+  defaultFavorites,
+  moveFavorite,
+  pruneFavorites,
+  toggleFavorite,
+} from './home/favorites.ts';
 import { createLaunchpad, LAUNCHPAD_COLUMNS } from './home/launchpad.ts';
 import { createHomeRow } from './home/row.ts';
 import { appTint, installTileShape } from './home/tiles.ts';

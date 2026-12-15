@@ -7,7 +7,13 @@ import type { Location } from '../config.ts';
 import { itemAt } from '../lib/assert.ts';
 import { type SceneId, SCENES } from '../scenes/catalog.ts';
 import { type Box, altitudeMap, azimuthToX } from './arc.ts';
-import { type Horizontal, dailyPath, moonIllumination, moonPosition, sunPosition } from './astronomy.ts';
+import {
+  type Horizontal,
+  dailyPath,
+  moonIllumination,
+  moonPosition,
+  sunPosition,
+} from './astronomy.ts';
 import { type Hex, layerColor, mix, skyAt } from './palette.ts';
 
 const SUN_SIZE = 130;
