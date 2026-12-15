@@ -209,9 +209,9 @@
 }
 
 /* ---------- Launchpad ---------- */
+/* No blur: the whole screen blurred dropped two thirds of the frames on the TV (`pnpm tv:report`). */
 #launchpad {
-  background: rgba(10, 10, 24, 0.42);
-  backdrop-filter: blur(40px) saturate(140%);
+  background: rgba(10, 10, 24, 0.82);
 }
 #launchpad h2 {
   margin-bottom: 20px;

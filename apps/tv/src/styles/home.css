@@ -142,13 +142,16 @@
   transition: margin 0.45s var(--focus-out);
 }
 
-/* Tiles use iOS-style continuous corners: the face is clipped by a superellipse (--squircle, set in JS).
-   The shadow is a drop-shadow that follows that shape; the focus ring is an identical SVG outline. */
+/* Tiles use iOS-style continuous corners: the face is clipped by a superellipse (--squircle, set in JS),
+   and the focus ring is an identical SVG outline. The shadow is a box-shadow on rounded corners, which
+   its blur makes look the same: a drop-shadow filter that follows the shape cost the TV a third of its
+   frames (measured with `pnpm tv:report`). */
 .tile {
   position: relative;
   width: 150px;
   height: 150px;
-  filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.32));
+  border-radius: 36px;
+  box-shadow: 0 12px 20px rgba(0, 0, 0, 0.32);
   transition: transform 0.34s var(--focus-out);
   will-change: transform;
 }
@@ -255,9 +258,9 @@
   height: 100%;
   object-fit: cover;
 }
+/* Frosted without a blur: a blur that grows with the tile on focus is redrawn at every frame. */
 .tile.glass .face {
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.08));
-  backdrop-filter: blur(26px) saturate(160%);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.14));
 }
 .tile.glass .face svg {
   width: 64px;
