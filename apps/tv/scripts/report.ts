@@ -60,26 +60,38 @@ export function reportFileName(date: Date): string {
   return `tv-report-${date.toISOString().slice(0, 19).replace(/:/g, '-')}.json`;
 }
 
-/** A short line for the terminal, from a received report (`null` if it is not one). */
-export function describeReport(body: string): string | null {
-  let report: unknown;
+/** One step of a report, as a report build sends it (see src/report.ts). */
+export interface ReportPart {
+  step: string;
+  data: unknown;
+}
+
+/** The step a report build sent, or `null` if the body is not one. */
+export function parsePart(body: string): ReportPart | null {
+  let part: unknown;
 
   try {
-    report = JSON.parse(body);
+    part = JSON.parse(body);
   } catch {
     return null;
   }
-  if (typeof report !== 'object' || report === null || !('apps' in report)) {
+  if (typeof part !== 'object' || part === null || !('step' in part) || !('data' in part)) {
     return null;
   }
-  const { apps } = report as { apps: unknown };
+  const { step, data } = part as { step: unknown; data: unknown };
 
-  if (!Array.isArray(apps)) {
-    return null;
+  return typeof step === 'string' && /^[a-zA-Z]{1,20}$/.test(step) ? { step, data } : null;
+}
+
+/** A short line for the terminal about a received step. */
+export function describePart({ step, data }: ReportPart): string {
+  if (Array.isArray(data)) {
+    const shown = data.filter(
+      (app: unknown) => typeof app === 'object' && app !== null && 'show' in app && app.show,
+    ).length;
+
+    return `${step}: ${data.length} entries (${shown} shown)`;
   }
-  const shown = apps.filter(
-    (app: unknown) => typeof app === 'object' && app !== null && 'show' in app && app.show === true,
-  ).length;
 
-  return `${apps.length} apps (${shown} shown)`;
+  return typeof data === 'string' ? `${step}: ${data}` : step;
 }

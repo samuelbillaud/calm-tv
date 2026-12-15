@@ -3,9 +3,10 @@ import type { NetworkInterfaceInfo } from 'node:os';
 import { describe, expect, it } from 'vitest';
 
 import {
-  describeReport,
+  describePart,
   hostAddressFor,
   LOCAL_API_ORIGIN,
+  parsePart,
   reportFileName,
   reportManifest,
 } from '../../scripts/report.ts';
@@ -62,17 +63,31 @@ describe('reportFileName', () => {
   });
 });
 
-describe('describeReport', () => {
-  it('counts the apps, and those shown', () => {
-    const body = JSON.stringify({ apps: [{ show: true }, { show: false }, { show: true }] });
-
-    expect(describeReport(body)).toBe('3 apps (2 shown)');
+describe('parsePart', () => {
+  it('reads a step sent by a report build', () => {
+    expect(parsePart('{"step":"apps","data":[1]}')).toEqual({ step: 'apps', data: [1] });
   });
 
-  it('rejects anything else', () => {
-    expect(describeReport('not json')).toBeNull();
-    expect(describeReport('{"apps": 3}')).toBeNull();
-    expect(describeReport('null')).toBeNull();
+  it('rejects anything else, and step names that are not plain words', () => {
+    expect(parsePart('not json')).toBeNull();
+    expect(parsePart('{"data":1}')).toBeNull();
+    expect(parsePart('{"step":"../x","data":1}')).toBeNull();
+    expect(parsePart('null')).toBeNull();
+  });
+});
+
+describe('describePart', () => {
+  it('counts the apps, and those shown', () => {
+    const data = [{ show: true }, { show: false }, { show: true }];
+
+    expect(describePart({ step: 'apps', data })).toBe('apps: 3 entries (2 shown)');
+  });
+
+  it('shows an error, or just the step', () => {
+    expect(describePart({ step: 'running', data: 'Error: refused' })).toBe(
+      'running: Error: refused',
+    );
+    expect(describePart({ step: 'localApi', data: {} })).toBe('localApi');
   });
 });
 

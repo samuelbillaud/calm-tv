@@ -32,9 +32,10 @@ import { basename, join } from 'node:path';
 
 import { formatReport, PROBES, summaryLine, toResult, verdict } from './probe.ts';
 import {
-  describeReport,
+  describePart,
   hostAddressFor,
   MAX_REPORT_BYTES,
+  parsePart,
   REPORT_PORT,
   reportFileName,
   reportManifest,
@@ -112,6 +113,7 @@ const commands: Record<string, () => void> = {
     }
     const origin = `http://${host}:${REPORT_PORT}`;
     const file = join(RELEASE, reportFileName(new Date()));
+    const report: Record<string, unknown> = {};
 
     process.env.VITE_REPORT_URL = `${origin}/report`;
     buildPackage((manifest) => reportManifest(manifest, origin));
@@ -134,25 +136,25 @@ const commands: Record<string, () => void> = {
         }
       });
       request.on('end', () => {
-        const body = Buffer.concat(chunks).toString('utf8');
-        const summary = size <= MAX_REPORT_BYTES ? describeReport(body) : null;
+        const part = size <= MAX_REPORT_BYTES ? parsePart(Buffer.concat(chunks).toString()) : null;
 
-        if (!summary) {
+        if (!part) {
           response.writeHead(400).end();
 
           return;
         }
-        writeFileSync(file, `${JSON.stringify(JSON.parse(body), null, 2)}\n`);
+        report[part.step] = part.data;
+        writeFileSync(file, `${JSON.stringify(report, null, 2)}\n`);
         response.writeHead(204).end();
-        console.log(`✓ ${new Date().toLocaleTimeString()} · ${summary} → ${file}`);
+        console.log(`✓ ${new Date().toLocaleTimeString()} · ${describePart(part)}`);
       });
     }).listen(REPORT_PORT, '0.0.0.0', () => {
       installPackage(target);
       run(tizen, ['run', '--pkgid', APP_ID, '--target', target]);
       console.log(
-        `\nWaiting for reports on ${origin} (the first comes 5 s after Calm TV starts, then every ` +
-          '20 s). Use Calm TV on the TV meanwhile. Ctrl+C to stop, then "pnpm tv:package" and ' +
-          '"pnpm tv:install" to go back to the normal build.\n',
+        `\nWaiting for reports on ${origin}, written to ${file}. The steps come 3 s after Calm ` +
+          'TV starts, then the measures every 20 s: use Calm TV on the TV meanwhile. Ctrl+C to ' +
+          'stop, then "pnpm tv:package" and "pnpm tv:install" to go back to the normal build.\n',
       );
     });
   },

@@ -1,9 +1,10 @@
 /**
- * What a report build of Calm TV sends to `pnpm tv:report` (see scripts/report.ts).
+ * What a report build of Calm TV sends to `pnpm tv:report` (see scripts/report.ts), step by step.
  *
  * Only public web APIs, called from our own app: the installed apps as the TV describes them, the
  * running apps, which APIs this firmware has (for the Home watcher, docs/home-button.md), what the
- * TV's local API answers when asked from the TV itself, and whether each app's icon can be shown.
+ * TV's local API answers when asked from the TV itself, and whether the apps' icons can be shown.
+ * Each step is sent as soon as it is done, so a step that never ends is the first one missing.
  * Nothing that identifies the TV or its owner is sent (see `redact`).
  */
 
@@ -13,13 +14,6 @@ import { call } from './tizen.ts';
 const LOCAL_API = 'http://127.0.0.1:8001/api/v2/';
 const TIMEOUT_MS = 3000;
 const MAX_BODY = 600;
-
-interface LocalAnswer {
-  status: number | null;
-  /** The answer (cut), or why there was none. */
-  body: string;
-  ms: number;
-}
 
 /** Fields of an installed app, as the TV reports them (whatever this firmware provides). */
 const APP_FIELDS = [
@@ -34,51 +28,69 @@ const APP_FIELDS = [
   'packageId',
 ] as const;
 
-export async function collectReport(api: TizenApi): Promise<Record<string, unknown>> {
-  const apps = await call<TizenApplicationInformation[]>((ok, ko) =>
-    api.application.getAppsInfo(ok, ko),
-  );
-  const contexts = await call<TizenApplicationContext[]>((ok, ko) =>
-    api.application.getAppsContext(ok, ko),
-  ).catch((error: unknown) => String(error));
-  const running = Array.isArray(contexts) ? contexts.map((context) => context.appId) : [];
-  const ownId = attempt(() => api.application.getCurrentApplication().appInfo.id);
-  const device = await ask(LOCAL_API);
-  const ids = appsToAsk(ownId, running);
-  const answers = await Promise.all(ids.map((id) => ask(`${LOCAL_API}applications/${id}`)));
-  const status = Object.fromEntries(ids.map((id, index) => [id, answers[index]]));
+export type ReportStep = 'apps' | 'running' | 'localApi' | 'icons';
 
-  return {
-    apps: await Promise.all(
-      apps.map(async (info) => {
+export const REPORT_STEPS: readonly ReportStep[] = ['apps', 'running', 'localApi', 'icons'];
+
+export async function collectStep(api: TizenApi, step: ReportStep): Promise<unknown> {
+  switch (step) {
+    case 'apps':
+      return (await installedApps(api)).map((info) => {
         const fields: Record<string, unknown> = {};
 
         for (const field of APP_FIELDS) {
           fields[field] = (info as unknown as Record<string, unknown>)[field];
         }
-        fields.iconLoads = info.show ? await iconLoads(info.iconPath) : null;
 
         return fields;
-      }),
-    ),
-    running: contexts,
-    apis: {
-      addAppStatusChangeListener: typeof api.application.addAppStatusChangeListener,
-      getAppsUsageInfo: typeof api.application.getAppsUsageInfo,
-      messageport: typeof api.messageport,
-      webapisAppcommon: typeof webapis === 'undefined' ? 'undefined' : typeof webapis.appcommon,
-    },
-    localApi: {
-      device: { ...device, body: redactJson(device.body) },
-      applications: status,
-    },
-    userAgent: navigator.userAgent,
-    screen: { width: screen.width, height: screen.height, devicePixelRatio },
-  };
+      });
+    case 'running':
+      return {
+        contexts: await runningApps(api).catch((error: unknown) => String(error)),
+        apis: {
+          addAppStatusChangeListener: typeof api.application.addAppStatusChangeListener,
+          getAppsUsageInfo: typeof api.application.getAppsUsageInfo,
+          messageport: typeof api.messageport,
+          webapisAppcommon:
+            typeof webapis === 'undefined' ? 'undefined' : typeof webapis.appcommon,
+        },
+      };
+    case 'localApi': {
+      const running = await runningApps(api).catch(() => []);
+      const ownId = attempt(() => api.application.getCurrentApplication().appInfo.id);
+      const device = await ask(LOCAL_API);
+      const applications: Record<string, unknown> = {};
+
+      for (const id of appsToAsk(ownId, running.map((context) => context.appId))) {
+        // One at a time: the TV's local API is slow, and is not asked for everything at once.
+        // eslint-disable-next-line no-await-in-loop
+        applications[id] = await ask(`${LOCAL_API}applications/${id}`);
+      }
+
+      return { device: { ...device, body: redactJson(device.body) }, applications };
+    }
+    case 'icons': {
+      const icons: Record<string, boolean | null> = {};
+
+      for (const info of (await installedApps(api)).filter((app) => app.show)) {
+        // One at a time, so the TV is never asked to decode hundreds of images together.
+        // eslint-disable-next-line no-await-in-loop
+        icons[info.id] = await iconLoads(info.iconPath);
+      }
+
+      return icons;
+    }
+  }
 }
 
+const installedApps = (api: TizenApi) =>
+  call<TizenApplicationInformation[]>((ok, ko) => api.application.getAppsInfo(ok, ko));
+
+const runningApps = (api: TizenApi) =>
+  call<TizenApplicationContext[]>((ok, ko) => api.application.getAppsContext(ok, ko));
+
 /** Asks the TV's local API, from the TV. */
-async function ask(url: string): Promise<LocalAnswer> {
+async function ask(url: string) {
   const start = performance.now();
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
@@ -134,4 +146,3 @@ function attempt<T>(fn: () => T): T | null {
     return null;
   }
 }
-
