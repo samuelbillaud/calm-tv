@@ -3,9 +3,12 @@
  */
 
 import {
+  chevronLeft,
+  chevronRight,
   github,
   moon,
   mountainSnow,
+  play,
   sailboat,
   sun,
   sunMoon,
@@ -28,6 +31,9 @@ export const ICONS = {
   sailboat,
   tent,
   treePine,
+  play,
+  chevronLeft,
+  chevronRight,
 } as const;
 
 export type IconName = keyof typeof ICONS;

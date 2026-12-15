@@ -164,7 +164,7 @@ describe('about & diagnostics', () => {
 
     expect(panel).toContain('Performance');
     expect(panel).toMatch(/Start-up\d+ ms \(platform \d+, interface \d+\)/);
-    expect(panel).toMatch(/Key → framemedian \d+ ms · p95 \d+ ms · \d+ samples/);
+    expect(panel).toMatch(/Response to a keymedian \d+ ms · p95 \d+ ms · \d+ samples/);
     expect(panel).toContain('Errors2');
     expect(panel.indexOf('Error: second')).toBeLessThan(panel.indexOf('TypeError: first'));
   });

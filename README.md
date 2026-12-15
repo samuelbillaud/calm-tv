@@ -121,7 +121,7 @@ Everything you are likely to change lives in **[apps/tv/src/config.ts](apps/tv/s
 - your own icon for any app: put an image named after its ID in `apps/tv/public/app-icons/` (for example
   `org.tizen.netflix-app.png`). The folder is not committed: icons are often brand logos.
 
-Then on the TV, in **Settings › Customise home screen**: landscape, focus style and size, clock position, shooting
+Then on the TV, in **Settings › Customise home screen**: landscape, focus style and size, name of the selected app, clock position, shooting
 stars, real-time sky and exact astronomical height.
 
 Adding a landscape takes one entry in [apps/tv/src/scenes/catalog.ts](apps/tv/src/scenes/catalog.ts) and its name in

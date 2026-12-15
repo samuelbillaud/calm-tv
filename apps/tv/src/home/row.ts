@@ -4,6 +4,7 @@
 
 import type { AppInfo } from '../platform/types.ts';
 
+import { ICONS } from '../icons.ts';
 import { createTile } from './tiles.ts';
 
 export interface HomeRow {
@@ -35,7 +36,7 @@ export function createHomeRow(container: HTMLElement): HomeRow {
         const badge = cell.querySelector('.badge');
 
         if (badge) {
-          badge.textContent = '−';
+          badge.innerHTML = ICONS.minus;
         }
       });
       cells.forEach((cell, i) => {
