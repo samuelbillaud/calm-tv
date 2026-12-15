@@ -3,7 +3,6 @@
  * The home page, in English or French. Built outside Starlight to have the room of a landing page, with the same
  * tokens, theme and toggles as the guides.
  */
-import { Icon } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 
 import hero from '../assets/docs/hero.jpg';
@@ -13,7 +12,9 @@ import settings from '../assets/docs/settings.jpg';
 import sources from '../assets/docs/sources.jpg';
 import { HOME } from '../i18n/home.ts';
 import { type Locale, languageLinks } from '../i18n/locales.ts';
+import { REPOSITORY } from '../site.ts';
 import BeforeAfter from './BeforeAfter.astro';
+import Icon from './Icon.astro';
 import LanguageToggle from './LanguageToggle.astro';
 import ThemeToggle from './ThemeToggle.astro';
 
@@ -29,7 +30,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const home = locale === 'fr' ? `${base}fr/` : base;
 const guides = `${home}docs/tv-setup/`;
 const demo = `${base}demo/`;
-const repository = 'https://github.com/samuelbillaud/calm-tv';
+const repository = REPOSITORY;
 const screens = { settings, launchpad, sources };
 ---
 
@@ -72,7 +73,7 @@ const screens = { settings, launchpad, sources };
         <a href={guides}>{text.nav.guides}</a>
         <a href={demo}>{text.nav.demo}</a>
         <a class="icon-link" href={repository} aria-label={text.nav.github} title={text.nav.github}>
-          <Icon name="github" size="1.25rem" />
+          <Icon name="github" />
         </a>
         <ThemeToggle labels={text.theme} />
         <LanguageToggle

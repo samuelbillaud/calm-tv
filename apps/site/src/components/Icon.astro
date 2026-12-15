@@ -1,0 +1,27 @@
+---
+/** An icon from src/icons.ts, inlined; it takes the text colour. */
+import { type IconName, ICONS } from '../icons.ts';
+
+interface Props {
+  name: IconName;
+  size?: string;
+}
+
+const { name, size = '1.25rem' } = Astro.props;
+---
+
+<span class="icon" style={`--icon-size: ${size}`} set:html={ICONS[name]} />
+
+<style>
+  .icon {
+    display: inline-flex;
+    flex: none;
+    width: var(--icon-size);
+    height: var(--icon-size);
+  }
+
+  .icon :global(svg) {
+    width: 100%;
+    height: 100%;
+  }
+</style>

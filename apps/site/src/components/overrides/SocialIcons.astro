@@ -1,0 +1,22 @@
+---
+/** Starlight's social links in the guides' header: the GitHub link, with the site's own icon (src/icons.ts). */
+import { REPOSITORY } from '../../site.ts';
+import Icon from '../Icon.astro';
+---
+
+<a href={REPOSITORY} rel="me" aria-label="GitHub" title="GitHub">
+  <Icon name="github" />
+</a>
+
+<style>
+  a {
+    display: inline-flex;
+    padding: 0.5em;
+    margin: -0.5em;
+    color: var(--sl-color-text-accent);
+  }
+
+  a:hover {
+    color: var(--sl-color-white);
+  }
+</style>
