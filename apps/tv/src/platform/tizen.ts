@@ -15,6 +15,7 @@ import type {
 } from './types.ts';
 
 import { CUSTOM_ICONS, SAMSUNG_APPS } from '../config.ts';
+import { isUserApp } from '../lib/apps.ts';
 
 /** Turns a callback-style Tizen call into a promise. */
 const call = <T>(
@@ -64,7 +65,7 @@ export function createTizenPlatform(api: TizenApi): Platform {
       );
 
       const list = apps
-        .filter((info) => (includeHidden || info.show) && info.id !== ownId)
+        .filter((info) => (includeHidden || isUserApp(info)) && info.id !== ownId)
         .map((info): AppInfo => ({
           id: info.id,
           name: info.name,

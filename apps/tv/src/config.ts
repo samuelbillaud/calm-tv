@@ -16,7 +16,7 @@ export const LOCATION: Location = { lat: 48.8566, lng: 2.3522 };
  * Apps pinned to the home screen on first launch, matched by name against the apps installed
  * on the TV (case-insensitive, partial match). Once the user reorders them, their choice is kept.
  */
-export const DEFAULT_FAVORITES: readonly string[] = ['FreeTV', 'YouTube', 'Netflix', 'Prime Video'];
+export const DEFAULT_FAVORITES: readonly string[] = ['Free', 'YouTube', 'Netflix', 'Prime Video'];
 
 /** Maximum number of apps on the home screen (plus the "All apps" tile). */
 export const MAX_FAVORITES = 7;
