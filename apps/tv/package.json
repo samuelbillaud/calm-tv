@@ -1,0 +1,35 @@
+{
+  "name": "calm-tv",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A calm, ad-free home screen for Samsung Tizen TVs.",
+  "license": "MIT",
+  "author": "Samuel Billaud",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/samuelbillaud/calm-tv.git",
+    "directory": "apps/tv"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --project unit --project browser",
+    "test:visual": "vitest run --project visual",
+    "test:visual:update": "vitest run --project visual --update",
+    "check": "pnpm typecheck && pnpm test",
+    "tv:package": "node scripts/tv.ts package",
+    "tv:install": "node scripts/tv.ts install",
+    "tv:run": "node scripts/tv.ts run"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "@vitest/browser-playwright": "5.1.2",
+    "playwright": "1.66.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.3",
+    "vitest": "^5.1.2"
+  }
+}

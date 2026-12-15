@@ -2,7 +2,7 @@
 
 ## Lucide icons
 
-The Wi-Fi, Bluetooth, monitor, settings and plus icons in `src/icons.ts` come from
+The Wi-Fi, Bluetooth, monitor, settings and plus icons in `apps/tv/src/icons.ts` come from
 [Lucide](https://lucide.dev) and are used under the ISC License:
 
 > ISC License
@@ -20,7 +20,7 @@ The Wi-Fi, Bluetooth, monitor, settings and plus icons in `src/icons.ts` come fr
 
 ## Astronomy
 
-The sun and moon positions in `src/sky/astronomy.ts` use the classic low-precision formulas from the
+The sun and moon positions in `apps/tv/src/sky/astronomy.ts` use the classic low-precision formulas from the
 Astronomical Almanac, as popularised by [SunCalc](https://github.com/mourner/suncalc) (BSD-2-Clause).
 The code is an independent implementation.
 

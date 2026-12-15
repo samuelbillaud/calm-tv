@@ -102,7 +102,7 @@
   "ignorePatterns": ["**/node_modules/**", "**/dist/**", "**/release/**"],
   "overrides": [
     {
-      "files": ["scripts/**"],
+      "files": ["apps/tv/scripts/**"],
       "env": {
         "node": true
       },
