@@ -110,3 +110,7 @@ export const $$ = (selector: string): HTMLElement[] => [
 export const focusedApp = (): string | undefined =>
   $('#row .cell.focused')?.dataset.id ?? $('#row .cell.focused')?.dataset.kind;
 export const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** The open popover, if any (not `$`: it throws when nothing matches, and popovers close). */
+export const openPopover = () =>
+  document.querySelector<HTMLElement>('[data-popover]:not(.closing)')?.dataset.popover;

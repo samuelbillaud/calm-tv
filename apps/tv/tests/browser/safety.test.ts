@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 
 import { type SafetyNet, describeError, installSafetyNet, MAX_ERRORS } from '../../src/safety.ts';
-import { wait } from './mount.ts';
 
 /** The net installed by the running test, removed after it. */
 let current: SafetyNet | null = null;
@@ -20,24 +19,28 @@ const screen = () => document.querySelector<HTMLElement>('.failsafe');
 const focusedAction = () => screen()?.querySelector<HTMLElement>('.focused')?.dataset.action;
 
 afterEach(() => {
+  vi.useRealTimers();
   current?.destroy();
   current = null;
 });
 
 describe('safety net', () => {
-  it('shows nothing while the boot goes well', async () => {
+  // The boot's time limit runs on fake timers: the test moves time on instead of waiting for it.
+  it('shows nothing while the boot goes well', () => {
+    vi.useFakeTimers();
     const { net } = install({ timeoutMs: 50 });
 
     net.booted();
-    await wait(100);
+    vi.advanceTimersByTime(100);
     expect(screen()).toBeNull();
     expect(net.failed).toBe(false);
   });
 
-  it('shows the fallback screen when the boot takes too long', async () => {
+  it('shows the fallback screen when the boot takes too long', () => {
+    vi.useFakeTimers();
     const { net } = install({ timeoutMs: 50 });
 
-    await wait(100);
+    vi.advanceTimersByTime(100);
     expect(net.failed).toBe(true);
     expect(screen()?.textContent).toContain('Calm TV ran into a problem');
     expect(screen()?.textContent).toContain('boot not finished');

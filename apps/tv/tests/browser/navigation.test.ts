@@ -1,22 +1,29 @@
 import { describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 
-import { $, $$, focusedApp, mount, wait } from './mount.ts';
+import { LONG_PRESS_MS } from '../../src/ui/keys.ts';
+import { $, $$, focusedApp, mount, openPopover, wait } from './mount.ts';
 
 const NOON = '2026-06-21T10:00:00Z';
 
+/** Waits until `id` is the open popover (its rows may load asynchronously), or none is. */
+const popoverIs = (id: string | undefined) => expect.poll(openPopover).toBe(id);
+
 const openSettings = async () => {
   await userEvent.keyboard('{ArrowUp}{ArrowRight}{ArrowRight}{ArrowRight}{Enter}');
-  await wait(50);
+  await popoverIs('settings');
 };
 
-// Not `$`: it throws when nothing matches, and the popover is expected to close.
-const openPopover = () =>
-  document.querySelector<HTMLElement>('[data-popover]:not(.closing)')?.dataset.popover;
+const openCustomize = async () => {
+  await openSettings();
+  await userEvent.keyboard('{Enter}');
+  await popoverIs('customize');
+};
 
+/** Holds OK down: the only wait that is a duration, since the duration is what is tested. */
 const longPressOk = async () => {
   await userEvent.keyboard('{Enter>}');
-  await wait(700);
+  await wait(LONG_PRESS_MS + 100);
   await userEvent.keyboard('{/Enter}');
 };
 
@@ -59,37 +66,27 @@ describe('popovers', () => {
   it('opens the settings, then "Customise home screen" first', async () => {
     await mount({ time: NOON });
     await openSettings();
-    expect(openPopover()).toBe('settings');
     expect($('[data-popover] .prow.focused').textContent).toContain('Customise home screen');
     await userEvent.keyboard('{Enter}');
-    await wait(50);
-    expect(openPopover()).toBe('customize');
+    await popoverIs('customize');
   });
 
   it('goes back to the parent popover, then closes with ↑ on the first row', async () => {
     await mount({ time: NOON });
-    await openSettings();
-    await userEvent.keyboard('{Enter}');
-    await wait(50);
+    await openCustomize();
     await userEvent.keyboard('{Escape}');
-    await wait(50);
-    expect(openPopover()).toBe('settings');
+    await popoverIs('settings');
     await userEvent.keyboard('{ArrowUp}');
-    await wait(250);
-    expect(openPopover()).toBeFalsy();
+    await popoverIs(undefined);
     expect($('.topbar .btn.focused').id).toBe('btn-settings');
   });
 
   it('goes back to the parent popover with ↑ on the first row, named above the title', async () => {
     await mount({ time: NOON });
-    await openSettings();
-    await userEvent.keyboard('{Enter}');
-    await wait(50);
-    expect(openPopover()).toBe('customize');
+    await openCustomize();
     expect($('[data-popover] .back').textContent).toBe('Settings');
     await userEvent.keyboard('{ArrowUp}');
-    await wait(50);
-    expect(openPopover()).toBe('settings');
+    await popoverIs('settings');
     expect($('[data-popover] .prow.focused').textContent).toContain('Customise home screen');
   });
 
@@ -106,9 +103,7 @@ describe('popovers', () => {
   it('changes a setting with ← → and saves it', async () => {
     const { saved } = await mount({ time: NOON });
 
-    await openSettings();
-    await userEvent.keyboard('{Enter}');
-    await wait(50);
+    await openCustomize();
     await userEvent.keyboard('{ArrowDown}{ArrowRight}');
     expect(saved().scene).toBe('desert');
   });
@@ -116,23 +111,20 @@ describe('popovers', () => {
   it('hides the name of the selected app when the option is off', async () => {
     const { saved } = await mount({ time: NOON });
 
-    await wait(300);
-    expect(nameShown()).toBe('1');
-    await openSettings();
-    await userEvent.keyboard('{Enter}');
-    await wait(50);
+    await expect.poll(nameShown).toBe('1');
+    await openCustomize();
     // Real sky, landscape, focus style, focus size, then the app names.
     await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}');
     expect($('[data-popover] .prow.focused').textContent).toContain('Name of the selected app');
     await userEvent.keyboard('{Enter}');
     expect(saved().appNames).toBe(false);
-    // Back home, on a tile: its name stays hidden.
+    // Back home, on a tile: its name is hidden by a rule, not by a transition, so no wait is needed.
     await userEvent.keyboard('{Escape}');
-    await wait(50);
+    await popoverIs('settings');
     await userEvent.keyboard('{Escape}');
-    await wait(250);
+    await popoverIs(undefined);
     await userEvent.keyboard('{ArrowDown}');
-    await wait(300);
+    expect(document.querySelector('#row .cell.focused')).not.toBeNull();
     expect(nameShown()).toBe('0');
   });
 });

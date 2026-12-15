@@ -3,7 +3,7 @@ import { userEvent } from 'vitest/browser';
 
 import { FRAME_MS } from '../../src/lib/stats.ts';
 import { type Metrics, createMetrics, PAUSE_MS, SAMPLE_AFTER_MS } from '../../src/metrics.ts';
-import { $, mount, wait } from './mount.ts';
+import { $, mount, openPopover, wait } from './mount.ts';
 
 const NOON = '2026-06-21T10:00:00Z';
 
@@ -59,7 +59,7 @@ describe('metrics', () => {
     const metrics = start();
 
     metrics.mark('script');
-    await wait(20);
+    await wait(20); // a duration on purpose: the time between two milestones
     metrics.mark('ready');
     metrics.mark('ready');
     const { boot } = metrics.snapshot();
@@ -73,7 +73,7 @@ describe('metrics', () => {
     const metrics = start();
 
     await userEvent.keyboard('{ArrowRight}');
-    await wait(100);
+    await expect.poll(() => metrics.snapshot().keyToFrame?.count).toBe(1);
     const { keyToFrame } = metrics.snapshot();
 
     expect(keyToFrame?.count).toBe(1);
@@ -95,6 +95,7 @@ describe('metrics', () => {
   it('samples the frames until shortly after the boot, then stops', async () => {
     const metrics = start();
 
+    // Durations on purpose: sampling runs for a while after the boot, then stops.
     await wait(200);
     metrics.mark('ready');
     await wait(SAMPLE_AFTER_MS + 200);
@@ -127,14 +128,28 @@ describe('metrics', () => {
     const metrics = start();
 
     metrics.mark('ready');
-    await wait(SAMPLE_AFTER_MS + 200);
+    await wait(SAMPLE_AFTER_MS + 200); // a duration on purpose: until sampling has stopped
     const before = metrics.snapshot().frames?.frames ?? 0;
 
     await userEvent.keyboard('{ArrowLeft}');
-    await wait(300);
-    expect(metrics.snapshot().frames?.frames).toBeGreaterThan(before);
+    await expect.poll(() => metrics.snapshot().frames?.frames ?? 0).toBeGreaterThan(before);
   });
 });
+
+/** Settings › Customise home screen › About & diagnostics (its last row); returns its text. */
+async function openAbout(): Promise<string> {
+  await userEvent.keyboard('{ArrowUp}{ArrowRight}{ArrowRight}{ArrowRight}{Enter}');
+  await expect.poll(openPopover).toBe('settings');
+  await userEvent.keyboard('{Enter}');
+  await expect.poll(openPopover).toBe('customize');
+  await userEvent.keyboard('{ArrowDown}'.repeat(12));
+  await userEvent.keyboard('{Enter}');
+  await expect.poll(openPopover).toBe('about');
+  // Its rows load asynchronously: the errors come last.
+  await expect.poll(() => $('[data-popover="about"]').textContent ?? '').toContain('Errors');
+
+  return $('[data-popover="about"]').textContent ?? '';
+}
 
 describe('about & diagnostics', () => {
   it('shows the measures and the recorded errors, newest first', async () => {
@@ -152,15 +167,7 @@ describe('about & diagnostics', () => {
         { at: 3400, message: 'Error: second' },
       ],
     });
-    // Settings › Customise home screen › About & diagnostics (its last row).
-    await userEvent.keyboard('{ArrowUp}{ArrowRight}{ArrowRight}{ArrowRight}{Enter}');
-    await wait(50);
-    await userEvent.keyboard('{Enter}');
-    await wait(50);
-    await userEvent.keyboard('{ArrowDown}'.repeat(12));
-    await userEvent.keyboard('{Enter}');
-    await wait(100);
-    const panel = $('[data-popover="about"]').textContent ?? '';
+    const panel = await openAbout();
 
     expect(panel).toContain('Performance');
     expect(panel).toMatch(/Start-up\d+ ms \(platform \d+, interface \d+\)/);
@@ -171,14 +178,7 @@ describe('about & diagnostics', () => {
 
   it('says when nothing went wrong', async () => {
     await mount({ time: NOON });
-    await userEvent.keyboard('{ArrowUp}{ArrowRight}{ArrowRight}{ArrowRight}{Enter}');
-    await wait(50);
-    await userEvent.keyboard('{Enter}');
-    await wait(50);
-    await userEvent.keyboard('{ArrowDown}'.repeat(12));
-    await userEvent.keyboard('{Enter}');
-    await wait(100);
-    const panel = $('[data-popover="about"]').textContent ?? '';
+    const panel = await openAbout();
 
     expect(panel).not.toContain('Performance');
     expect(panel).toContain('ErrorsNone');
