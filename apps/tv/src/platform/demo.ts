@@ -5,6 +5,8 @@
 
 import type { AppInfo, BluetoothDevice, InputSource, NetworkInfo, Platform } from './types.ts';
 
+import { FACES } from './known-apps.ts';
+
 const app = (id: string, name: string, face: AppInfo['face']): AppInfo => ({
   id,
   name,
@@ -13,31 +15,13 @@ const app = (id: string, name: string, face: AppInfo['face']): AppInfo => ({
 });
 
 export const DEMO_APPS: readonly AppInfo[] = [
-  app('demo.freetv', 'FreeTV', { background: '#cd1f27', text: 'free', fontSize: 50 }),
-  app('demo.youtube', 'YouTube', {
-    background: '#f2f2f2',
-    text: 'YouTube',
-    fontSize: 28,
-    color: '#e3121f',
-  }),
-  app('demo.netflix', 'Netflix', { background: '#0b0b0b', text: 'Netflix', fontSize: 30 }),
-  app('demo.primevideo', 'Prime Video', {
-    background: '#0f1b2d',
-    text: 'prime',
-    caption: 'VIDEO',
-    fontSize: 36,
-  }),
-  app('demo.tf1', 'TF1+', {
-    background: 'linear-gradient(135deg, #2a74ff, #0a3fb8)',
-    text: 'TF1+',
-    fontSize: 42,
-  }),
-  app('demo.francetv', 'france.tv', { background: '#1b2556', text: 'france.tv', fontSize: 26 }),
-  app('demo.m6', 'M6+', {
-    background: 'linear-gradient(135deg, #8a4dff, #e04fa0)',
-    text: 'M6+',
-    fontSize: 44,
-  }),
+  app('demo.freetv', 'FreeTV', FACES.free),
+  app('demo.youtube', 'YouTube', FACES.youtube),
+  app('demo.netflix', 'Netflix', FACES.netflix),
+  app('demo.primevideo', 'Prime Video', FACES.primeVideo),
+  app('demo.tf1', 'TF1+', FACES.tf1),
+  app('demo.francetv', 'france.tv', FACES.franceTv),
+  app('demo.m6', 'M6+', FACES.m6),
   app('demo.browser', 'Internet', { background: '#2b5fd9', text: 'Web', fontSize: 36 }),
   app('demo.smartthings', 'SmartThings', {
     background: '#1f8f95',

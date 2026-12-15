@@ -39,17 +39,24 @@ function el<K extends keyof HTMLElementTagNameMap>(
 }
 
 function appFace(app: AppInfo): HTMLElement {
-  const face = el('div', 'face');
-
-  if (app.icon) {
-    const img = el('img', 'icon');
-
-    img.src = app.icon;
-    img.alt = '';
-    face.appendChild(img);
-
-    return face;
+  if (!app.icon) {
+    return drawnFace(app);
   }
+  const face = el('div', 'face');
+  const img = el('img', 'icon');
+
+  // Some icons a TV reports cannot be loaded: the tile then shows the app's name instead.
+  img.addEventListener('error', () => face.replaceWith(drawnFace(app)), { once: true });
+  img.src = app.icon;
+  img.alt = '';
+  face.appendChild(img);
+
+  return face;
+}
+
+/** A tile drawn by Calm TV: the app's colour and name (`TileFace`), or a plain tile with its name. */
+function drawnFace(app: AppInfo): HTMLElement {
+  const face = el('div', 'face');
   const look = app.face ?? { background: '#2a2f3a', text: app.name, fontSize: 26 };
 
   face.style.background = look.background;

@@ -40,3 +40,13 @@ export function isUserApp(app: InstalledApp): boolean {
 
   return STORE_PACKAGE.test(app.packageId) || PRELOADED_APPS.has(app.id);
 }
+
+/** What separates an app's name from its tagline in store names ("Spotify - Music and Podcasts"). */
+const TAGLINE = /\s+[-–—:|]\s+/;
+
+/** The name to show for an app Calm TV does not know: its store name, without the tagline. */
+export function shortName(name: string): string {
+  const short = name.split(TAGLINE)[0]?.trim() ?? '';
+
+  return short === '' ? name.trim() : short;
+}
