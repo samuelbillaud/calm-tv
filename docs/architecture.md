@@ -15,6 +15,7 @@ index.html              The stage: sky, landscape, top bar, clock, app row, over
 src/
   main.ts               Entry point: safety net, styles, platform detection, start
   safety.ts             Fallback screen if the start fails, log of uncaught errors
+  metrics.ts            Performance measures shown in About & diagnostics
   app.ts                Wires the views together and handles the remote control
   boot.ts               Boot sequence (sky → landscape → clock → apps → top bar)
   config.ts             What you change when you fork: city, favourites, input names, app IDs
@@ -22,6 +23,10 @@ src/
   prefs.ts              User preferences, validated, in localStorage
   icons.ts              Lucide icons, inlined
   dev.ts                Browser-only shortcuts (fast-forward day, next landscape)
+
+  lib/                  Small shared helpers
+    assert.ts           `defined`, `itemAt`, `requireElement`: no non-null assertions
+    stats.ts            Median, percentiles, frame rate and dropped frames (pure)
 
   platform/             Everything that touches the device
     types.ts            The Platform interface
@@ -94,6 +99,10 @@ IIFE script without `type="module"`, which is the safest way to load code from a
 **Never a frozen screen.** The safety net is installed before anything else. If the start fails or the boot does
 not finish within 15 seconds, a fallback screen offers to try again or, on the TV, to quit Calm TV. Later errors are
 only recorded for the diagnostics: an error in a detail must not take down a home screen that works.
+
+**Measured on the TV.** Start-up, key → frame, OK → launch, the frame rate of the animations and the JS memory are
+measured by the app itself and shown in About & diagnostics, so a change can be judged on the real engine. Frames
+are only sampled during the boot and for a second after each key: measuring never keeps the TV busy.
 
 **Typed, tested, small.** TypeScript in strict mode (plus `noUncheckedIndexedAccess`), only erasable syntax so Node
 runs the scripts directly, and tests at three levels: pure logic, interface behaviour, and pixels.
