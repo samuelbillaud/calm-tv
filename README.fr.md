@@ -98,7 +98,7 @@ pnpm tv:run       # le lance
 
 ## Le personnaliser
 
-Tout ce que tu voudras probablement changer se trouve dans **[src/config.ts](src/config.ts)** :
+Tout ce que tu voudras probablement changer se trouve dans **[apps/tv/src/config.ts](apps/tv/src/config.ts)** :
 
 - `LOCATION` : ta ville, pour la vraie position du soleil et de la lune (Paris par défaut) ;
 - `DEFAULT_FAVORITES` : les applis épinglées au premier lancement ;
@@ -109,8 +109,8 @@ Tout ce que tu voudras probablement changer se trouve dans **[src/config.ts](src
 Puis sur la TV, dans **Réglages › Personnaliser l’accueil** : paysage, style et taille de la sélection, position de
 l’horloge, étoiles filantes, ciel en temps réel et hauteur astronomique exacte.
 
-Ajouter un paysage, c’est une entrée dans [src/scenes/catalog.ts](src/scenes/catalog.ts) et son nom dans
-[src/i18n.ts](src/i18n.ts). Ajouter une langue, c’est un dictionnaire dans [src/i18n.ts](src/i18n.ts).
+Ajouter un paysage, c’est une entrée dans [apps/tv/src/scenes/catalog.ts](apps/tv/src/scenes/catalog.ts) et son nom dans
+[apps/tv/src/i18n.ts](apps/tv/src/i18n.ts). Ajouter une langue, c’est un dictionnaire dans [apps/tv/src/i18n.ts](apps/tv/src/i18n.ts).
 
 ## Développement
 

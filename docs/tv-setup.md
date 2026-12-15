@@ -29,7 +29,7 @@ tied to that TV. Both are free.
    ~/tizen-studio/tools/sdb version
    ```
 
-If you installed Tizen Studio elsewhere, set `TIZEN_STUDIO` in `.env.local` (step 4).
+If you installed Tizen Studio elsewhere, set `TIZEN_STUDIO` in `apps/tv/.env.local` (step 4).
 
 ## 2. Turn on developer mode on the TV
 
@@ -63,7 +63,7 @@ repository's `.gitignore` already excludes `*.p12` files.
 
 ## 4. Build, install and start Calm TV
 
-1. In the project folder, copy `.env.example` to `.env.local` and fill it in:
+1. In the project folder, copy `apps/tv/.env.example` to `apps/tv/.env.local` and fill it in:
 
    ```sh
    TV_IP=192.168.1.20      # the TV's IP address
@@ -85,7 +85,7 @@ Calm TV now appears among your apps. To update it, run the same three commands a
 
 Samsung does not document the IDs of its own screens (settings, store, Smart Hub), and they can differ between
 models. Calm TV shows a hint instead of opening them until you add their IDs to
-[`src/config.ts`](../src/config.ts).
+[`apps/tv/src/config.ts`](../apps/tv/src/config.ts).
 
 To find them, open **Settings › Customise home screen › About & diagnostics** in Calm TV: it lists every app
 installed on the TV, hidden system apps included, with its ID. Copy the right ones into `SAMSUNG_APPS`, then
@@ -106,7 +106,7 @@ If you find the IDs for your model, please share them in an issue so they can be
 | Open Samsung screens                    | `tizen.application.launch`                           | Needs the app IDs (step 5)           |
 | Home button opens Calm TV               | —                                                    | See [home-button.md](home-button.md) |
 
-Each integration lives in [`src/platform/tizen.ts`](../src/platform/tizen.ts) and fails gracefully: if an API is
+Each integration lives in [`apps/tv/src/platform/tizen.ts`](../apps/tv/src/platform/tizen.ts) and fails gracefully: if an API is
 missing on your TV, the corresponding information is simply not shown.
 
 ## Troubleshooting

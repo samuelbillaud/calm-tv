@@ -96,7 +96,7 @@ pnpm tv:run       # start it
 
 ## Make it yours
 
-Everything you are likely to change lives in **[src/config.ts](src/config.ts)**:
+Everything you are likely to change lives in **[apps/tv/src/config.ts](apps/tv/src/config.ts)**:
 
 - `LOCATION`: your city, for the real position of the sun and the moon (Paris by default);
 - `DEFAULT_FAVORITES`: the apps pinned on first launch;
@@ -107,8 +107,8 @@ Everything you are likely to change lives in **[src/config.ts](src/config.ts)**:
 Then on the TV, in **Settings › Customise home screen**: landscape, focus style and size, clock position, shooting
 stars, real-time sky and exact astronomical height.
 
-Adding a landscape takes one entry in [src/scenes/catalog.ts](src/scenes/catalog.ts) and its name in
-[src/i18n.ts](src/i18n.ts). Adding a language takes one dictionary in [src/i18n.ts](src/i18n.ts).
+Adding a landscape takes one entry in [apps/tv/src/scenes/catalog.ts](apps/tv/src/scenes/catalog.ts) and its name in
+[apps/tv/src/i18n.ts](apps/tv/src/i18n.ts). Adding a language takes one dictionary in [apps/tv/src/i18n.ts](apps/tv/src/i18n.ts).
 
 ## Development
 
