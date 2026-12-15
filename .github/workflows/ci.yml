@@ -33,6 +33,7 @@ jobs:
               - '!.github/dependabot.yml'
               - '!apps/tv/scripts/**'
               - '!apps/tv/tizen/**'
+              - '!apps/site/**'
 
   quality:
     runs-on: ubuntu-26.04
@@ -50,7 +51,7 @@ jobs:
       - run: pnpm --filter calm-tv exec playwright install --with-deps chromium --only-shell
       - run: pnpm format:check
       - run: pnpm check
-      # The build for the TV: Chromium 94, a single classic script.
+      # The build for the TV (Chromium 94, a single classic script), then the website with the demo.
       - run: pnpm build
       - name: Commitlint (Conventional Commits)
         run: >-
