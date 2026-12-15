@@ -1,0 +1,89 @@
+# Architecture
+
+Calm TV is a Tizen web app: HTML, CSS and TypeScript, built by Vite into a single classic script. It has no runtime
+dependency and no framework: the interface is small, its states are few, and a TV's web engine rewards doing little.
+
+## Layout of the code
+
+```
+index.html              The stage: sky, landscape, top bar, clock, app row, overlays
+src/
+  main.ts               Entry point: styles, platform detection, start
+  app.ts                Wires the views together and handles the remote control
+  boot.ts               Boot sequence (sky → landscape → clock → apps → top bar)
+  config.ts             What you change when you fork: city, favourites, input names, app IDs
+  i18n.ts               French and English strings
+  prefs.ts              User preferences, validated, in localStorage
+  icons.ts              Lucide icons, inlined
+  dev.ts                Browser-only shortcuts (fast-forward day, next landscape)
+
+  platform/             Everything that touches the device
+    types.ts            The Platform interface
+    tizen.ts            Samsung TV implementation (Tizen web APIs)
+    demo.ts             Browser implementation, with sample apps and inputs
+    tizen-api.d.ts      Typings for the Tizen APIs in use
+
+  sky/                  The sky
+    astronomy.ts        Sun and moon positions, moon phase            (pure)
+    arc.ts              Projection on screen, avoiding the clock      (pure)
+    palette.ts          Sky colours by sun altitude                   (pure)
+    render.ts           Paints the sky, the bodies and the landscape colours
+    meteors.ts          Shooting stars
+
+  scenes/               The landscapes
+    catalog.ts          The seven landscapes, as data
+    shapes.ts           Silhouettes (trees, houses, tipis…) as SVG
+    landscape.ts        Builds the scenes in the SVG and switches between them
+    rotation.ts         One landscape per day, never twice in a row  (pure)
+
+  home/                 Apps
+    favorites.ts        Pin, unpin, reorder                           (pure)
+    squircle.ts         iOS-style continuous corners                  (pure)
+    tiles.ts            App tiles
+    row.ts              The home row
+    launchpad.ts        The grid of all apps
+
+  ui/                   Interface pieces
+    navigation.ts       Spatial and grid navigation                   (pure)
+    keys.ts             Remote and keyboard keys → actions
+    popovers.ts         Popover engine (anchoring, rows, remote keys)
+    panels.ts           Popover contents: Wi-Fi, Bluetooth, Sources, Settings, About
+    launch.ts           App launch transition
+    clock.ts, toast.ts, geometry.ts
+
+  styles/               base, sky, home, overlays, motion (keyframes and boot)
+
+tests/
+  unit/                 Pure modules, in Node
+  browser/              The real interface in Chromium: navigation, popovers, reorder, launch
+  visual/               Screenshot comparison of every landscape at day, dusk and night
+scripts/tv.ts           Package, install and run on the TV
+tizen/                  Tizen manifest (config.xml) and app icon
+```
+
+Modules marked _pure_ have no DOM access and are covered by unit tests. Everything that depends on the device goes
+through the `Platform` interface, so the whole interface runs in a browser with the demo platform, in development,
+in tests and on the online demo alike.
+
+## Decisions
+
+**A fixed 1920×1080 stage.** The interface is laid out once, in TV pixels, and scaled to the screen. Every
+position in the code is in stage pixels, whatever the screen.
+
+**Cheap animations only.** Everything that moves uses `transform` and `opacity`, which the TV composites on its GPU.
+Popovers blur their own panel only, never the whole screen.
+
+**Apps launch immediately.** On OK, the app is launched and the expand transition plays at the same time; it never
+adds a delay. When the user comes back, the tile shrinks back into place.
+
+**Event-driven boot.** The boot sequence follows `animationend` events, not timers, so the first app is selected
+exactly when the last tile has landed, on a fast computer as on a slow TV.
+
+**One arc per day.** The sun and moon's on-screen arc is computed once per day: their height is adjusted so they
+pass above the clock or below the date, while their timing and direction stay real. They never jump during the day.
+
+**A classic script for the TV.** Tizen 7's web engine is Chromium 94. The build targets it, and outputs a single
+IIFE script without `type="module"`, which is the safest way to load code from a packaged app.
+
+**Typed, tested, small.** TypeScript in strict mode (plus `noUncheckedIndexedAccess`), only erasable syntax so Node
+runs the scripts directly, and tests at three levels: pure logic, interface behaviour, and pixels.

@@ -1,0 +1,144 @@
+<div align="center">
+
+# Calm TV
+
+**A calm, ad-free home screen for Samsung TVs.**
+
+The time, a landscape that follows the real sky, and only the apps you use.
+
+[![Demo](https://github.com/samuelbillaud/calm-tv/actions/workflows/demo.yml/badge.svg)](https://github.com/samuelbillaud/calm-tv/actions/workflows/demo.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+[**Try the demo in your browser →**](https://samuelbillaud.github.io/calm-tv/)
+
+English · [Français](README.fr.md)
+
+![Calm TV at dusk: the time, a desert landscape and four apps](docs/images/hero.jpg)
+
+</div>
+
+## Why
+
+Smart TV home screens have turned into billboards: sponsored rows, autoplaying trailers, apps you never asked for.
+Calm TV replaces all of that with a quiet screen that you build yourself, as a regular Tizen web app.
+
+## Features
+
+- **A living sky.** The sun and the moon follow their real path for your city, with the real phase of the moon,
+  stars at night and the occasional shooting star. Their arc never crosses the clock.
+- **Seven landscapes**, flat and layered: desert, mountains, beach, countryside, lake, Great Plains, and a
+  Christmas village that only shows up from 1 December to 6 January. One per day at random (never twice in a row),
+  or the one you choose.
+- **Only your apps.** Up to seven favourites on the home screen, every other app one click away in a Launchpad.
+  Long-press OK to reorder them, add or remove them, iPhone style.
+- **Inputs and status at hand.** HDMI sources (with friendly names like "Switch"), Wi-Fi and Bluetooth details,
+  and shortcuts to Samsung's picture, sound and full settings.
+- **Made for a remote.** Spatial navigation with the arrow keys, Back always goes back, nothing needs a pointer.
+- **Light on the TV.** Animations only use `transform` and `opacity`; apps launch immediately, the transition runs
+  alongside and never delays them.
+- **Reversible.** The Samsung home screen stays installed; Calm TV is an app you can remove at any time.
+
+![The seven landscapes, at different times of day](docs/images/landscapes.jpg)
+
+| Settings                                      | All apps                                               | Sources                                     |
+| --------------------------------------------- | ------------------------------------------------------ | ------------------------------------------- |
+| ![Settings popover](docs/images/settings.jpg) | ![Launchpad with every app](docs/images/launchpad.jpg) | ![Sources popover](docs/images/sources.jpg) |
+
+## Project status
+
+Calm TV is young. The interface is complete and runs in any browser; the TV integration is being validated on a
+2023 Samsung Q68C (Tizen 7).
+
+| On the TV                                    | Status                                                                  |
+| -------------------------------------------- | ----------------------------------------------------------------------- |
+| List and launch installed apps               | Implemented, to be verified                                             |
+| Wi-Fi details, model and firmware            | Implemented, to be verified                                             |
+| HDMI inputs                                  | Experimental                                                            |
+| Paired Bluetooth devices                     | Experimental                                                            |
+| Open Samsung settings, store and home screen | Needs app IDs, see [setup](docs/tv-setup.md#5-find-the-samsung-app-ids) |
+| Make the remote's Home button open Calm TV   | [Under investigation](docs/home-button.md)                              |
+
+## Try it in your browser
+
+You need [Node.js](https://nodejs.org) 24 or later and [pnpm](https://pnpm.io) 11.
+
+```sh
+git clone https://github.com/samuelbillaud/calm-tv.git
+cd calm-tv
+ppnpm install
+pnpm dev
+```
+
+Open the URL that is printed, and use your keyboard as the remote:
+
+| Key        | Action                                 |
+| ---------- | -------------------------------------- |
+| Arrow keys | Move                                   |
+| Enter      | Open                                   |
+| Hold Enter | Reorder the apps                       |
+| Escape     | Back                                   |
+| T          | Fast-forward a whole day in 48 seconds |
+| P          | Next landscape                         |
+
+In the browser, Calm TV runs with sample apps and inputs.
+
+## Install it on your TV
+
+You need a Samsung TV running Tizen, a computer on the same network, and the free Tizen Studio command line tools.
+The one-time setup (developer mode, Samsung certificate) is described step by step in
+**[docs/tv-setup.md](docs/tv-setup.md)**. After that:
+
+```sh
+pnpm tv:package   # build and sign release/calm-tv-<version>.wgt
+pnpm tv:install   # install it on the TV
+pnpm tv:run       # start it
+```
+
+## Make it yours
+
+Everything you are likely to change lives in **[src/config.ts](src/config.ts)**:
+
+- `LOCATION`: your city, for the real position of the sun and the moon (Paris by default);
+- `DEFAULT_FAVORITES`: the apps pinned on first launch;
+- `INPUT_NAMES`: friendly names for your inputs (`'HDMI 2': 'Switch'`);
+- `SAMSUNG_APPS`: the IDs of the Samsung screens on your model;
+- `CUSTOM_ICONS`: your own icon for any app.
+
+Then on the TV, in **Settings › Customise home screen**: landscape, focus style and size, clock position, shooting
+stars, real-time sky and exact astronomical height.
+
+Adding a landscape takes one entry in [src/scenes/catalog.ts](src/scenes/catalog.ts) and its name in
+[src/i18n.ts](src/i18n.ts). Adding a language takes one dictionary in [src/i18n.ts](src/i18n.ts).
+
+## Development
+
+| Command            | What it does                                                     |
+| ------------------ | ---------------------------------------------------------------- |
+| `pnpm dev`         | Development server with hot reload                               |
+| `pnpm build`       | Production build in `dist/` (Chromium 94, single classic script) |
+| `pnpm check`       | Lint, types and tests                                            |
+| `pnpm test`        | Unit tests (Node) and interface tests (Chromium)                 |
+| `pnpm test:visual` | Screenshot comparisons of every landscape (Linux, run by CI)     |
+| `pnpm format`      | Format the code (`pnpm format:check` to only check)              |
+
+The stack is deliberately small: **TypeScript** (strict), **Vite**, **Vitest** (with its browser mode and
+Playwright), **Oxlint** and **Oxfmt**. No framework and no runtime dependency: the whole app weighs less than 100 kB.
+
+How the code is organised, and why: **[docs/architecture.md](docs/architecture.md)**.
+
+## Going back to the Samsung home screen
+
+Calm TV never removes or modifies the Samsung home screen. Press the Home button, or uninstall Calm TV from
+**Apps › Settings** on the TV, or with `tizen uninstall -p CalmTvHome`.
+
+## Contributing
+
+Issues and pull requests are welcome, especially reports from other TV models and Tizen versions.
+Changes reach `main` through pull requests. Before opening one, run `pnpm format:check` and `pnpm check`.
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org), in English; CI checks them.
+
+## License
+
+[MIT](LICENSE) © Samuel Billaud. Icons by [Lucide](https://lucide.dev) (ISC); see
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Samsung, Tizen and the names of streaming services are trademarks of
+their respective owners; Calm TV is not affiliated with them.
