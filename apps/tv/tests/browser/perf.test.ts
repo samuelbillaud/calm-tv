@@ -10,25 +10,25 @@ describe('perf scenarios of a report build', () => {
     await mount({ time: NOON });
     const style = document.head.appendChild(document.createElement('style'));
     let opened = 0;
-    let blur = '';
+    let mask = '';
     const observer = new MutationObserver(() => {
       if (
         $('#launchpad').classList.contains('show') &&
         !$('#launchpad').classList.contains('closing')
       ) {
         opened++;
-        blur = getComputedStyle($('#launchpad')).backdropFilter;
+        mask = getComputedStyle($('.lscroll')).webkitMaskImage;
       }
     });
 
     observer.observe($('#launchpad'), { attributeFilter: ['class'] });
-    const intervals = await playRun(style, 'noLaunchpadBlur', 'launchpad');
+    const intervals = await playRun(style, 'bare', 'launchpad');
 
     observer.disconnect();
     style.remove();
     expect(intervals?.length).toBeGreaterThan(0);
     expect(opened).toBe(3);
-    expect(blur).toBe('none');
+    expect(mask).toBe('none');
     expect($('#launchpad').classList.contains('show')).toBe(false);
     expect(focusedApp()).toBe('launcher');
   }, 20_000);

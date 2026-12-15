@@ -153,7 +153,7 @@ const commands: Record<string, () => void> = {
       run(tizen, ['run', '--pkgid', APP_ID, '--target', target]);
       console.log(
         `\nWaiting for reports on ${origin}, written to ${file}. The steps come 3 s after Calm ` +
-          'TV starts; the last one, "perf", presses keys by itself for about two minutes: leave the ' +
+          'TV starts; the last one, "perf", presses keys by itself for about four minutes: leave the ' +
           'remote alone until it arrives. Then the measures every 20 s. Ctrl+C to ' +
           'stop, then "pnpm tv:package" and "pnpm tv:install" to go back to the normal build.\n',
       );

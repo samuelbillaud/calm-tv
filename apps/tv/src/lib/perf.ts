@@ -12,19 +12,36 @@ export type PerfScenario = 'row' | 'launchpad';
 
 export const PERF_SCENARIOS: readonly PerfScenario[] = ['row', 'launchpad'];
 
-export type PerfVariant = 'normal' | 'noLaunchpadBlur' | 'noBlur' | 'noShadow' | 'noBlurNoShadow';
+export type PerfVariant =
+  | 'normal'
+  | 'noEffects'
+  | 'noMask'
+  | 'noCascade'
+  | 'fewTiles'
+  | 'opaque'
+  | 'bare';
 
-const NO_BLUR = '*, *::before, *::after { backdrop-filter: none !important; }';
-const NO_LAUNCHPAD_BLUR = '#launchpad { backdrop-filter: none !important; }';
-const NO_SHADOW = '.tile { filter: none !important; }';
+/** Every blur and every shadow. */
+const NO_EFFECTS =
+  '*, *::before, *::after { backdrop-filter: none !important; filter: none !important; box-shadow: none !important; }';
+/** The fade at the edges of the scrolling apps of Applications. */
+const NO_MASK = '.lscroll { -webkit-mask-image: none !important; }';
+/** The tiles of Applications landing one after the other. */
+const NO_CASCADE = '.lcontent.cascade .cell { animation: none !important; }';
+/** About one screen of apps instead of all of them. */
+const FEW_TILES = '.lgrid .cell:nth-child(n+15) { display: none !important; }';
+/** Nothing of the home screen shows through Applications. */
+const OPAQUE = '#launchpad { background: rgb(10, 10, 24) !important; }';
 
-/** The style added for each variant: what it turns off, and nothing else. */
+/** The style added for each variant: one suspect taken away at a time, then all of them. */
 export const PERF_VARIANTS: Readonly<Record<PerfVariant, string>> = {
   normal: '',
-  noLaunchpadBlur: NO_LAUNCHPAD_BLUR,
-  noBlur: NO_BLUR,
-  noShadow: NO_SHADOW,
-  noBlurNoShadow: `${NO_BLUR}\n${NO_SHADOW}`,
+  noEffects: NO_EFFECTS,
+  noMask: NO_MASK,
+  noCascade: NO_CASCADE,
+  fewTiles: FEW_TILES,
+  opaque: OPAQUE,
+  bare: [NO_EFFECTS, NO_MASK, NO_CASCADE, FEW_TILES, OPAQUE].join('\n'),
 };
 
 /** Each variant is played this many times, interleaved, so a slow moment of the TV is spread. */

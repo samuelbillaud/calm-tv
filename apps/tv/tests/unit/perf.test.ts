@@ -16,13 +16,13 @@ describe('perfPlan', () => {
     expect(new Set(plan.map((run) => run.variant))).toEqual(new Set(variants));
   });
 
-  it('only turns effects off, never on', () => {
+  it("only adds declarations that win over the app's own", () => {
     expect(PERF_VARIANTS.normal).toBe('');
     for (const css of Object.values(PERF_VARIANTS)) {
       const declarations = [...css.matchAll(/\{([^}]*)\}/g)].map((match) => match[1]?.trim());
 
       for (const declaration of declarations) {
-        expect(declaration).toMatch(/^(backdrop-)?filter: none !important;$/);
+        expect(declaration).toMatch(/^([a-z-]+: [^;]+ !important;\s*)+$/);
       }
     }
   });
@@ -33,12 +33,12 @@ describe('summarizePerf', () => {
     const result = summarizePerf([
       { variant: 'normal', scenario: 'row', intervals: at30 },
       { variant: 'normal', scenario: 'row', intervals: at30 },
-      { variant: 'noBlur', scenario: 'row', intervals: at60 },
+      { variant: 'noEffects', scenario: 'row', intervals: at60 },
     ]);
 
     expect(result.normal?.row?.frames).toEqual({ frames: 60, fps: 30, dropped: 0.5 });
     expect(result.normal?.row?.p95Ms).toBeCloseTo(33.3, 1);
-    expect(result.noBlur?.row?.frames).toEqual({ frames: 60, fps: 60, dropped: 0 });
+    expect(result.noEffects?.row?.frames).toEqual({ frames: 60, fps: 60, dropped: 0 });
   });
 
   it('says when a run had no frame', () => {
@@ -54,7 +54,7 @@ describe('describePerf', () => {
       seconds: 90,
       results: summarizePerf([
         { variant: 'normal', scenario: 'row', intervals: at30 },
-        { variant: 'noBlur', scenario: 'row', intervals: at60 },
+        { variant: 'noEffects', scenario: 'row', intervals: at60 },
       ]),
       skipped: [],
     });
@@ -62,7 +62,7 @@ describe('describePerf', () => {
     expect(text.split('\n')).toEqual([
       'perf (90 s):',
       '  normal           row: 30 fps, 50 % dropped, p95 33.3 ms',
-      '  noBlur           row: 60 fps, 0 % dropped, p95 16.7 ms',
+      '  noEffects        row: 60 fps, 0 % dropped, p95 16.7 ms',
     ]);
   });
 
