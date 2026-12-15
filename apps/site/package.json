@@ -6,8 +6,9 @@
   "type": "module",
   "scripts": {
     "sync": "node scripts/sync-docs.ts",
-    "dev": "pnpm sync && astro dev",
-    "build": "pnpm sync && astro build && node scripts/add-demo.ts",
+    "demo": "node scripts/add-demo.ts",
+    "dev": "pnpm sync && pnpm --filter calm-tv build && pnpm demo && astro dev",
+    "build": "pnpm sync && pnpm demo && astro build",
     "preview": "astro preview",
     "typecheck": "pnpm sync && astro check",
     "test": "vitest run",
