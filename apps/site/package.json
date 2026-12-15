@@ -16,6 +16,10 @@
   },
   "dependencies": {
     "@astrojs/starlight": "0.43.3",
+    "@zag-js/tabs": "1.49.2",
+    "@zag-js/toggle-group": "1.49.2",
+    "@zag-js/tooltip": "1.49.2",
+    "@zag-js/vanilla": "1.49.2",
     "astro": "7.5.1",
     "sharp": "0.35.6"
   },

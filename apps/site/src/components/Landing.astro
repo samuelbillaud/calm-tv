@@ -227,6 +227,11 @@ const LANDSCAPES = { desert, mountains, beach, country, lake, plains, christmas 
         <a href={repository}>{text.footer.github}</a>
       </span>
     </footer>
+    <script>
+      import { attachTooltips } from '../scripts/tooltips.ts';
+
+      attachTooltips();
+    </script>
   </body>
 </html>
 
@@ -297,8 +302,10 @@ const LANDSCAPES = { desert, mountains, beach, country, lake, plains, christmas 
     text-decoration: none;
   }
 
+  /* A thin ring the colour of the moon, so the night icon stands out from the night sky behind it. */
   .brand img {
-    border-radius: 8px;
+    border-radius: var(--calm-radius-xs);
+    box-shadow: 0 0 0 1px var(--calm-moon);
   }
 
   .links {
