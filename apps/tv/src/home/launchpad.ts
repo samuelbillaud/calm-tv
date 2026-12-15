@@ -8,6 +8,7 @@
 import type { AppInfo } from '../platform/types.ts';
 
 import { t } from '../i18n.ts';
+import { ICONS } from '../icons.ts';
 import { requireElement } from '../lib/assert.ts';
 import { forceReflow } from '../ui/geometry.ts';
 import { gridPositions, scrollToShow } from '../ui/navigation.ts';
@@ -106,7 +107,7 @@ export function createLaunchpad(overlay: HTMLElement): Launchpad {
         const pinned = favorites.includes(cell.dataset.id ?? '');
 
         badge.classList.toggle('on', pinned);
-        badge.textContent = pinned ? '✓' : '+';
+        badge.innerHTML = pinned ? ICONS.check : ICONS.plus;
       }
     },
 

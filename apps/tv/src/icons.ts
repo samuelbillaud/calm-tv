@@ -4,6 +4,7 @@
 
 import {
   bluetooth,
+  check,
   chevronLeft,
   chevronRight,
   monitor,
@@ -18,6 +19,7 @@ export const ICONS = {
   monitor,
   settings,
   plus,
+  check,
   chevronLeft,
   chevronRight,
 } as const;

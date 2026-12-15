@@ -415,9 +415,11 @@
   border-radius: 50%;
   background: rgba(30, 30, 42, 0.9);
   color: #fff;
-  font-size: 26px;
-  font-weight: 500;
-  line-height: 1;
+}
+.badge svg {
+  width: 24px;
+  height: 24px;
+  stroke-width: 2.5;
 }
 .editing .badge {
   display: grid;
