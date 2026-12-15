@@ -1,0 +1,44 @@
+{
+  "name": "calm-tv",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A calm, ad-free home screen for Samsung Tizen TVs.",
+  "license": "MIT",
+  "author": "Samuel Billaud",
+  "repository": "github:samuelbillaud/calm-tv",
+  "type": "module",
+  "engines": {
+    "node": ">=24",
+    "pnpm": ">=11"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint --deny-warnings",
+    "format": "oxfmt .",
+    "format:check": "oxfmt --check .",
+    "test": "vitest run --project unit --project browser",
+    "test:visual": "vitest run --project visual",
+    "test:visual:update": "vitest run --project visual --update",
+    "check": "pnpm lint && pnpm typecheck && pnpm test",
+    "commitlint": "commitlint --from=HEAD~1 --to=HEAD",
+    "tv:package": "node scripts/tv.ts package",
+    "tv:install": "node scripts/tv.ts install",
+    "tv:run": "node scripts/tv.ts run"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.2.4",
+    "@commitlint/config-conventional": "^21.2.4",
+    "@types/node": "^26.6.5",
+    "@vitest/browser-playwright": "4.1.12",
+    "oxfmt": "^0.74.0",
+    "oxlint": "^1.89.0",
+    "playwright": "1.64.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.2.2",
+    "vitest": "^4.1.11"
+  },
+  "packageManager": "pnpm@11.25.0"
+}

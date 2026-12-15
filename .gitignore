@@ -1,0 +1,18 @@
+node_modules/
+dist/
+release/
+*.wgt
+
+# Local settings and signing material: never commit them
+.env.local
+*.p12
+*.pfx
+author.crt
+distributor.crt
+
+# Vitest browser mode: screenshots of failed tests
+tests/**/__screenshots__/**/*-actual*.png
+tests/**/__screenshots__/**/*-diff*.png
+.vitest-attachments/
+
+.DS_Store
