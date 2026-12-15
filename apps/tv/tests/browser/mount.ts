@@ -3,6 +3,9 @@
  * the demo platform, a fixed clock and in-memory preferences.
  */
 
+import type { Metrics } from '../../src/metrics.ts';
+import type { RecordedError } from '../../src/safety.ts';
+
 import markup from '../../index.html?raw';
 import { type CalmTv, startApp } from '../../src/app.ts';
 import { requireElement } from '../../src/lib/assert.ts';
@@ -60,9 +63,13 @@ let current: CalmTv | null = null;
 export async function mount({
   time,
   prefs = {},
+  metrics,
+  errors,
 }: {
   time: string;
   prefs?: Record<string, unknown>;
+  metrics?: Metrics;
+  errors?: () => readonly RecordedError[];
 }): Promise<Mounted> {
   current?.destroy();
   const doc = new DOMParser().parseFromString(markup, 'text/html');
@@ -82,6 +89,8 @@ export async function mount({
     motion: false,
     language: 'en',
     storage,
+    metrics,
+    errors,
   });
 
   await app.ready;

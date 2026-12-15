@@ -5,7 +5,9 @@
  * The focus is either on the app row or on the top bar; ↑ ↓ move between them spatially.
  */
 
+import type { Metrics } from './metrics.ts';
 import type { AppInfo, InputSource, Platform, SystemTarget } from './platform/types.ts';
+import type { RecordedError } from './safety.ts';
 
 import { runBoot } from './boot.ts';
 import { DEFAULT_FAVORITES, LOCATION, MAX_FAVORITES } from './config.ts';
@@ -46,6 +48,10 @@ export interface AppOptions {
   /** Language tag; defaults to the TV/browser language. */
   language?: string;
   storage?: Storage;
+  /** Performance measures, shown in About & diagnostics. */
+  metrics?: Metrics;
+  /** Uncaught errors recorded by the safety net, shown in About & diagnostics. */
+  errors?: () => readonly RecordedError[];
 }
 
 export type Screen = 'home' | 'popover' | 'launchpad' | 'launch' | 'input';
@@ -247,6 +253,7 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
     });
     focusView();
     // Launched immediately: the animation runs in parallel and never delays the app.
+    options.metrics?.launched();
     platform.launchApp(app).catch(() => {
       toast(t('launchFailed', { name: app.name }));
       goHome();
@@ -254,6 +261,7 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
   };
 
   const openSystem = async (target: SystemTarget, label: string) => {
+    options.metrics?.launched();
     const opened = await platform.openSystem(target);
 
     if (!opened) {
@@ -315,6 +323,8 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
       openSystem,
       switchToInput,
       openPanel: (id, panelRow) => void popovers.open(id, panelRow),
+      metrics: () => options.metrics?.snapshot() ?? null,
+      errors: () => options.errors?.() ?? [],
     }),
   );
 
