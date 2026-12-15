@@ -27,6 +27,12 @@
     "no-nested-ternary": "error",
     "curly": ["error", "all"],
     "import/no-cycle": "error",
+    "import/no-unassigned-import": [
+      "error",
+      {
+        "allow": ["**/*.css"]
+      }
+    ],
     "@stylistic/padding-line-between-statements": [
       "error",
       {
