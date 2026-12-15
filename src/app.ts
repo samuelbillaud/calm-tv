@@ -253,25 +253,25 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
     });
   };
 
-  const openSystem = (target: SystemTarget, label: string) => {
-    void platform.openSystem(target).then((opened) => {
-      if (!opened) {
-        toast(t('notConfigured'), 3200);
+  const openSystem = async (target: SystemTarget, label: string) => {
+    const opened = await platform.openSystem(target);
 
-        return;
-      }
-      popovers.close();
-      if (launchpad.isOpen) {
-        launchpad.close();
-      }
-      screen = 'launch';
-      launch.open({
-        title: label,
-        subtitle: 'Samsung',
-        tint: '#1c2a44',
-        showText: !platform.isTV,
-        hint: t('backHint'),
-      });
+    if (!opened) {
+      toast(t('notConfigured'), 3200);
+
+      return;
+    }
+    popovers.close();
+    if (launchpad.isOpen) {
+      launchpad.close();
+    }
+    screen = 'launch';
+    launch.open({
+      title: label,
+      subtitle: 'Samsung',
+      tint: '#1c2a44',
+      showText: !platform.isTV,
+      hint: t('backHint'),
     });
   };
 
@@ -365,7 +365,9 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
         return;
       }
       if (cell.dataset.kind === 'store') {
-        return openSystem('store', t('samsungStore'));
+        void openSystem('store', t('samsungStore'));
+
+        return;
       }
       const app = apps.find((a) => a.id === cell.dataset.id);
 
