@@ -26,7 +26,10 @@
 .sheet {
   background: rgba(0, 0, 0, 0.22);
 }
+/* A column: the rows take the height the header leaves, and scroll within it. */
 .panel {
+  display: flex;
+  flex-direction: column;
   position: absolute;
   top: 0;
   left: 0;
@@ -59,17 +62,28 @@
   height: 30px;
   opacity: 0.85;
 }
+.panel .back {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+  color: var(--muted);
+  font-size: 18px;
+}
+.panel .back svg {
+  width: 20px;
+  height: 20px;
+}
 .panel p {
-  margin-bottom: 24px;
+  margin-bottom: 0;
   color: var(--muted);
   font-size: 19px;
 }
-/* The rows are clipped, so the focus ring (drawn outside a row) needs room: padding, cancelled by the margin. */
 .panel .rows {
-  margin: 14px -4px -4px;
-  max-height: 728px;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: 32px;
   overflow: hidden;
-  padding: 4px;
 }
 
 .prow {
@@ -83,7 +97,8 @@
 }
 .prow.focused {
   background: rgba(255, 255, 255, 0.1);
-  box-shadow: 0 0 0 2px var(--focus);
+  /* Inside the row: the list clips what goes past its edges. */
+  box-shadow: inset 0 0 0 2px var(--focus);
 }
 .prow.dim {
   opacity: 0.4;
@@ -199,7 +214,7 @@
   backdrop-filter: blur(40px) saturate(140%);
 }
 #launchpad h2 {
-  margin-bottom: 64px;
+  margin-bottom: 20px;
   color: var(--muted);
   font-size: 26px;
   font-weight: 500;
@@ -207,7 +222,7 @@
   text-transform: uppercase;
 }
 .lphint {
-  margin: -44px 0 54px;
+  margin-bottom: 54px;
   color: rgba(255, 255, 255, 0.5);
   font-size: 20px;
 }

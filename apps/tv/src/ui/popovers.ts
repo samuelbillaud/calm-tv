@@ -2,10 +2,11 @@
  * Popovers: small panels anchored under a top bar button (right edges aligned, no arrow, macOS style).
  *
  * Remote control:
- *   ↑ ↓           move between rows (↑ on the first row closes the popover)
+ *   ↑ ↓           move between rows
  *   ← →           change the value of the row, or close and move to the next top bar button
  *   OK            activate the row
  *   Back          go back to the parent popover, or close
+ *   ↑ (1st row)   the same: back to the parent popover, or close
  */
 
 import type { Direction } from './navigation.ts';
@@ -166,6 +167,12 @@ export function createPopovers<Id extends string>(
         case 'up':
           if (index > 0) {
             focus(index - 1);
+
+            return { closed: false };
+          }
+          // Above the first row is the way out: to the parent popover, shown above the title.
+          if (spec.parent) {
+            void api.open(spec.parent.id, spec.parent.row);
 
             return { closed: false };
           }
