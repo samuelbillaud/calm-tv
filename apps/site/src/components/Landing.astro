@@ -331,15 +331,21 @@ const screens = { settings, launchpad, sources };
     gap: clamp(0.5rem, 1.5vw, 1.25rem);
   }
 
+  /* Text links: an underline on hover, thin and set below the letters. */
   .links > a {
     font-size: 0.9rem;
     color: var(--calm-text-muted);
-    text-decoration: none;
-    transition: color 0.2s var(--calm-ease);
+    text-decoration: underline transparent;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.35em;
+    transition:
+      color 0.2s var(--calm-ease),
+      text-decoration-color 0.2s var(--calm-ease);
   }
 
   .links > a:hover {
     color: var(--calm-text);
+    text-decoration-color: currentColor;
   }
 
   .links > a:focus-visible,
@@ -349,8 +355,30 @@ const screens = { settings, launchpad, sources };
     border-radius: 4px;
   }
 
-  .icon-link {
-    display: inline-flex;
+  /* The GitHub icon: a ghost button, a round tint on hover, like the toggles beside it. */
+  .links > .icon-link {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    text-decoration: none;
+    transition:
+      background-color 0.2s var(--calm-ease),
+      color 0.2s var(--calm-ease);
+  }
+
+  .links > .icon-link:hover {
+    background: var(--calm-accent-soft);
+  }
+
+  .links > .icon-link:active {
+    background: var(--calm-hairline);
+  }
+
+  .links > .icon-link:focus-visible {
+    border-radius: 50%;
+    outline-offset: 0;
   }
 
   /* ---------- Hero: the dusk sky of the app ---------- */

@@ -9,14 +9,30 @@ import Icon from '../Icon.astro';
 </a>
 
 <style>
+  /* A ghost button, as on the home page: a round tint on hover. */
   a {
-    display: inline-flex;
-    padding: 0.5em;
-    margin: -0.5em;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
     color: var(--sl-color-text-accent);
+    transition:
+      background-color 0.2s var(--calm-ease),
+      color 0.2s var(--calm-ease);
   }
 
   a:hover {
+    background: var(--calm-accent-soft);
     color: var(--sl-color-white);
+  }
+
+  a:active {
+    background: var(--calm-hairline);
+  }
+
+  a:focus-visible {
+    outline: 2px solid var(--calm-accent);
+    outline-offset: 0;
   }
 </style>
