@@ -10,6 +10,9 @@ release/
 author.crt
 distributor.crt
 
+# Your own app icons: often brand logos, which are not ours to publish
+apps/tv/public/app-icons/
+
 # Vitest browser mode: screenshots of failed tests
 **/__screenshots__/**/*-actual*.png
 **/__screenshots__/**/*-diff*.png

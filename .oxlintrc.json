@@ -28,7 +28,7 @@
     "no-underscore-dangle": [
       "error",
       {
-        "allow": ["__APP_VERSION__"]
+        "allow": ["__APP_VERSION__", "__APP_ICONS__"]
       }
     ],
     "curly": ["error", "all"],

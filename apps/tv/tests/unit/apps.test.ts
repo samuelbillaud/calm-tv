@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { type InstalledApp, isUserApp, shortName } from '../../src/lib/apps.ts';
+import { type InstalledApp, iconsByAppId, isUserApp, shortName } from '../../src/lib/apps.ts';
 
 const app = (id: string, packageId: string, show = true): InstalledApp => ({ id, packageId, show });
 
@@ -42,5 +42,22 @@ describe('shortName', () => {
     expect(shortName('Disney+')).toBe('Disney+');
     expect(shortName('Wi-Fi Direct')).toBe('Wi-Fi Direct');
     expect(shortName('  ARTE ')).toBe('ARTE');
+  });
+});
+
+describe('iconsByAppId', () => {
+  it('names each icon after its app, with its path in the build', () => {
+    expect(iconsByAppId(['znCs95n93Q.OqeeTV.png', 'org.tizen.netflix-app.svg'])).toEqual({
+      'znCs95n93Q.OqeeTV': 'app-icons/znCs95n93Q.OqeeTV.png',
+      'org.tizen.netflix-app': 'app-icons/org.tizen.netflix-app.svg',
+    });
+  });
+
+  it('ignores files that are not images, and hidden files', () => {
+    expect(iconsByAppId(['notes.txt', '.DS_Store', '.hidden.png', 'README'])).toEqual({});
+  });
+
+  it('keeps one icon per app', () => {
+    expect(iconsByAppId(['a.webp', 'a.png'])).toEqual({ a: 'app-icons/a.png' });
   });
 });

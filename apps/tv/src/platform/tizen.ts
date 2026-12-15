@@ -14,9 +14,9 @@ import type {
   SystemTarget,
 } from './types.ts';
 
-import { CUSTOM_ICONS, SAMSUNG_APPS } from '../config.ts';
+import { SAMSUNG_APPS } from '../config.ts';
 import { isUserApp, shortName } from '../lib/apps.ts';
-import { KNOWN_APPS } from './known-apps.ts';
+import { KNOWN_APPS, smartHubIcon } from './known-apps.ts';
 
 /** Turns a callback-style Tizen call into a promise. */
 const call = <T>(
@@ -73,7 +73,9 @@ export function createTizenPlatform(api: TizenApi): Platform {
           return {
             id: info.id,
             name: known?.name ?? shortName(info.name),
-            icon: CUSTOM_ICONS[info.id] ?? (known ? null : info.iconPath || null),
+            icon:
+              __APP_ICONS__[info.id] ??
+              (known ? smartHubIcon(known.storeId) : info.iconPath || null),
             face: known?.face,
           };
         });
