@@ -111,6 +111,11 @@ describe('popovers', () => {
   });
 });
 
+/** The section titles of the Launchpad, and the apps of one section. */
+const titles = () => $$('#launchpad h3').map((title) => title.textContent);
+const ids = (section: number) =>
+  $$(`#launchpad section:nth-child(${section}) .cell`).map((cell) => cell.dataset.id);
+
 describe('reorder mode', () => {
   it('moves an app with a long press, OK, then →', async () => {
     const { saved } = await mount({ time: NOON });
@@ -133,9 +138,24 @@ describe('reorder mode', () => {
     await userEvent.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{Enter}');
     expect($('#launchpad').classList.contains('show')).toBe(true);
     await longPressOk();
-    await userEvent.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{Enter}'); // TF1+
+    await userEvent.keyboard('{ArrowDown}{Enter}'); // TF1+, the first of the other apps
     expect(saved().favorites).toContain('demo.tf1');
     expect($$('#row .cell')).toHaveLength(6);
+  });
+
+  it('lists the favourites first, then the other apps, and moves an added app there', async () => {
+    await mount({ time: NOON });
+
+    await userEvent.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{Enter}');
+    expect(titles()).toEqual(['Favourites', 'Other apps']);
+    expect(ids(1)).toEqual(['demo.freetv', 'demo.youtube', 'demo.netflix', 'demo.primevideo']);
+    expect(ids(2)[0]).toBe('demo.tf1');
+
+    await longPressOk();
+    await userEvent.keyboard('{ArrowDown}{Enter}{Escape}'); // add TF1+, then done
+    expect(ids(1)).toContain('demo.tf1');
+    expect(ids(2)).not.toContain('demo.tf1');
+    expect($('#launchpad .cell.focused').dataset.id).toBe('demo.tf1');
   });
 });
 

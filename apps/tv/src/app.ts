@@ -33,7 +33,7 @@ import { createClock } from './ui/clock.ts';
 import { fitStage, layoutRect, visualRect } from './ui/geometry.ts';
 import { type Action, actionOf, LONG_PRESS_MS } from './ui/keys.ts';
 import { createLaunchTransition } from './ui/launch.ts';
-import { clamp, moveInGrid, nearestByX } from './ui/navigation.ts';
+import { clamp, moveInSections, nearestByX } from './ui/navigation.ts';
 import { type PanelId, createPanelSpecs } from './ui/panels.ts';
 import { createPopovers } from './ui/popovers.ts';
 import { createToast } from './ui/toast.ts';
@@ -343,6 +343,16 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
     row.grab(null);
     stage.classList.remove('editing');
     editbar.classList.remove('show');
+    if (launchpad.isOpen) {
+      // The apps added or removed move between the sections now; the selection follows its app.
+      const id = launchpad.cells[gridIndex]?.dataset.id;
+
+      launchpad.render(apps, favorites);
+      gridIndex = Math.max(
+        0,
+        launchpad.cells.findIndex((cell) => cell.dataset.id === id),
+      );
+    }
   }
 
   const toggleHome = (id: string) => {
@@ -412,6 +422,8 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
     if (cell.dataset.kind === 'launcher') {
       screen = 'launchpad';
       gridIndex = 0;
+      // Favourites come first, in the order of the home screen, which may have changed.
+      launchpad.render(apps, favorites);
       launchpad.open();
       focusView();
 
@@ -501,18 +513,15 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
   };
 
   const onLaunchpad = (action: Action) => {
-    if (action === 'back') {
-      if (editing) {
-        stopEditing();
-
-        return;
-      }
+    if (action === 'back' && editing) {
+      stopEditing();
+    } else if (action === 'back') {
       launchpad.close();
       screen = 'home';
     } else if (action === 'enter') {
       activate();
     } else {
-      gridIndex = moveInGrid(gridIndex, action, launchpad.cells.length, LAUNCHPAD_COLUMNS);
+      gridIndex = moveInSections(gridIndex, action, launchpad.sections, LAUNCHPAD_COLUMNS);
     }
     focusView();
   };
