@@ -331,8 +331,9 @@
   bottom: 180px;
   z-index: 7;
   padding: 11px 24px;
+  border: 1px solid var(--tip-border);
   border-radius: 999px;
-  background: #2a2a30;
+  background: var(--tip-fill);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
   color: #f2f2f4;
   font-size: 23px;
@@ -346,18 +347,24 @@
     opacity 0.18s var(--ease),
     transform 0.24s var(--ease),
     bottom 0.38s var(--spring);
+  --tip-fill: #2a2a30;
+  --tip-border: rgba(255, 255, 255, 0.2);
 }
-/* Rounded pointer whose border continues the bubble's (macOS Dock style). */
-/* The tip and its pointer share one fill and no border: they read as a single shape. */
+/* Pointer: a square turned 45°, cut to its lower half, whose two edges continue the tooltip's border
+   (macOS Dock style). Its centre sits on the inner edge of the tooltip's border, so its opaque fill
+   covers that border where they meet: the outline runs on without a seam. */
 .tip::after {
   content: '';
   position: absolute;
   left: 50%;
-  bottom: -8px;
+  bottom: -7px;
+  box-sizing: border-box;
   width: 14px;
   height: 14px;
-  background: #2a2a30;
+  border-right: 1px solid var(--tip-border);
+  border-bottom: 1px solid var(--tip-border);
   border-bottom-right-radius: 4px;
+  background: var(--tip-fill);
   clip-path: polygon(100% 0, 100% 100%, 0 100%);
   transform: translateX(-50%) rotate(45deg);
 }
