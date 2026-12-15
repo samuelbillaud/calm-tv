@@ -11,8 +11,8 @@ author.crt
 distributor.crt
 
 # Vitest browser mode: screenshots of failed tests
-tests/**/__screenshots__/**/*-actual*.png
-tests/**/__screenshots__/**/*-diff*.png
+**/__screenshots__/**/*-actual*.png
+**/__screenshots__/**/*-diff*.png
 .vitest/
 
 .DS_Store

@@ -31,8 +31,8 @@ jobs:
               - '!**/*.md'
               - '!.claude/**'
               - '!.github/dependabot.yml'
-              - '!scripts/**'
-              - '!tizen/**'
+              - '!apps/tv/scripts/**'
+              - '!apps/tv/tizen/**'
 
   quality:
     runs-on: ubuntu-26.04
@@ -47,7 +47,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       # The interface is tested in Chromium (Vitest browser mode).
-      - run: pnpm exec playwright install --with-deps chromium --only-shell
+      - run: pnpm --filter calm-tv exec playwright install --with-deps chromium --only-shell
       - run: pnpm format:check
       - run: pnpm check
       # The build for the TV: Chromium 94, a single classic script.
@@ -67,7 +67,7 @@ jobs:
       - uses: actions/checkout@v7
       # Until the "Update screenshots" workflow has created the references, there is nothing to compare.
       - id: references
-        run: echo "exist=${{ hashFiles('tests/visual/__screenshots__/**') != '' }}" >> "$GITHUB_OUTPUT"
+        run: echo "exist=${{ hashFiles('apps/tv/tests/visual/__screenshots__/**') != '' }}" >> "$GITHUB_OUTPUT"
       - if: steps.references.outputs.exist == 'true'
         uses: pnpm/action-setup@v6
       - if: steps.references.outputs.exist == 'true'
@@ -78,7 +78,7 @@ jobs:
       - if: steps.references.outputs.exist == 'true'
         run: pnpm install --frozen-lockfile
       - if: steps.references.outputs.exist == 'true'
-        run: pnpm exec playwright install --with-deps chromium --only-shell
+        run: pnpm --filter calm-tv exec playwright install --with-deps chromium --only-shell
       - if: steps.references.outputs.exist == 'true'
         run: pnpm test:visual
       # The references, and beside them what changed: for reviewing by eye.
@@ -86,5 +86,5 @@ jobs:
         if: failure()
         with:
           name: visual-diff
-          path: tests/visual/__screenshots__
+          path: apps/tv/tests/visual/__screenshots__
           retention-days: 7
