@@ -80,6 +80,11 @@ const commands: Record<string, () => void> = {
 function connect(): string {
   const ip = required('TV_IP');
 
+  if (!existsSync(sdb)) {
+    fail(
+      `sdb not found at ${sdb}. Install Tizen Studio, or set TIZEN_STUDIO. See docs/tv-setup.md.`,
+    );
+  }
   run(sdb, ['connect', ip]);
   const devices = execFileSync(sdb, ['devices'], { encoding: 'utf8' });
   const line = devices.split('\n').find((l) => l.startsWith(ip));
