@@ -58,6 +58,20 @@ Calm TV is young. The interface is complete and runs in any browser; the TV inte
 | Open Samsung settings, store and home screen | Needs app IDs, see [setup](docs/tv-setup.md#5-find-the-samsung-app-ids) |
 | Make the remote's Home button open Calm TV   | [Under investigation](docs/home-button.md)                              |
 
+## Compatible TVs
+
+Calm TV needs a Samsung TV with **Tizen 7 or later** (2023 models onwards): it is built for their web engine,
+Chromium 94. Older TVs have an older engine and are not supported. Installing needs the TV's developer mode (see
+[setup](docs/tv-setup.md)).
+
+| Model | Year | Tizen | Firmware | Calm TV         | Home button ([probe](docs/home-button.md)) |
+| ----- | ---- | ----- | -------- | --------------- | ------------------------------------------ |
+| Q68C  | 2023 | 7     | —        | Being validated | Not probed yet                             |
+
+Tried it on another TV? Run `pnpm tv:probe`, then
+[open a TV report](https://github.com/samuelbillaud/calm-tv/issues/new?template=tv-report.yml) so it can join the
+list.
+
 ## Try it in your browser
 
 You need [Node.js](https://nodejs.org) 26 or later and [pnpm](https://pnpm.io) 12.
