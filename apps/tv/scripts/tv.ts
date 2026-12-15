@@ -4,6 +4,7 @@
  *   pnpm tv:package    build + sign → release/calm-tv-<version>.wgt
  *   pnpm tv:install    install the package on the TV
  *   pnpm tv:run        start it
+ *   pnpm tv:probe      read what the TV allows (read only) → release/tv-probe-<date>.md
  *
  * Settings (environment variables, or a .env.local file next to package.json):
  *   TV_IP              IP address of the TV (developer mode must point to this computer)
@@ -13,7 +14,7 @@
  * See docs/tv-setup.md for the one-time setup.
  */
 
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import {
   copyFileSync,
   existsSync,
@@ -26,10 +27,13 @@ import {
 import { homedir } from 'node:os';
 import { basename, join } from 'node:path';
 
+import { formatReport, PROBES, summaryLine, toResult, verdict } from './probe.ts';
+
 const ROOT = new URL('..', import.meta.url).pathname;
 const DIST = join(ROOT, 'dist');
 const RELEASE = join(ROOT, 'release');
 const APP_ID = 'CalmTvHome.CalmTV';
+const PROBE_TIMEOUT_MS = 15_000;
 
 loadEnvFile(join(ROOT, '.env.local'));
 
@@ -74,12 +78,47 @@ const commands: Record<string, () => void> = {
   run() {
     run(tizen, ['run', '--pkgid', APP_ID, '--target', connect()]);
   },
+
+  // Step 1 of docs/home-button.md. Only reads: see scripts/probe.ts.
+  probe() {
+    const target = connect();
+    const results = PROBES.map((probe) => {
+      const answer = spawnSync(sdb, ['-s', target, ...probe.args], {
+        encoding: 'utf8',
+        timeout: PROBE_TIMEOUT_MS,
+      });
+      const result = toResult(probe, {
+        status: answer.status,
+        stdout: answer.stdout ?? '',
+        stderr: answer.stderr ?? String(answer.error ?? ''),
+        timedOut: answer.error?.message.includes('ETIMEDOUT') ?? false,
+      });
+
+      console.log(summaryLine(result));
+
+      return result;
+    });
+    const date = new Date();
+    const report = join(
+      RELEASE,
+      `tv-probe-${date.toISOString().slice(0, 19).replace(/:/g, '-')}.md`,
+    );
+
+    mkdirSync(RELEASE, { recursive: true });
+    writeFileSync(report, formatReport(results, { date, version }));
+    console.log(`\n${verdict(results).conclusion}\n\n✓ ${report}`);
+  },
 };
 
 /** Connects sdb to the TV and returns its device name (as listed by `sdb devices`). */
 function connect(): string {
   const ip = required('TV_IP');
 
+  if (!existsSync(sdb)) {
+    fail(
+      `sdb not found at ${sdb}. Install Tizen Studio, or set TIZEN_STUDIO. See docs/tv-setup.md.`,
+    );
+  }
   run(sdb, ['connect', ip]);
   const devices = execFileSync(sdb, ['devices'], { encoding: 'utf8' });
   const line = devices.split('\n').find((l) => l.startsWith(ip));

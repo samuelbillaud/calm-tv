@@ -60,6 +60,20 @@ cours de validation sur une Samsung Q68C de 2023 (Tizen 7).
 | Ouvrir les réglages, la boutique et l’accueil Samsung | Identifiants à renseigner, voir [l’installation](docs/tv-setup.md#5-find-the-samsung-app-ids) |
 | Faire ouvrir Calm TV par le bouton Home               | [En cours d’étude](docs/home-button.md)                                                       |
 
+## TV compatibles
+
+Calm TV demande une TV Samsung sous **Tizen 7 ou plus récent** (modèles 2023 et suivants) : elle est construite pour
+leur moteur web, Chromium 94. Les TV plus anciennes ont un moteur plus ancien et ne sont pas prises en charge.
+L’installation passe par le mode développeur de la TV (voir [l’installation](docs/tv-setup.md)).
+
+| Modèle | Année | Tizen | Firmware | Calm TV       | Bouton Home ([sonde](docs/home-button.md)) |
+| ------ | ----- | ----- | -------- | ------------- | ------------------------------------------ |
+| Q68C   | 2023  | 7     | —        | En validation | Pas encore sondée                          |
+
+Tu l’as essayée sur une autre TV ? Lance `pnpm tv:probe`, puis
+[ouvre un retour TV](https://github.com/samuelbillaud/calm-tv/issues/new?template=tv-report.yml) pour qu’elle
+rejoigne la liste.
+
 ## Essayer dans le navigateur
 
 Il faut [Node.js](https://nodejs.org) 26 ou plus récent et [pnpm](https://pnpm.io) 12.

@@ -1,0 +1,53 @@
+name: TV report
+description: How Calm TV behaves on your Samsung TV, to grow the list of compatible TVs.
+title: 'TV report: <model> (<year>)'
+labels: ['tv-report']
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Thank you! The model, year, Tizen version and firmware are shown in Calm TV under
+        Settings › Customise home screen › About & diagnostics.
+        Please remove any serial number or DUID before posting.
+  - type: input
+    id: model
+    attributes:
+      label: Model
+      placeholder: Q68C
+    validations:
+      required: true
+  - type: input
+    id: year
+    attributes:
+      label: Year
+      placeholder: '2023'
+    validations:
+      required: true
+  - type: input
+    id: tizen
+    attributes:
+      label: Tizen version and firmware
+      placeholder: Tizen 7.0, firmware 1501
+    validations:
+      required: true
+  - type: dropdown
+    id: runs
+    attributes:
+      label: Does Calm TV run?
+      options:
+        - Yes, everything I tried works
+        - Yes, with problems (details below)
+        - No
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What works, what does not
+      description: Apps, Wi-Fi details, HDMI inputs, Bluetooth, Samsung screens, and the numbers of About & diagnostics if you can.
+  - type: textarea
+    id: probe
+    attributes:
+      label: Probe report
+      description: The content of apps/tv/release/tv-probe-<date>.md written by `pnpm tv:probe`, without identifiers.
+      render: markdown
