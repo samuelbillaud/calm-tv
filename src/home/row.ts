@@ -3,6 +3,7 @@
  */
 
 import type { AppInfo } from '../platform/types.ts';
+
 import { createTile } from './tiles.ts';
 
 export interface HomeRow {
@@ -26,11 +27,13 @@ export function createHomeRow(container: HTMLElement): HomeRow {
       const existing = new Map(
         cells.filter((c) => c.dataset.kind === 'app').map((c) => [c.dataset.id, c]),
       );
+
       launcher ??= createTile('launcher');
       cells = [...apps.map((app) => existing.get(app.id) ?? createTile('app', app)), launcher];
       // In reorder mode, the badge reminds that ↓ removes the app from the home screen.
       cells.forEach((cell) => {
         const badge = cell.querySelector('.badge');
+
         if (badge) {
           badge.textContent = '−';
         }

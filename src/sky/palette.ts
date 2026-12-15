@@ -41,6 +41,7 @@ const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 export function mix(a: string, b: string, t: number): Hex {
   const from = toRgb(a);
   const to = toRgb(b);
+
   return `#${from
     .map((v, i) =>
       Math.round(lerp(v, to[i] ?? v, t))
@@ -61,6 +62,7 @@ export function skyAt(sunAltitude: number, morning: boolean): Sky {
     [1, morning ? DAWN : DUSK],
     [15, DAY],
   ];
+
   if (sunAltitude <= -12) {
     return NIGHT;
   }
@@ -68,12 +70,14 @@ export function skyAt(sunAltitude: number, morning: boolean): Sky {
     return DAY;
   }
   let i = 0;
+
   while (sunAltitude > itemAt(keys, i + 1)[0]) {
     i++;
   }
   const [a0, from] = itemAt(keys, i);
   const [a1, to] = itemAt(keys, i + 1);
   const t = (sunAltitude - a0) / (a1 - a0);
+
   return {
     sky: [
       mix(from.sky[0], to.sky[0], t),
@@ -92,5 +96,6 @@ export function skyAt(sunAltitude: number, morning: boolean): Sky {
  */
 export function layerColor(colors: SceneColors, index: 0 | 1 | 2 | 3, sky: Sky): Hex {
   const base = mix(colors.night[index], colors.day[index], sky.light);
+
   return mix(base, sky.sky[2], sky.tint * (1 - index * 0.22));
 }

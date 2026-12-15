@@ -2,8 +2,9 @@
  * The apps pinned to the home screen: an ordered list of app IDs. Pure functions.
  */
 
-import { swap } from '../lib/assert.ts';
 import type { AppInfo } from '../platform/types.ts';
+
+import { swap } from '../lib/assert.ts';
 
 /** Matches the configured names against the installed apps (case-insensitive, partial match). */
 export function defaultFavorites(
@@ -12,15 +13,18 @@ export function defaultFavorites(
   max: number,
 ): string[] {
   const ids: string[] = [];
+
   for (const name of names) {
     const wanted = name.toLowerCase();
     const match =
       apps.find((app) => app.name.toLowerCase() === wanted) ??
       apps.find((app) => app.name.toLowerCase().includes(wanted));
+
     if (match && !ids.includes(match.id)) {
       ids.push(match.id);
     }
   }
+
   return ids.slice(0, max);
 }
 
@@ -43,11 +47,13 @@ export function toggleFavorite(
     if (favorites.length <= 1) {
       return { status: 'last', favorites };
     }
+
     return { status: 'removed', favorites: favorites.filter((f) => f !== id) };
   }
   if (favorites.length >= max) {
     return { status: 'full', favorites };
   }
+
   return { status: 'added', favorites: [...favorites, id] };
 }
 
@@ -58,10 +64,13 @@ export function moveFavorite(
   delta: number,
 ): string[] | null {
   const target = index + delta;
+
   if (index < 0 || index >= favorites.length || target < 0 || target >= favorites.length) {
     return null;
   }
   const next = favorites.slice();
+
   swap(next, index, target);
+
   return next;
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { layerColor, mix, skyAt, type SceneColors } from '../../src/sky/palette.ts';
+
+import { type SceneColors, layerColor, mix, skyAt } from '../../src/sky/palette.ts';
 
 describe('mix', () => {
   it('blends two colours', () => {
@@ -19,8 +20,10 @@ describe('skyAt', () => {
 
   it('gets lighter as the sun rises', () => {
     let previous = -1;
+
     for (let alt = -14; alt <= 16; alt += 1) {
       const { light } = skyAt(alt, true);
+
       expect(light).toBeGreaterThanOrEqual(previous);
       previous = light;
     }
@@ -41,6 +44,7 @@ describe('layerColor', () => {
     const sky = skyAt(-30, true);
     const far = layerColor(colors, 0, sky);
     const near = layerColor(colors, 3, sky);
+
     expect(far).not.toBe(near);
   });
 });

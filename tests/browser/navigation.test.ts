@@ -1,8 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
+
 import { $, $$, focusedApp, mount, wait } from './mount.ts';
 
 const NOON = '2026-06-21T10:00:00Z';
+
+const openSettings = async () => {
+  await userEvent.keyboard('{ArrowUp}{ArrowRight}{ArrowRight}{ArrowRight}{Enter}');
+  await wait(50);
+};
+
+// Not `$`: it throws when nothing matches, and the popover is expected to close.
+const openPopover = () =>
+  document.querySelector<HTMLElement>('[data-popover]:not(.closing)')?.dataset.popover;
+
+const longPressOk = async () => {
+  await userEvent.keyboard('{Enter>}');
+  await wait(700);
+  await userEvent.keyboard('{/Enter}');
+};
 
 describe('home screen', () => {
   it('selects the first favourite app once booted, with its tooltip', async () => {
@@ -37,12 +53,6 @@ describe('home screen', () => {
 });
 
 describe('popovers', () => {
-  const openSettings = async () => {
-    await userEvent.keyboard('{ArrowUp}{ArrowRight}{ArrowRight}{ArrowRight}{Enter}');
-    await wait(50);
-  };
-  const openPopover = () => $('[data-popover]:not(.closing)')?.dataset.popover;
-
   it('opens the settings, then "Customise home screen" first', async () => {
     await mount({ time: NOON });
     await openSettings();
@@ -72,12 +82,14 @@ describe('popovers', () => {
     await openSettings();
     const panel = $('[data-popover] .panel').getBoundingClientRect();
     const button = $('#btn-settings').getBoundingClientRect();
+
     expect(Math.abs(panel.right - button.right)).toBeLessThan(12);
     expect(panel.top).toBeGreaterThan(button.bottom);
   });
 
   it('changes a setting with ← → and saves it', async () => {
     const { saved } = await mount({ time: NOON });
+
     await openSettings();
     await userEvent.keyboard('{Enter}');
     await wait(50);
@@ -87,14 +99,9 @@ describe('popovers', () => {
 });
 
 describe('reorder mode', () => {
-  const longPressOk = async () => {
-    await userEvent.keyboard('{Enter>}');
-    await wait(700);
-    await userEvent.keyboard('{/Enter}');
-  };
-
   it('moves an app with a long press, OK, then →', async () => {
     const { saved } = await mount({ time: NOON });
+
     await longPressOk();
     expect($('#tv').classList.contains('editing')).toBe(true);
     await userEvent.keyboard('{Enter}{ArrowRight}{Enter}{Escape}');
@@ -109,6 +116,7 @@ describe('reorder mode', () => {
 
   it('adds an app to the home screen from the Launchpad', async () => {
     const { saved } = await mount({ time: NOON });
+
     await userEvent.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{Enter}');
     expect($('#launchpad').classList.contains('show')).toBe(true);
     await longPressOk();
@@ -121,6 +129,7 @@ describe('reorder mode', () => {
 describe('app launch', () => {
   it('expands the app and comes back home with Back', async () => {
     const { app } = await mount({ time: NOON });
+
     await userEvent.keyboard('{Enter}');
     expect(app.screen).toBe('launch');
     expect($('#launch').classList.contains('show')).toBe(true);

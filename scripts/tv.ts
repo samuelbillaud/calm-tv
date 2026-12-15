@@ -18,8 +18,8 @@ import {
   copyFileSync,
   existsSync,
   mkdirSync,
-  readFileSync,
   readdirSync,
+  readFileSync,
   renameSync,
   writeFileSync,
 } from 'node:fs';
@@ -48,10 +48,12 @@ const commands: Record<string, () => void> = {
       /(<widget[^>]*\sversion=")[^"]*/,
       `$1${version}`,
     );
+
     writeFileSync(join(DIST, 'config.xml'), manifest);
     copyFileSync(join(ROOT, 'tizen', 'icon.png'), join(DIST, 'icon.png'));
     run(tizen, ['package', '--type', 'wgt', '--sign', required('TIZEN_PROFILE'), '--', DIST]);
     const built = readdirSync(DIST).find((file) => file.endsWith('.wgt'));
+
     if (!built) {
       fail('Tizen did not produce a .wgt file.');
     }
@@ -65,6 +67,7 @@ const commands: Record<string, () => void> = {
       fail(`${wgt} not found. Run "pnpm tv:package" first.`);
     }
     const target = connect();
+
     run(tizen, ['install', '--name', basename(wgt), '--target', target, '--', RELEASE]);
   },
 
@@ -76,13 +79,16 @@ const commands: Record<string, () => void> = {
 /** Connects sdb to the TV and returns its device name (as listed by `sdb devices`). */
 function connect(): string {
   const ip = required('TV_IP');
+
   run(sdb, ['connect', ip]);
   const devices = execFileSync(sdb, ['devices'], { encoding: 'utf8' });
   const line = devices.split('\n').find((l) => l.startsWith(ip));
   const name = line?.trim().split(/\s+/).pop();
+
   if (!name) {
     fail(`The TV at ${ip} is not listed by sdb. Is developer mode on, with this computer's IP?`);
   }
+
   return name;
 }
 
@@ -93,9 +99,11 @@ function run(command: string, args: string[]): void {
 
 function required(name: string): string {
   const value = process.env[name];
+
   if (!value) {
     fail(`Set ${name} (environment variable or .env.local). See docs/tv-setup.md.`);
   }
+
   return value;
 }
 
@@ -122,6 +130,7 @@ function loadEnvFile(path: string): void {
 
 const command = process.argv[2] ?? '';
 const handler = commands[command];
+
 if (!handler) {
   fail(`Unknown command "${command}". Use: ${Object.keys(commands).join(', ')}`);
 }

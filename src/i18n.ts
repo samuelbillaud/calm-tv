@@ -178,8 +178,10 @@ let dictionary: Dictionary = fr;
 /** Picks the dictionary matching a BCP 47 language tag (e.g. the TV's `navigator.language`). */
 export function setLanguage(tag: string): Language {
   const language: Language = tag.toLowerCase().startsWith('fr') ? 'fr' : 'en';
+
   dictionary = DICTIONARIES[language];
   document.documentElement.lang = language;
+
   return language;
 }
 

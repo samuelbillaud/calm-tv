@@ -5,6 +5,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { page, server } from 'vitest/browser';
+
 import { SCENE_IDS } from '../../src/scenes/catalog.ts';
 import { $, mount } from '../browser/mount.ts';
 

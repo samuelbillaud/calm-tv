@@ -70,6 +70,7 @@ export function createLaunchTransition(stage: HTMLElement): LaunchTransition {
       overlay.classList.remove('in');
       stage.classList.remove('away');
       const target = origin?.isConnected && origin.closest('#row') ? origin : undefined;
+
       if (target) {
         overlay.style.transition = 'clip-path .3s var(--ease), opacity .18s var(--ease) .18s';
         overlay.style.clipPath = insetClip(visualRect(target, stage), TILE_RADIUS);

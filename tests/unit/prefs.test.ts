@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+
 import { DEFAULT_PREFS, parsePrefs } from '../../src/prefs.ts';
 
 describe('parsePrefs', () => {
@@ -18,6 +19,7 @@ describe('parsePrefs', () => {
         unknown: true,
       }),
     );
+
     expect(prefs.scene).toBe('beach');
     expect(prefs.zoom).toBe(DEFAULT_PREFS.zoom);
     expect(prefs.meteors).toBe(false);

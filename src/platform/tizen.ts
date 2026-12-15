@@ -5,7 +5,6 @@
  * "to verify" are written against the public documentation and fail gracefully if unsupported.
  */
 
-import { CUSTOM_ICONS, SAMSUNG_APPS } from '../config.ts';
 import type {
   AppInfo,
   BluetoothDevice,
@@ -14,6 +13,8 @@ import type {
   Platform,
   SystemTarget,
 } from './types.ts';
+
+import { CUSTOM_ICONS, SAMSUNG_APPS } from '../config.ts';
 
 /** Turns a callback-style Tizen call into a promise. */
 const call = <T>(
@@ -61,16 +62,19 @@ export function createTizenPlatform(api: TizenApi): Platform {
       const apps = await call<TizenApplicationInformation[]>((ok, ko) =>
         api.application.getAppsInfo(ok, ko),
       );
-      return apps
+
+      const list = apps
         .filter((info) => (includeHidden || info.show) && info.id !== ownId)
-        .map(
-          (info): AppInfo => ({
-            id: info.id,
-            name: info.name,
-            icon: CUSTOM_ICONS[info.id] ?? (info.iconPath || null),
-          }),
-        )
-        .sort((a, b) => a.name.localeCompare(b.name));
+        .map((info): AppInfo => ({
+          id: info.id,
+          name: info.name,
+          icon: CUSTOM_ICONS[info.id] ?? (info.iconPath || null),
+        }));
+
+      // A statement, not `toSorted()`: that one needs Chrome 110, the TV runs Chromium 94.
+      list.sort((a, b) => a.name.localeCompare(b.name));
+
+      return list;
     },
 
     launchApp: (app) => call<void>((ok, ko) => api.application.launch(app.id, () => ok(), ko)),
@@ -84,25 +88,34 @@ export function createTizenPlatform(api: TizenApi): Platform {
         connected: [],
         disconnected: [],
       }));
+
       sources.clear();
       const toInput = (source: TizenVideoSourceInfo, connected: boolean): InputSource => {
         const id = source.type === 'TV' ? 'TV' : `${source.type} ${source.number}`;
+
         sources.set(id, source);
+
         return {
           id,
           kind: inputKind(source),
           connected,
         };
       };
-      return [
+
+      const inputs = [
         ...value.connected.map((s) => toInput(s, true)),
         ...value.disconnected.map((s) => toInput(s, false)),
-      ].sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }));
+      ];
+
+      inputs.sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }));
+
+      return inputs;
     },
 
     // To verify on the TV: shows the input full screen inside Calm TV, so Back/Home return to the launcher.
     async switchToInput(input) {
       const source = sources.get(input.id);
+
       if (!source) {
         throw new Error(`Unknown input ${input.id}`);
       }
@@ -123,6 +136,7 @@ export function createTizenPlatform(api: TizenApi): Platform {
     network(): NetworkInfo {
       const net = typeof webapis === 'undefined' ? null : webapis.network;
       const type = safe(() => net?.getActiveConnectionType());
+
       if (type === 1) {
         return {
           type: 'wifi',
@@ -141,6 +155,7 @@ export function createTizenPlatform(api: TizenApi): Platform {
           ip: safe(() => net?.getIp()) || null,
         };
       }
+
       return { type: 'none', ssid: null, signal: null, band: null, ip: null };
     },
 
@@ -149,6 +164,7 @@ export function createTizenPlatform(api: TizenApi): Platform {
       const devices = await call<TizenBluetoothDevice[]>((ok, ko) =>
         api.bluetooth.getDefaultAdapter().getKnownDevices(ok, ko),
       ).catch(() => []);
+
       return devices.map((d): BluetoothDevice => ({ name: d.name, connected: d.isConnected }));
     },
 
@@ -158,10 +174,12 @@ export function createTizenPlatform(api: TizenApi): Platform {
         (['picture', 'sound', 'network', 'bluetooth'].includes(target)
           ? SAMSUNG_APPS.settings
           : null);
+
       if (!id) {
         return false;
       }
       await call<void>((ok, ko) => api.application.launch(id, () => ok(), ko));
+
       return true;
     },
 
@@ -170,6 +188,7 @@ export function createTizenPlatform(api: TizenApi): Platform {
       const version = safe(() =>
         api.systeminfo.getCapability('http://tizen.org/feature/platform.version'),
       );
+
       return {
         platform: `Tizen ${typeof version === 'string' ? version : '?'}`,
         model: safe(() => info?.getRealModel()) || null,

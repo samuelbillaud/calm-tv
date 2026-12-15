@@ -3,7 +3,7 @@
  * Every value is validated on load, so a corrupted or outdated entry falls back to its default.
  */
 
-import { isSceneId, type SceneId } from './scenes/catalog.ts';
+import { type SceneId, isSceneId } from './scenes/catalog.ts';
 
 export const STORAGE_KEY = 'calm-tv:prefs';
 
@@ -56,8 +56,10 @@ const VALIDATORS: { [K in keyof Prefs]: (value: unknown) => value is Prefs[K] } 
 /** Reads and validates stored preferences. Unknown or invalid entries are ignored. */
 export function parsePrefs(json: string | null): Prefs {
   let stored: Record<string, unknown> = {};
+
   try {
     const parsed: unknown = JSON.parse(json ?? '{}');
+
     if (parsed && typeof parsed === 'object') {
       stored = parsed as Record<string, unknown>;
     }
@@ -65,12 +67,15 @@ export function parsePrefs(json: string | null): Prefs {
     // corrupted entry: start from the defaults
   }
   const prefs: Prefs = { ...DEFAULT_PREFS };
+
   for (const key of Object.keys(DEFAULT_PREFS) as (keyof Prefs)[]) {
     const value = stored[key];
+
     if (VALIDATORS[key](value)) {
       (prefs as unknown as Record<string, unknown>)[key] = value;
     }
   }
+
   return prefs;
 }
 

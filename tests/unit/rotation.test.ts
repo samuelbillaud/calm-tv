@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+
 import { SCENE_IDS, SEASONAL_SCENES } from '../../src/scenes/catalog.ts';
 import { isFestive, sceneOfDay } from '../../src/scenes/rotation.ts';
 
@@ -19,6 +20,7 @@ describe('sceneOfDay', () => {
   it('stays the same all day long', () => {
     const morning = new Date('2026-05-10T00:05:00').getTime();
     const evening = new Date('2026-05-10T23:55:00').getTime();
+
     expect(sceneOfDay(morning, SCENE_IDS, SEASONAL_SCENES)).toBe(
       sceneOfDay(evening, SCENE_IDS, SEASONAL_SCENES),
     );
@@ -27,13 +29,16 @@ describe('sceneOfDay', () => {
   it('never shows the same landscape two days in a row', () => {
     const scenes = days('2026-01-01', 730).map((t) => sceneOfDay(t, SCENE_IDS, SEASONAL_SCENES));
     const repeats = scenes.filter((scene, i) => i > 0 && scene === scenes[i - 1]);
+
     expect(repeats).toHaveLength(0);
   });
 
   it('shows every landscape about as often', () => {
     const counts = new Map<string, number>();
+
     for (const t of days('2026-02-01', 300)) {
       const scene = sceneOfDay(t, SCENE_IDS, SEASONAL_SCENES);
+
       counts.set(scene, (counts.get(scene) ?? 0) + 1);
     }
     for (const count of counts.values()) {
@@ -46,6 +51,7 @@ describe('sceneOfDay', () => {
       expect(SEASONAL_SCENES).not.toContain(sceneOfDay(t, SCENE_IDS, SEASONAL_SCENES));
     }
     const december = days('2026-12-01', 37).map((t) => sceneOfDay(t, SCENE_IDS, SEASONAL_SCENES));
+
     expect(december).toContain('christmas');
   });
 });
