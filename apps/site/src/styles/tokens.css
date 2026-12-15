@@ -28,6 +28,9 @@
   --page-x: clamp(var(--space-4), 4vw, var(--space-10));
   --section-gap: clamp(var(--space-20), 10vw, var(--space-32));
 
+  /* The moon of the TV app, at its edge: rings the Calm TV icon. */
+  --calm-moon: #e9e2c8;
+
   --calm-radius-xs: 8px;
   --calm-radius-sm: 12px;
   --calm-radius-md: 18px;
