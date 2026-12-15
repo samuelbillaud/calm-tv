@@ -26,6 +26,7 @@ pnpm test:visual         # Screenshot comparisons, Linux only (references are ge
 pnpm build               # Production build for the TV (Chromium 94, single classic script), then the website
 pnpm tv:package          # Build + sign the .wgt (see docs/tv-setup.md); then tv:install, tv:run
 pnpm tv:probe            # Read what the TV allows (read only) → apps/tv/release/tv-probe-<date>.md
+pnpm --filter calm-tv icons  # Redraw the TV icon and the favicon from the logo, docs/images/logo.svg
 ```
 
 Before considering a task done: `pnpm format:check`, then `pnpm check`.

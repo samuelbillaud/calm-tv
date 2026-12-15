@@ -60,7 +60,7 @@ export default defineConfig({
       title: 'Calm TV',
       description: 'A calm, ad-free home screen for Samsung TVs.',
       favicon: '/favicon.png',
-      logo: { src: './src/assets/logo.svg' },
+      logo: { src: './src/assets/docs/logo.svg' },
       // Code blocks: the whole frame (title bar included) is rounded, like the rest (--calm-radius-md).
       expressiveCode: { styleOverrides: { borderRadius: '18px' } },
       customCss: ['./src/styles/theme.css'],
