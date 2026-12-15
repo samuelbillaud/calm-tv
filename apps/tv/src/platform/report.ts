@@ -15,18 +15,11 @@ const LOCAL_API = 'http://127.0.0.1:8001/api/v2/';
 const TIMEOUT_MS = 3000;
 const MAX_BODY = 600;
 
-/** Fields of an installed app, as the TV reports them (whatever this firmware provides). */
-const APP_FIELDS = [
-  'id',
-  'name',
-  'iconPath',
-  'version',
-  'show',
-  'categories',
-  'installDate',
-  'size',
-  'packageId',
-] as const;
+/**
+ * Fields of an installed app, as the TV reports them. Never `size`: Tizen computes it on the spot by
+ * measuring the package on disk, which froze Calm TV for minutes over a few hundred apps.
+ */
+const APP_FIELDS = ['id', 'name', 'iconPath', 'version', 'show', 'categories', 'packageId'] as const;
 
 export type ReportStep = 'apps' | 'running' | 'localApi' | 'icons';
 
