@@ -1,5 +1,5 @@
 /**
- * The home row: favourite apps followed by the "All apps" tile.
+ * The home row: favourite apps followed by the "Apps" tile.
  */
 
 import type { AppInfo } from '../platform/types.ts';

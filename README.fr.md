@@ -30,7 +30,7 @@ tu construis toi-même, sous la forme d’une simple appli web Tizen.
 - **Sept paysages**, en aplats superposés : désert, montagnes, plage, campagne, lac, Grandes Plaines, et un village
   de Noël qui n’apparaît que du 1er décembre au 6 janvier. Un par jour au hasard (jamais deux jours de suite), ou
   celui de ton choix.
-- **Seulement tes applis.** Jusqu’à cinq favorites sur l’accueil, toutes les autres à un clic dans un Launchpad.
+- **Seulement tes applis.** Jusqu’à cinq favorites sur l’accueil, toutes les autres à un clic dans Applications.
   Un appui long sur OK pour les réorganiser, les ajouter ou les retirer, comme sur iPhone.
 - **Entrées et état à portée.** Les sources HDMI (avec des noms parlants comme « Switch »), le détail du Wi-Fi et du
   Bluetooth, et des raccourcis vers les réglages Samsung (image, son, tous les réglages).
@@ -42,9 +42,9 @@ tu construis toi-même, sous la forme d’une simple appli web Tizen.
 
 ![Les sept paysages, à différents moments de la journée](docs/images/landscapes.jpg)
 
-| Réglages                                          | Toutes les applis                                              | Sources                                         |
-| ------------------------------------------------- | -------------------------------------------------------------- | ----------------------------------------------- |
-| ![Popover des réglages](docs/images/settings.jpg) | ![Launchpad avec toutes les applis](docs/images/launchpad.jpg) | ![Popover des sources](docs/images/sources.jpg) |
+| Réglages                                          | Applications                                                                  | Sources                                         |
+| ------------------------------------------------- | ----------------------------------------------------------------------------- | ----------------------------------------------- |
+| ![Popover des réglages](docs/images/settings.jpg) | ![Applications, avec toutes les applis installées](docs/images/launchpad.jpg) | ![Popover des sources](docs/images/sources.jpg) |
 
 ## État du projet
 

@@ -19,7 +19,7 @@ export const LOCATION: Location = { lat: 48.8566, lng: 2.3522 };
 export const DEFAULT_FAVORITES: readonly string[] = ['Free', 'YouTube', 'Netflix', 'Prime Video'];
 
 /**
- * Maximum number of apps on the home screen (plus the "All apps" tile): one row of the Launchpad,
+ * Maximum number of apps on the home screen (plus the "Apps" tile): one row of the Launchpad,
  * where the favourites come first.
  */
 export const MAX_FAVORITES = 5;
