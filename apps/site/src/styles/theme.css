@@ -44,9 +44,15 @@ site-search dialog {
   border-radius: var(--calm-radius-lg);
 }
 
-/* Sidebar: soft rounded rows instead of hard bars, on one line each (a longer label ends with "…"). */
+/* Sidebar: soft rounded rows instead of hard bars, apart from each other, on one line each (a longer label ends with "…"). */
 .sidebar-content a {
   border-radius: var(--calm-radius-sm);
+}
+
+.sidebar-content ul ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
 }
 
 .sidebar-content a > span {
@@ -88,6 +94,16 @@ site-search dialog {
   border-radius: var(--calm-radius-lg);
 }
 
+/* The theme, language and GitHub controls at the foot of the mobile menu keep their own height. */
+.mobile-preferences {
+  align-items: center;
+}
+
+/* Copy buttons: rounded like the app tiles of the TV. */
+.expressive-code .copy button {
+  border-radius: var(--calm-radius-sm);
+}
+
 .sl-link-button {
   border-radius: var(--calm-radius-pill);
 }
@@ -102,7 +118,7 @@ site-search dialog {
 }
 
 .site-title img {
-  height: 1.75rem;
+  height: 2rem;
   width: auto;
 }
 

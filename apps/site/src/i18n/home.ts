@@ -116,14 +116,14 @@ const en = {
       alt: 'The settings panel over the home screen: real-time sky, landscape, app selection, clock and shooting stars',
     },
     {
-      image: 'launchpad',
-      caption: 'All your apps',
-      alt: 'Every installed app in a grid, over the blurred home screen',
-    },
-    {
       image: 'sources',
       caption: 'Sources',
       alt: 'The sources panel: the HDMI inputs with their names and whether something is connected, and the TV antenna',
+    },
+    {
+      image: 'launchpad',
+      caption: 'Apps',
+      alt: 'Every installed app in a grid, over the blurred home screen',
     },
   ],
   principles: [
@@ -257,14 +257,14 @@ const fr: HomeTexts = {
       alt: 'Le panneau des réglages sur l’écran d’accueil : ciel en temps réel, paysage, sélection des applis, horloge et étoiles filantes',
     },
     {
-      image: 'launchpad',
-      caption: 'Toutes tes applis',
-      alt: 'Toutes les applis installées en grille, sur l’écran d’accueil flouté',
-    },
-    {
       image: 'sources',
       caption: 'Sources',
       alt: 'Le panneau des sources : les entrées HDMI avec leur nom et si un appareil est branché, et l’antenne TV',
+    },
+    {
+      image: 'launchpad',
+      caption: 'Applications',
+      alt: 'Toutes les applis installées en grille, sur l’écran d’accueil flouté',
     },
   ],
   principles: [

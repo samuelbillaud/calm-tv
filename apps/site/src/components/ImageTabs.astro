@@ -118,6 +118,14 @@ const uid = `tabs-${Math.random().toString(36).slice(2, 8)}`;
     outline-offset: 0;
   }
 
+  /* Small phones: tighter tabs, so three labels still fit on one line. */
+  @media (max-width: 400px) {
+    button {
+      padding: 0 var(--space-3);
+      font-size: 0.875rem;
+    }
+  }
+
   /* Narrow screens: icons only, labels as tooltips. */
   @media (max-width: 720px) {
     .compact button {
