@@ -22,8 +22,11 @@ function classicScript(): Plugin {
   };
 }
 
-/** Real Chromium driven by Playwright, at the TV resolution. */
-const browser = {
+/**
+ * Real Chromium driven by Playwright, at the TV resolution. A new object for each project: Vitest
+ * names the browser instances after their project, so a shared one would be renamed.
+ */
+const browser = () => ({
   enabled: true,
   headless: true,
   // Reduced motion: a test never waits for an animation to end, whatever the load of the machine.
@@ -31,7 +34,7 @@ const browser = {
   instances: [{ browser: 'chromium' as const }],
   viewport: { width: 1920, height: 1080 },
   screenshotFailures: false,
-};
+});
 
 export default defineConfig({
   // Relative URLs: the same build works from the TV package and from a GitHub Pages sub-path.
@@ -62,7 +65,7 @@ export default defineConfig({
         test: {
           name: 'browser',
           include: ['tests/browser/**/*.test.ts'],
-          browser,
+          browser: browser(),
         },
       },
       {
@@ -70,7 +73,7 @@ export default defineConfig({
         test: {
           name: 'visual',
           include: ['tests/visual/**/*.test.ts'],
-          browser,
+          browser: browser(),
         },
       },
     ],
