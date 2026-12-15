@@ -90,6 +90,21 @@ kbd {
   font-weight: 600;
 }
 
+/* A key hint (.help, #editbar, see ui/hints.ts): its keys, then its label. Arrows are Lucide icons,
+   at the size of the text. */
+.help span,
+#editbar span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+}
+.help b svg,
+#editbar b svg {
+  display: block;
+  width: 1.1em;
+  height: 1.1em;
+}
+
 /* While an HDMI input is shown on the TV, its picture is drawn under the page: let it through. */
 html.input-mode,
 html.input-mode body,

@@ -31,6 +31,7 @@ import { startMeteors } from './sky/meteors.ts';
 import { createSkyRenderer } from './sky/render.ts';
 import { createClock } from './ui/clock.ts';
 import { fitStage, layoutRect, visualRect } from './ui/geometry.ts';
+import { backHint, HINTS, renderHints } from './ui/hints.ts';
 import { type Action, actionOf, LONG_PRESS_MS } from './ui/keys.ts';
 import { createLaunchTransition } from './ui/launch.ts';
 import { clamp, moveInSections, nearestByX } from './ui/navigation.ts';
@@ -101,7 +102,7 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
   fitStage(scaler);
   listen('resize', () => fitStage(scaler));
   stage.classList.toggle('demo', !platform.isTV);
-  $('#help').innerHTML = platform.isTV ? '' : t('help');
+  renderHints($('#help'), platform.isTV ? [] : HINTS.demo);
 
   // ---------- Top bar ----------
   const buttons = {
@@ -249,7 +250,7 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
       tint: appTint(app),
       from,
       showText: !platform.isTV,
-      hint: t('backHint'),
+      hint: backHint(),
     });
     focusView();
     // Launched immediately: the animation runs in parallel and never delays the app.
@@ -279,7 +280,7 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
       subtitle: 'Samsung',
       tint: '#1c2a44',
       showText: !platform.isTV,
-      hint: t('backHint'),
+      hint: backHint(),
     });
   };
 
@@ -295,7 +296,7 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
       subtitle: t('input', { name: input.id }),
       tint: '#202a3a',
       showText: !platform.isTV,
-      hint: t('backHint'),
+      hint: backHint(),
     });
     platform.switchToInput(input).catch(() => {
       toast(t('launchFailed', { name: label }));
@@ -333,7 +334,7 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
     editing = true;
     grabbed = false;
     stage.classList.add('editing');
-    editbar.innerHTML = screen === 'launchpad' ? t('editLaunchpad') : t('editHome');
+    renderHints(editbar, screen === 'launchpad' ? HINTS.editLaunchpad : HINTS.editHome);
     editbar.classList.add('show');
   }
 

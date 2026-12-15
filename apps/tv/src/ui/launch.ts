@@ -16,7 +16,7 @@ export interface LaunchOptions {
   from?: HTMLElement | undefined;
   /** Show the title, subtitle and hint (browser demo). */
   showText: boolean;
-  hint: string;
+  hint: Node;
 }
 
 const TILE_RADIUS = 34;
@@ -44,7 +44,7 @@ export function createLaunchTransition(stage: HTMLElement): LaunchTransition {
       origin = options.from;
       title.textContent = options.showText ? options.title : '';
       subtitle.textContent = options.showText ? options.subtitle : '';
-      hint.innerHTML = options.showText ? options.hint : '';
+      hint.replaceChildren(...(options.showText ? [options.hint] : []));
       overlay.style.background = `radial-gradient(120% 120% at 50% 40%, ${options.tint} 0%, #060708 85%)`;
 
       // Start from the tile's rectangle (or transparent), then expand on the next frame.
