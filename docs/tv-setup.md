@@ -115,11 +115,10 @@ This installs a report build (the normal one, plus network access to your comput
 writes what it sends to `apps/tv/release/tv-report-<date>.json`: the installed and running apps, the local API's
 answers without what identifies the TV, whether the icons load, then the measures every 20 seconds.
 
-The last step, `perf`, presses keys by itself for about four minutes: it moves along the row and opens and closes
-Applications, as it is, then without one suspect at a time (every blur and shadow, the fade at the edges of
-Applications, its tiles landing one after the other, all but one screen of its apps, the home screen showing
-through it), then without all of them. The terminal shows the dropped frames of each: leave the remote alone until
-it appears. Run `pnpm tv:package` and `pnpm tv:install` afterwards to go back to the normal build.
+The last step, `perf`, presses keys by itself for about four minutes: it moves along the row, opens and closes
+Applications, and opens each menu of the top bar, moves down in it and closes it (never OK inside a menu, never on an
+app). It plays them as they are, then without the blurs, without the shadows, and without both. The terminal shows
+the dropped frames of each: leave the remote alone until it appears. Run `pnpm tv:package` and `pnpm tv:install` afterwards to go back to the normal build.
 
 ## What works on the TV
 

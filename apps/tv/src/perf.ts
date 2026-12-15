@@ -3,8 +3,10 @@
  * rate, with and without the costly effects (backdrop-filter blurs, drop-shadows), so that a fix
  * is chosen from measures on the real engine (see src/lib/perf.ts).
  *
- * The scenarios press the same keys as the remote: moves along the home row, and opening and
- * closing "Applications". OK is only ever pressed on the "Applications" tile, never on an app.
+ * The scenarios press the same keys as the remote: moves along the home row, opening and closing
+ * "Applications", and opening each menu of the top bar, moving down in it and closing it. OK is
+ * only ever pressed on the "Applications" tile and on the top bar's buttons: never on an app, never
+ * inside a menu, and left and right are never pressed in a menu (they change some settings).
  */
 
 import {
@@ -38,10 +40,17 @@ const rowCells = () => [...document.querySelectorAll<HTMLElement>('#row .cell')]
 const focusedIndex = () => rowCells().findIndex((cell) => cell.classList.contains('focused'));
 const isLauncher = () => rowCells()[focusedIndex()]?.dataset.kind === 'launcher';
 const launchpadOpen = () => document.querySelector('#launchpad.show') !== null;
+const menuOpen = () => document.querySelector('[data-popover]') !== null;
+const topButtons = () => [...document.querySelectorAll<HTMLElement>('.topbar .btn')];
+const focusedTop = () => topButtons().findIndex((button) => button.classList.contains('focused'));
 
 /** Back to the first tile of the home row, whatever was open. */
 async function reset(): Promise<boolean> {
-  for (let attempt = 0; attempt < 4 && (launchpadOpen() || focusedIndex() < 0); attempt++) {
+  for (
+    let attempt = 0;
+    attempt < 6 && (launchpadOpen() || menuOpen() || focusedIndex() < 0);
+    attempt++
+  ) {
     press('Escape');
     // eslint-disable-next-line no-await-in-loop
     await wait(KEY_EVERY_MS);
@@ -53,7 +62,7 @@ async function reset(): Promise<boolean> {
   }
   await wait(SETTLE_MS);
 
-  return focusedIndex() === 0 && !launchpadOpen();
+  return focusedIndex() === 0 && !launchpadOpen() && !menuOpen();
 }
 
 /** Frame intervals while `play` runs, pauses left out (as in src/metrics.ts). */
@@ -100,6 +109,39 @@ const scenarios: Record<PerfScenario, () => Promise<void>> = {
       press('Escape');
       // eslint-disable-next-line no-await-in-loop
       await wait(1000);
+    }
+  },
+  async menus() {
+    press('ArrowUp');
+    await wait(KEY_EVERY_MS);
+    for (let moves = 0; moves < 6 && focusedTop() > 0; moves++) {
+      press('ArrowLeft');
+      // eslint-disable-next-line no-await-in-loop
+      await wait(KEY_EVERY_MS);
+    }
+    for (let menu = 0; menu < topButtons().length; menu++) {
+      if (focusedTop() < 0) {
+        return;
+      }
+      press('Enter');
+      // eslint-disable-next-line no-await-in-loop
+      await wait(900);
+      for (const key of ['ArrowDown', 'ArrowDown']) {
+        // Only while the menu is open: down from the top bar would go back to the row.
+        if (menuOpen()) {
+          press(key);
+        }
+        // eslint-disable-next-line no-await-in-loop
+        await wait(KEY_EVERY_MS);
+      }
+      if (menuOpen()) {
+        press('Escape');
+      }
+      // eslint-disable-next-line no-await-in-loop
+      await wait(700);
+      press('ArrowRight');
+      // eslint-disable-next-line no-await-in-loop
+      await wait(KEY_EVERY_MS);
     }
   },
 };

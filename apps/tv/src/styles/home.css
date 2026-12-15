@@ -24,6 +24,8 @@
   transition: opacity 0.5s var(--ease);
 }
 
+/* Glass without a blur: behind the top bar is only the sky's smooth gradient, which a blur leaves
+   almost as it is, while it cost a few frames in every move (measured with `pnpm tv:report`). */
 .btn {
   width: 70px;
   height: 70px;
@@ -32,7 +34,6 @@
   border: 1px solid var(--glass-border);
   border-radius: 50%;
   background: var(--glass);
-  backdrop-filter: blur(18px);
   transition:
     transform 0.25s var(--ease),
     box-shadow 0.25s var(--ease),
@@ -66,14 +67,12 @@
   border: 1px solid var(--glass-border);
   border-radius: 999px;
   background: var(--glass);
-  backdrop-filter: blur(18px);
 }
 .status .btn {
   width: 58px;
   height: 58px;
   border-color: transparent;
   background: transparent;
-  backdrop-filter: none;
 }
 .status .btn svg {
   width: 28px;
