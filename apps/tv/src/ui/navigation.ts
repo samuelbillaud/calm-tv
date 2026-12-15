@@ -27,28 +27,84 @@ export function nearestByX(centres: readonly number[], x: number): number {
   return best;
 }
 
-/** Moves inside a grid of `count` items laid out in `columns` columns; stays put at the edges. */
-export function moveInGrid(
+/** Where an item sits in a grid made of sections, each starting on a new row. */
+export interface GridPosition {
+  /** Row, counted across every section. */
+  row: number;
+  column: number;
+  /** Row inside its own section. */
+  rowInSection: number;
+}
+
+/** The position of every item of a grid of sections of `sizes` items, laid out in `columns` columns. */
+export function gridPositions(sizes: readonly number[], columns: number): GridPosition[] {
+  const positions: GridPosition[] = [];
+  let firstRow = 0;
+
+  for (const size of sizes) {
+    for (let i = 0; i < size; i++) {
+      const rowInSection = Math.floor(i / columns);
+
+      positions.push({ row: firstRow + rowInSection, column: i % columns, rowInSection });
+    }
+    firstRow += Math.ceil(size / columns);
+  }
+
+  return positions;
+}
+
+/**
+ * Moves inside a grid of sections (`sizes` items each, every section starting on a new row); stays
+ * put at the edges. Up and down keep the column, or land on the last item of a shorter row.
+ */
+export function moveInSections(
   index: number,
   direction: Direction,
-  count: number,
+  sizes: readonly number[],
   columns: number,
 ): number {
+  const positions = gridPositions(sizes, columns);
+  const here = positions[index];
+
+  if (!here) {
+    return index;
+  }
+  const sameRow = (row: number) =>
+    positions.flatMap((position, i) => (position.row === row ? [i] : []));
+
   switch (direction) {
     case 'left':
-      return index % columns === 0 ? index : index - 1;
+      return here.column === 0 ? index : index - 1;
     case 'right':
-      return index % columns === columns - 1 || index === count - 1 ? index : index + 1;
+      return positions[index + 1]?.row === here.row ? index + 1 : index;
     case 'up':
-      return index - columns >= 0 ? index - columns : index;
     case 'down': {
-      if (index + columns < count) {
-        return index + columns;
-      }
-      // Shorter last row: land on its last item rather than doing nothing.
-      const hasRowBelow = Math.floor((count - 1) / columns) > Math.floor(index / columns);
+      const row = sameRow(here.row + (direction === 'up' ? -1 : 1));
 
-      return hasRowBelow ? count - 1 : index;
+      return row[Math.min(here.column, row.length - 1)] ?? index;
     }
   }
+}
+
+/**
+ * The scroll offset that shows the span from `top` to `bottom` (plus `margin` around it) in a
+ * viewport of `height`, moving as little as possible from `scroll`, without scrolling past the
+ * content.
+ */
+export function scrollToShow(
+  scroll: number,
+  span: { top: number; bottom: number },
+  view: { height: number; content: number; margin: number },
+): number {
+  const { top, bottom } = span;
+  const { height, content, margin } = view;
+  let next = scroll;
+
+  if (top - margin < next) {
+    next = top - margin;
+  } else if (bottom + margin > next + height) {
+    next = bottom + margin - height;
+  }
+
+  return clamp(next, 0, Math.max(0, content - height));
 }

@@ -14,6 +14,8 @@ const fr = {
   apps: 'Applis',
   allApps: 'Applications',
   allAppsTile: 'Toutes les applis',
+  favorites: 'Favoris',
+  otherApps: 'Autres applis',
   addApps: 'Ajouter',
   launchpadHint: "Appui long sur OK pour choisir les applis de l'accueil",
 
@@ -116,6 +118,8 @@ const en: Dictionary = {
   apps: 'Apps',
   allApps: 'Apps',
   allAppsTile: 'All apps',
+  favorites: 'Favourites',
+  otherApps: 'Other apps',
   addApps: 'Add',
   launchpadHint: 'Long-press OK to choose the apps on your home screen',
 
