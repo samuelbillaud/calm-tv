@@ -13,7 +13,8 @@ guides at every build. The tooling shared by every package (Oxlint, Oxfmt, commi
 ```
 index.html              The stage: sky, landscape, top bar, clock, app row, overlays
 src/
-  main.ts               Entry point: styles, platform detection, start
+  main.ts               Entry point: safety net, styles, platform detection, start
+  safety.ts             Fallback screen if the start fails, log of uncaught errors
   app.ts                Wires the views together and handles the remote control
   boot.ts               Boot sequence (sky → landscape → clock → apps → top bar)
   config.ts             What you change when you fork: city, favourites, input names, app IDs
@@ -89,6 +90,10 @@ pass above the clock or below the date, while their timing and direction stay re
 
 **A classic script for the TV.** Tizen 7's web engine is Chromium 94. The build targets it, and outputs a single
 IIFE script without `type="module"`, which is the safest way to load code from a packaged app.
+
+**Never a frozen screen.** The safety net is installed before anything else. If the start fails or the boot does
+not finish within 15 seconds, a fallback screen offers to try again or, on the TV, to quit Calm TV. Later errors are
+only recorded for the diagnostics: an error in a detail must not take down a home screen that works.
 
 **Typed, tested, small.** TypeScript in strict mode (plus `noUncheckedIndexedAccess`), only erasable syntax so Node
 runs the scripts directly, and tests at three levels: pure logic, interface behaviour, and pixels.

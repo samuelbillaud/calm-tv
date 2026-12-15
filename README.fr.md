@@ -134,6 +134,9 @@ L’organisation du code, et ses raisons : **[docs/architecture.md](docs/archite
 Calm TV ne supprime ni ne modifie jamais l’accueil Samsung. Appuie sur Home, ou désinstalle Calm TV depuis
 **Applis › Paramètres** sur la TV, ou avec `tizen uninstall -p CalmTvHome`.
 
+Si Calm TV n’arrive pas à démarrer, elle affiche un écran de secours plutôt qu’un écran figé : **Réessayer**, ou
+**Quitter Calm TV** pour retrouver ce que la TV affichait avant.
+
 ## Contribuer
 
 Les issues et pull requests sont bienvenues, en particulier les retours sur d’autres modèles et versions de Tizen.
