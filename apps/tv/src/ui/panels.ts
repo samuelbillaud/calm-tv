@@ -47,7 +47,9 @@ function element(tag: string, className = '', text?: string): HTMLElement {
   return node;
 }
 
-const header = (icon: string, title: string, subtitle?: string): string =>
+/** A popover's title; a submenu also names its parent above it, where Back and ↑ lead. */
+const header = (icon: string, title: string, subtitle?: string, parent?: string): string =>
+  `${parent ? `<div class="back">${ICONS.chevronLeft}<span>${parent}</span></div>` : ''}` +
   `<h2>${icon}<span>${title}</span></h2>${subtitle ? `<p>${subtitle}</p>` : ''}`;
 
 /** A focusable row: name on the left, a value or control on the right. */
@@ -259,7 +261,7 @@ export function createPanelSpecs(ctx: PanelContext): PopoverSpec<PanelId>[] {
       id: 'customize',
       anchor: anchors.settings,
       parent: { id: 'settings', row: 0 },
-      header: () => header(ICONS.settings, t('homeScreen'), t('homeScreenSubtitle')),
+      header: () => header(ICONS.settings, t('homeScreen'), t('homeScreenSubtitle'), t('settings')),
       rows: () => {
         const p = ctx.prefs;
         const toggle = (
@@ -310,7 +312,7 @@ export function createPanelSpecs(ctx: PanelContext): PopoverSpec<PanelId>[] {
       id: 'about',
       anchor: anchors.settings,
       parent: { id: 'customize', row: 7 },
-      header: () => header(ICONS.settings, t('about'), t('aboutSubtitle')),
+      header: () => header(ICONS.settings, t('about'), t('aboutSubtitle'), t('homeScreen')),
       rows: async () => {
         const system = platform.systemInfo();
         const items: RowItem[] = [

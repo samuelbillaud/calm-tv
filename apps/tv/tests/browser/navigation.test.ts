@@ -77,6 +77,19 @@ describe('popovers', () => {
     expect($('.topbar .btn.focused').id).toBe('btn-settings');
   });
 
+  it('goes back to the parent popover with ↑ on the first row, named above the title', async () => {
+    await mount({ time: NOON });
+    await openSettings();
+    await userEvent.keyboard('{Enter}');
+    await wait(50);
+    expect(openPopover()).toBe('customize');
+    expect($('[data-popover] .back').textContent).toBe('Settings');
+    await userEvent.keyboard('{ArrowUp}');
+    await wait(50);
+    expect(openPopover()).toBe('settings');
+    expect($('[data-popover] .prow.focused').textContent).toContain('Customise home screen');
+  });
+
   it('is right-aligned with its button', async () => {
     await mount({ time: NOON });
     await openSettings();
