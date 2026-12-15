@@ -85,6 +85,15 @@
 }
 
 /* ---------- Clock ---------- */
+/* The clock's own font: M PLUS Rounded 1c Medium (SIL OFL 1.1), cut down to the characters of a time
+   and renamed, as the licence asks of a modified font. The same on the TV, in the demo and on the
+   website, whatever fonts the device has. */
+@font-face {
+  font-family: 'Calm TV Clock';
+  src: url('./fonts/clock.woff2') format('woff2');
+  font-weight: 500;
+  font-display: block;
+}
 .hero {
   position: absolute;
   top: 190px;
@@ -97,10 +106,11 @@
   transition: opacity 0.5s var(--ease);
 }
 .hero .time {
+  font-family: 'Calm TV Clock', sans-serif;
   font-size: 210px;
-  font-weight: 200;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -4px;
+  letter-spacing: -2px;
   line-height: 0.9;
   filter: drop-shadow(0 4px 30px rgba(0, 0, 0, 0.18));
   --glass: linear-gradient(
@@ -120,37 +130,38 @@
   background-clip: text;
   -webkit-text-stroke: 1px rgba(255, 255, 255, 0.5);
 }
-/* The colon, drawn: two dots centred on the digits, closer to them than the font's colon. Its box is
-   as high as the digits (about 0.7 em in the fonts in use) and, empty, sits on their baseline; the
-   dots are placed on either side of its middle. */
+/* The colon, drawn: the font's own puts its lower dot on the baseline. Two dots as wide as the
+   font's strokes (0.13 em), centred on the digits: its box is as high as them (0.73 em) and, empty,
+   sits on their baseline; the dots go on either side of its middle. */
 .hero .time .sep {
   position: relative;
   display: inline-block;
-  width: 0.075em;
-  height: 0.7em;
-  margin: 0 0.07em;
+  width: 0.13em;
+  height: 0.73em;
+  margin: 0 0.04em;
 }
 .hero .time .sep i {
   position: absolute;
   left: 0;
-  width: 0.075em;
-  height: 0.075em;
+  width: 0.13em;
+  height: 0.13em;
   border-radius: 50%;
   background: var(--glass);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
 }
 .hero .time .sep i:first-child {
-  bottom: calc(50% + 0.1em);
+  bottom: calc(50% + 0.07em);
 }
 .hero .time .sep i:last-child {
-  top: calc(50% + 0.1em);
+  top: calc(50% + 0.07em);
 }
+/* The date stays solid white, as on the iPhone: small, it must read at a glance on any sky. */
 .hero .date {
   margin-top: 30px;
   font-size: 38px;
-  font-weight: 400;
+  font-weight: 600;
   letter-spacing: 0.5px;
-  color: rgba(255, 255, 255, 0.9);
+  color: rgba(255, 255, 255, 0.92);
 }
 
 /* ---------- App tiles ---------- */
