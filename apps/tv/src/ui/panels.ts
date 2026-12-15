@@ -2,7 +2,10 @@
  * Contents of the popovers: Wi-Fi, Bluetooth, Sources, Settings, Customise home screen, About.
  */
 
+import type { Summary } from '../lib/stats.ts';
+import type { MetricsSnapshot } from '../metrics.ts';
 import type { InputSource, Platform, SystemTarget } from '../platform/types.ts';
+import type { RecordedError } from '../safety.ts';
 import type { PopoverSpec, Row, RowItem } from './popovers.ts';
 
 import { INPUT_NAMES } from '../config.ts';
@@ -23,6 +26,10 @@ export interface PanelContext {
   openSystem: (target: SystemTarget, label: string) => void;
   switchToInput: (input: InputSource, label: string) => void;
   openPanel: (id: PanelId, row?: number) => void;
+  /** Performance measures, when they are taken. */
+  metrics: () => MetricsSnapshot | null;
+  /** Uncaught errors recorded by the safety net, oldest first. */
+  errors: () => readonly RecordedError[];
 }
 
 // ---------- Markup helpers (all dynamic text goes through textContent) ----------
@@ -287,6 +294,7 @@ export function createPanelSpecs(ctx: PanelContext): PopoverSpec<PanelId>[] {
         if (system.firmware) {
           items.push(info(t('firmware'), system.firmware));
         }
+        items.push(...diagnostics(ctx.metrics(), ctx.errors()));
         items.push(separator(), element('div', 'info key', t('installedApps')));
         // Every app, hidden system apps included, with the IDs needed in src/config.ts.
         // Focusable so the list can be scrolled with the remote.
@@ -300,4 +308,63 @@ export function createPanelSpecs(ctx: PanelContext): PopoverSpec<PanelId>[] {
       },
     },
   ];
+}
+
+// ---------- Diagnostics ----------
+
+const latency = (summary: Summary | null): string =>
+  summary
+    ? t('latencyValue', {
+        median: Math.round(summary.median),
+        p95: Math.round(summary.p95),
+        count: summary.count,
+      })
+    : t('notMeasured');
+
+/** The performance measures and the recorded errors, newest error first. */
+function diagnostics(metrics: MetricsSnapshot | null, errors: readonly RecordedError[]): RowItem[] {
+  const items: RowItem[] = [];
+
+  if (metrics) {
+    const { boot, frames, memoryMb } = metrics;
+
+    items.push(
+      separator(),
+      element('div', 'info key', t('performance')),
+      info(
+        t('bootTime'),
+        boot.ready === undefined
+          ? t('notMeasured')
+          : t('bootValue', {
+              ready: boot.ready,
+              platform: boot.platform ?? '?',
+              started: boot.started ?? '?',
+            }),
+      ),
+      info(t('keyToFrame'), latency(metrics.keyToFrame)),
+      info(t('keyToLaunch'), latency(metrics.keyToLaunch)),
+      info(
+        t('animations'),
+        frames
+          ? t('framesValue', {
+              fps: Math.round(frames.fps),
+              dropped: Math.round(frames.dropped * 100),
+            })
+          : t('notMeasured'),
+      ),
+    );
+    if (memoryMb !== null) {
+      items.push(info(t('memory'), t('memoryValue', { mb: memoryMb.toFixed(1) })));
+    }
+  }
+  items.push(separator(), info(t('errors'), errors.length ? String(errors.length) : t('noErrors')));
+  // Focusable, so a long list can be scrolled with the remote.
+  const newestFirst = [...errors];
+
+  newestFirst.reverse(); // not `toReversed()`: Chrome 110, the TV runs Chromium 94
+  for (const error of newestFirst) {
+    items.push(row(error.message, t('errorAt', { at: error.at }), { dim: true }));
+  }
+
+  return items;
 }

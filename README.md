@@ -131,6 +131,9 @@ How the code is organised, and why: **[docs/architecture.md](docs/architecture.m
 Calm TV never removes or modifies the Samsung home screen. Press the Home button, or uninstall Calm TV from
 **Apps › Settings** on the TV, or with `tizen uninstall -p CalmTvHome`.
 
+If Calm TV ever fails to start, it shows a fallback screen instead of a frozen one: **Try again**, or **Quit Calm
+TV** to get back to what the TV showed before.
+
 ## Contributing
 
 Issues and pull requests are welcome, especially reports from other TV models and Tizen versions.

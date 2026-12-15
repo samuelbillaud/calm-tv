@@ -1,6 +1,8 @@
 import { startApp } from './app.ts';
 import { installDevKeys } from './dev.ts';
-import { detectPlatform } from './platform/index.ts';
+import { createMetrics } from './metrics.ts';
+import { detectPlatform, exitApp, isTizen } from './platform/index.ts';
+import { installSafetyNet } from './safety.ts';
 
 import './styles/base.css';
 import './styles/sky.css';
@@ -8,16 +10,36 @@ import './styles/home.css';
 import './styles/overlays.css';
 import './styles/motion.css';
 
+// First of all: if anything below fails, the user gets a way out (see src/safety.ts).
+const metrics = createMetrics();
+
+metrics.mark('script');
+const safety = installSafetyNet({
+  reload: () => window.location.reload(),
+  exit: isTizen() ? () => void exitApp() : undefined,
+});
 const motion = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 async function main() {
   const platform = await detectPlatform();
-  const app = await startApp({ platform, version: __APP_VERSION__, motion });
 
+  metrics.mark('platform');
+  const app = await startApp({
+    platform,
+    version: __APP_VERSION__,
+    motion,
+    metrics,
+    errors: () => safety.errors,
+  });
+
+  metrics.mark('started');
+  await app.ready;
+  metrics.mark('ready');
+  safety.booted();
   if (!platform.isTV) {
     installDevKeys(app);
   }
 }
 
 // No top-level await: the TV build is a classic script (see vite.config.ts).
-void main();
+main().catch((error: unknown) => safety.fail(error));
