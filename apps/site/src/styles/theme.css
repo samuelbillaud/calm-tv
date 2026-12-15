@@ -99,9 +99,26 @@ site-search dialog {
   align-items: center;
 }
 
-/* Copy buttons: rounded like the app tiles of the TV. */
+/*
+ * Copy buttons, sized like an icon button of Chakra UI: 32 px with a 16 px icon (half its height), on the 4 px
+ * grid, rounded like the app tiles of the TV.
+ */
 .expressive-code .copy button {
-  border-radius: var(--calm-radius-sm);
+  width: var(--space-8);
+  height: var(--space-8);
+  border-radius: var(--calm-radius-xs);
+}
+
+.expressive-code .copy .feedback {
+  border-radius: var(--calm-radius-xs);
+}
+
+.expressive-code .copy button::after {
+  margin: var(--space-2);
+  mask-size: var(--space-4);
+  -webkit-mask-size: var(--space-4);
+  mask-position: center;
+  -webkit-mask-position: center;
 }
 
 .sl-link-button {
