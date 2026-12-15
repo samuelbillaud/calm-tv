@@ -9,6 +9,7 @@ import { Image } from 'astro:assets';
 
 import hero from '../assets/docs/hero.jpg';
 import launchpad from '../assets/docs/launchpad.jpg';
+import logo from '../assets/docs/logo.svg';
 import settings from '../assets/docs/settings.jpg';
 import sources from '../assets/docs/sources.jpg';
 import beach from '../assets/landscapes/beach.jpg';
@@ -18,7 +19,6 @@ import desert from '../assets/landscapes/desert.jpg';
 import lake from '../assets/landscapes/lake.jpg';
 import mountains from '../assets/landscapes/mountains.jpg';
 import plains from '../assets/landscapes/plains.jpg';
-import logo from '../assets/logo.svg';
 import { HOME } from '../i18n/home.ts';
 import { type Locale, languageLinks } from '../i18n/locales.ts';
 import { REPOSITORY } from '../site.ts';
@@ -78,7 +78,7 @@ const LANDSCAPES = { desert, mountains, beach, country, lake, plains, christmas 
   <body>
     <header class="nav">
       <a class="brand" href={home}>
-        <img src={logo.src} alt="" width="28" height="28" />
+        <img src={logo.src} alt="" width="32" height="32" />
         <span>Calm TV</span>
       </a>
       <nav class="links">
@@ -300,6 +300,7 @@ const LANDSCAPES = { desert, mountains, beach, country, lake, plains, christmas 
     font-weight: 700;
     font-size: 1.05rem;
     letter-spacing: -0.01em;
+    white-space: nowrap;
     text-decoration: none;
   }
 
@@ -710,6 +711,11 @@ const LANDSCAPES = { desert, mountains, beach, country, lake, plains, christmas 
 
   @media (max-width: 720px) {
     .links > a:not(.icon-link) {
+      display: none;
+    }
+
+    /* Narrow screens keep the logo, the theme and the language: GitHub stays in the footer. */
+    .links > .icon-link {
       display: none;
     }
 
