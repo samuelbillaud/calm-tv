@@ -38,7 +38,7 @@ export function createClock(time: HTMLElement, dateLine: HTMLElement, small: HTM
 
             return;
           }
-          span.className = 'd';
+          span.className = /\d/.test(char) ? 'd digit' : 'd';
           span.textContent = char;
           if (shown) {
             // Restart the roll animation on this digit only.

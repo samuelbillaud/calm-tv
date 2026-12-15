@@ -109,8 +109,6 @@
   font-family: 'Calm TV Clock', sans-serif;
   font-size: 210px;
   font-weight: 400;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
   line-height: 0.9;
   filter: drop-shadow(0 4px 30px rgba(0, 0, 0, 0.18));
   --glass: linear-gradient(
@@ -129,6 +127,12 @@
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-stroke: 1px rgba(255, 255, 255, 0.5);
+}
+/* Each digit in a cell of the same width, so the time does not move when it changes: the font's own
+   tabular width (0.645 em), a little tighter. Not the font's tabular figures: their "1" has a foot. */
+.hero .time .digit {
+  width: 0.625em;
+  text-align: center;
 }
 /* The colon, drawn: the font's own puts its lower dot on the baseline. Two dots as wide as the
    font's (0.12 em), centred on the digits: its box is as high as them (0.73 em) and, empty, sits on
