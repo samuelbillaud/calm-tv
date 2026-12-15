@@ -84,8 +84,11 @@ export function parsePart(body: string): ReportPart | null {
   return typeof step === 'string' && /^[a-zA-Z]{1,20}$/.test(step) ? { step, data } : null;
 }
 
-/** A short line for the terminal about a received step. */
+/** A short line for the terminal about a received step (a small table for "perf"). */
 export function describePart({ step, data }: ReportPart): string {
+  if (step === 'perf') {
+    return describePerf(data);
+  }
   if (Array.isArray(data)) {
     const shown = data.filter(
       (app: unknown) => typeof app === 'object' && app !== null && 'show' in app && app.show,
@@ -95,4 +98,32 @@ export function describePart({ step, data }: ReportPart): string {
   }
 
   return typeof data === 'string' ? `${step}: ${data}` : step;
+}
+
+interface PerfCell {
+  frames: { fps: number; dropped: number } | null;
+  p95Ms: number | null;
+}
+
+/** One line per variant: frame rate, dropped frames and slow frames of each scenario. */
+export function describePerf(data: unknown): string {
+  if (typeof data !== 'object' || data === null || !('results' in data)) {
+    return `perf: ${JSON.stringify(data)}`;
+  }
+  const { results, seconds } = data as {
+    results: Record<string, Record<string, PerfCell>>;
+    seconds?: number;
+  };
+  const cell = (result: PerfCell | undefined) =>
+    result?.frames
+      ? `${result.frames.fps.toFixed(0)} fps, ${(result.frames.dropped * 100).toFixed(0)} % dropped, p95 ${result.p95Ms ?? '?'} ms`
+      : 'no frames';
+  const lines = Object.entries(results).map(
+    ([variant, scenarios]) =>
+      `  ${variant.padEnd(16)} ${Object.entries(scenarios)
+        .map(([scenario, result]) => `${scenario}: ${cell(result)}`)
+        .join(' · ')}`,
+  );
+
+  return [`perf (${seconds ?? '?'} s):`, ...lines].join('\n');
 }

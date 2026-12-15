@@ -19,7 +19,15 @@ const MAX_BODY = 600;
  * Fields of an installed app, as the TV reports them. Never `size`: Tizen computes it on the spot by
  * measuring the package on disk, which froze Calm TV for minutes over a few hundred apps.
  */
-const APP_FIELDS = ['id', 'name', 'iconPath', 'version', 'show', 'categories', 'packageId'] as const;
+const APP_FIELDS = [
+  'id',
+  'name',
+  'iconPath',
+  'version',
+  'show',
+  'categories',
+  'packageId',
+] as const;
 
 export type ReportStep = 'apps' | 'running' | 'localApi' | 'icons' | 'iconCache';
 
@@ -50,8 +58,7 @@ export async function collectStep(api: TizenApi, step: ReportStep): Promise<unkn
           addAppStatusChangeListener: typeof api.application.addAppStatusChangeListener,
           getAppsUsageInfo: typeof api.application.getAppsUsageInfo,
           messageport: typeof api.messageport,
-          webapisAppcommon:
-            typeof webapis === 'undefined' ? 'undefined' : typeof webapis.appcommon,
+          webapisAppcommon: typeof webapis === 'undefined' ? 'undefined' : typeof webapis.appcommon,
         },
       };
     case 'localApi': {
@@ -60,13 +67,19 @@ export async function collectStep(api: TizenApi, step: ReportStep): Promise<unkn
       const device = await ask(LOCAL_API);
       const applications: Record<string, { status: number | null; body: string; ms: number }> = {};
 
-      for (const id of appsToAsk(ownId, running.map((context) => context.appId))) {
+      for (const id of appsToAsk(
+        ownId,
+        running.map((context) => context.appId),
+      )) {
         // One at a time: the TV's local API is slow, and is not asked for everything at once.
         // eslint-disable-next-line no-await-in-loop
         applications[id] = await ask(`${LOCAL_API}applications/${id}`);
       }
 
-      return { device: { ...device, body: redactJson(device.body) }, applications: cut(applications) };
+      return {
+        device: { ...device, body: redactJson(device.body) },
+        applications: cut(applications),
+      };
     }
     case 'icons': {
       const icons: Record<string, boolean | null> = {};

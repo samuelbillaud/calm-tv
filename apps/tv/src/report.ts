@@ -7,6 +7,7 @@
 import type { Metrics } from './metrics.ts';
 import type { Platform } from './platform/index.ts';
 
+import { runPerf } from './perf.ts';
 import { REPORT_STEPS, tvReportStep } from './platform/index.ts';
 
 const FIRST_AFTER_MS = 3000;
@@ -32,6 +33,8 @@ export function startReports(url: string, platform: Platform, metrics: Metrics):
       // eslint-disable-next-line no-await-in-loop
       await post(step, await tvReportStep(step)?.catch((error: unknown) => String(error)));
     }
+    // Last, as it presses keys: the scenarios replayed with and without the costly effects.
+    await post('perf', await runPerf().catch((error: unknown) => String(error)));
     setInterval(() => {
       if (document.visibilityState === 'visible') {
         void measures();
