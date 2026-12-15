@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+
 import { moveInGrid, nearestByX } from '../../src/ui/navigation.ts';
 
 describe('nearestByX', () => {

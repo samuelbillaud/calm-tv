@@ -38,6 +38,7 @@ export function runBoot(
 
   if (!motion) {
     finish();
+
     return;
   }
 
@@ -45,6 +46,7 @@ export function runBoot(
     tile.style.animationDelay = `${TILE_DELAY_S + i * TILE_STAGGER_S}s`;
   });
   const lastTile = tiles.at(-1);
+
   lastTile?.addEventListener('animationend', function onEnd(event) {
     if (event.animationName !== 'pop-in') {
       return;
@@ -55,6 +57,7 @@ export function runBoot(
 
   const topbar = stage.querySelector('.topbar');
   const fallback = window.setTimeout(finish, FALLBACK_MS);
+
   topbar?.addEventListener('animationend', function onEnd(event) {
     if (event.target !== topbar) {
       return;

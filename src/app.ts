@@ -5,33 +5,29 @@
  * The focus is either on the app row or on the top bar; ↑ ↓ move between them spatially.
  */
 
+import type { AppInfo, InputSource, Platform, SystemTarget } from './platform/types.ts';
+
 import { runBoot } from './boot.ts';
-import { itemAt, requireElement } from './lib/assert.ts';
 import { DEFAULT_FAVORITES, LOCATION, MAX_FAVORITES } from './config.ts';
-import {
-  defaultFavorites,
-  moveFavorite,
-  pruneFavorites,
-  toggleFavorite,
-} from './home/favorites.ts';
+import { defaultFavorites, moveFavorite, pruneFavorites, toggleFavorite } from './home/favorites.ts';
 import { createLaunchpad, LAUNCHPAD_COLUMNS } from './home/launchpad.ts';
 import { createHomeRow } from './home/row.ts';
 import { appTint, installTileShape } from './home/tiles.ts';
 import { setLanguage, t, translateDocument } from './i18n.ts';
 import { ICONS } from './icons.ts';
-import type { AppInfo, InputSource, Platform, SystemTarget } from './platform/types.ts';
-import { loadPrefs, savePrefs, type Prefs } from './prefs.ts';
-import { SCENE_IDS, SEASONAL_SCENES, type SceneId } from './scenes/catalog.ts';
+import { itemAt, requireElement } from './lib/assert.ts';
+import { type Prefs, loadPrefs, savePrefs } from './prefs.ts';
+import { type SceneId, SCENE_IDS, SEASONAL_SCENES } from './scenes/catalog.ts';
 import { createLandscape } from './scenes/landscape.ts';
 import { sceneOfDay } from './scenes/rotation.ts';
 import { startMeteors } from './sky/meteors.ts';
 import { createSkyRenderer } from './sky/render.ts';
 import { createClock } from './ui/clock.ts';
 import { fitStage, layoutRect, visualRect } from './ui/geometry.ts';
-import { actionOf, LONG_PRESS_MS, type Action } from './ui/keys.ts';
+import { type Action, actionOf, LONG_PRESS_MS } from './ui/keys.ts';
 import { createLaunchTransition } from './ui/launch.ts';
 import { clamp, moveInGrid, nearestByX } from './ui/navigation.ts';
-import { createPanelSpecs, type PanelId } from './ui/panels.ts';
+import { type PanelId, createPanelSpecs } from './ui/panels.ts';
 import { createPopovers } from './ui/popovers.ts';
 import { createToast } from './ui/toast.ts';
 
@@ -79,6 +75,7 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
   };
   const every = (ms: number, fn: () => void) => {
     const id = window.setInterval(fn, ms);
+
     cleanups.push(() => window.clearInterval(id));
   };
 
@@ -89,6 +86,7 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
 
   const stage = $('#tv');
   const scaler = $('#scaler');
+
   fitStage(scaler);
   listen('resize', () => fitStage(scaler));
   stage.classList.toggle('demo', !platform.isTV);
@@ -101,6 +99,7 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
     sources: $('#btn-sources'),
     settings: $('#btn-settings'),
   };
+
   buttons.wifi.innerHTML = ICONS.wifi;
   buttons.bluetooth.innerHTML = ICONS.bluetooth;
   buttons.sources.innerHTML = ICONS.monitor;
@@ -153,6 +152,7 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
   const tick = () => {
     const t = now();
     const scene = sceneFor(t);
+
     if (scene !== landscape.current) {
       landscape.show(scene);
     }
@@ -252,6 +252,7 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
     void platform.openSystem(target).then((opened) => {
       if (!opened) {
         toast(t('notConfigured'), 3200);
+
         return;
       }
       popovers.close();
@@ -332,6 +333,7 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
   const toggleHome = (id: string) => {
     const result = toggleFavorite(favorites, id, MAX_FAVORITES);
     const name = apps.find((app) => app.id === id)?.name ?? '';
+
     if (result.status === 'full') {
       toast(t('homeFull', { max: MAX_FAVORITES }));
     } else if (result.status === 'last') {
@@ -346,6 +348,7 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
   const activate = () => {
     if (screen === 'launchpad') {
       const cell = launchpad.cells[gridIndex];
+
       if (!cell) {
         return;
       }
@@ -353,25 +356,30 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
         if (cell.dataset.kind === 'app' && cell.dataset.id) {
           toggleHome(cell.dataset.id);
         }
+
         return;
       }
       if (cell.dataset.kind === 'store') {
         return openSystem('store', t('samsungStore'));
       }
       const app = apps.find((a) => a.id === cell.dataset.id);
+
       if (app) {
         launchpad.close();
         launchApp(app, undefined);
       }
+
       return;
     }
     if (zone === 'top') {
       screen = 'popover';
       focusView();
       void popovers.open(itemAt(topPanels, topIndex));
+
       return;
     }
     const cell = row.cells[rowIndex];
+
     if (!cell) {
       return;
     }
@@ -381,6 +389,7 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
       }
       grabbed = !grabbed;
       row.grab(grabbed ? rowIndex : null);
+
       return;
     }
     if (cell.dataset.kind === 'launcher') {
@@ -388,9 +397,11 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
       gridIndex = 0;
       launchpad.open();
       focusView();
+
       return;
     }
     const app = apps.find((a) => a.id === cell.dataset.id);
+
     if (app) {
       launchApp(app, cell);
     }
@@ -398,13 +409,16 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
 
   const onRow = (action: Action) => {
     const lastApp = favorites.length - 1;
+
     if (editing && grabbed && (action === 'left' || action === 'right')) {
       const moved = moveFavorite(favorites, rowIndex, action === 'left' ? -1 : 1);
+
       if (moved) {
         rowIndex += action === 'left' ? -1 : 1;
         saveFavorites(moved);
         row.grab(rowIndex);
       }
+
       return;
     }
     switch (action) {
@@ -463,6 +477,7 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
         break;
       case 'enter':
         activate();
+
         return;
     }
     focusView();
@@ -472,6 +487,7 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
     if (action === 'back') {
       if (editing) {
         stopEditing();
+
         return;
       }
       launchpad.close();
@@ -486,6 +502,7 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
 
   const centreX = (el: HTMLElement) => {
     const box = visualRect(el, stage);
+
     return (box.l + box.r) / 2;
   };
 
@@ -499,9 +516,11 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
         if (action === 'back') {
           goHome();
         }
+
         return;
       case 'popover': {
         const result = popovers.handle(action);
+
         if (result.closed && !popovers.active && screen === 'popover') {
           screen = 'home';
           zone = 'top';
@@ -514,6 +533,7 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
           }
           focusView();
         }
+
         return;
       }
       case 'launchpad':
@@ -531,6 +551,7 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
 
   listen('keydown', (event) => {
     const action = actionOf(event);
+
     if (!action) {
       return;
     }

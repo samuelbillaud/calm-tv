@@ -5,6 +5,7 @@
  */
 
 import type { CalmTv } from './app.ts';
+
 import { itemAt } from './lib/assert.ts';
 import { SCENE_IDS } from './scenes/catalog.ts';
 
@@ -23,11 +24,13 @@ export function installDevKeys(app: CalmTv): void {
     const realStart = performance.now();
     const simulatedStart = Date.now();
     const speed = 86_400 / DAY_IN_SECONDS;
+
     app.setNow(() => simulatedStart + (performance.now() - realStart) * speed);
     const loop = () => {
       app.tick();
       frame = requestAnimationFrame(loop);
     };
+
     frame = requestAnimationFrame(loop);
   };
 
@@ -36,6 +39,7 @@ export function installDevKeys(app: CalmTv): void {
       return;
     }
     const key = event.key.toLowerCase();
+
     if (key === 't') {
       if (frame) {
         stopLapse();
@@ -44,6 +48,7 @@ export function installDevKeys(app: CalmTv): void {
       }
     } else if (key === 'p') {
       const next = itemAt(SCENE_IDS, (SCENE_IDS.indexOf(app.scene) + 1) % SCENE_IDS.length);
+
       app.showScene(next);
     }
   });

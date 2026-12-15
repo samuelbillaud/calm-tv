@@ -11,10 +11,13 @@ import { itemAt, swap } from '../lib/assert.ts';
 /** Small deterministic PRNG (mulberry32). */
 function random(seed: number): () => number {
   let state = seed;
+
   return () => {
     state = (state + 0x6d2b79f5) | 0;
     let t = Math.imul(state ^ (state >>> 15), 1 | state);
+
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+
     return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296;
   };
 }
@@ -22,31 +25,38 @@ function random(seed: number): () => number {
 function shuffle<T>(list: readonly T[], seed: number): T[] {
   const next = random(seed * 7919 + 13);
   const result = list.slice();
+
   for (let i = result.length - 1; i > 0; i--) {
     const j = Math.floor(next() * (i + 1));
+
     swap(result, i, j);
   }
+
   return result;
 }
 
 function cycle<T>(index: number, list: readonly T[]): T[] {
   const order = shuffle(list, index);
+
   // Avoid repeating the last landscape of the previous cycle.
   if (order.length > 1 && order[0] === shuffle(list, index - 1).at(-1)) {
     swap(order, 0, 1);
   }
+
   return order;
 }
 
 /** Local calendar day number of a timestamp. */
 export function dayNumber(t: number): number {
   const d = new Date(t);
+
   return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000);
 }
 
 /** Festive season test on a day number (1 December → 6 January). */
 function festiveDay(day: number): boolean {
   const d = new Date(day * 86_400_000);
+
   return d.getUTCMonth() === 11 || (d.getUTCMonth() === 0 && d.getUTCDate() <= 6);
 }
 
@@ -56,6 +66,7 @@ export const isFestive = (t: number): boolean => festiveDay(dayNumber(t));
 function rawPick<T extends string>(day: number, ids: readonly T[], seasonal: readonly T[]): T {
   const list = festiveDay(day) ? ids : ids.filter((id) => !seasonal.includes(id));
   const block = Math.floor(day / list.length);
+
   return itemAt(cycle(block, list), day - block * list.length);
 }
 
@@ -72,6 +83,7 @@ export function sceneOfDay<T extends string>(
   const day = dayNumber(t);
   const today = rawPick(day, ids, seasonal);
   const yesterday = rawPick(day - 1, ids, seasonal);
+
   if (today !== yesterday) {
     return today;
   }
@@ -79,5 +91,6 @@ export function sceneOfDay<T extends string>(
   // take another landscape, different from yesterday's and from tomorrow's.
   const tomorrow = rawPick(day + 1, ids, seasonal);
   const list = festiveDay(day) ? ids : ids.filter((id) => !seasonal.includes(id));
+
   return list.find((id) => id !== yesterday && id !== tomorrow) ?? today;
 }

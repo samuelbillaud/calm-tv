@@ -47,6 +47,7 @@ function horizontal(
     Math.sin(hourAngle),
     Math.cos(hourAngle) * Math.sin(phi) - Math.tan(declination) * Math.cos(phi),
   );
+
   return { alt: alt / RAD, az: az / RAD };
 }
 
@@ -65,6 +66,7 @@ export function sunPosition(t: number, location: Location): Horizontal {
     Math.cos(eclipticLongitude),
   );
   const declination = Math.asin(Math.sin(OBLIQUITY) * Math.sin(eclipticLongitude));
+
   return horizontal(rightAscension, declination, d, location);
 }
 
@@ -86,6 +88,7 @@ export function moonPosition(t: number, location: Location): MoonPosition {
   );
   // Reference new moon: 2000-01-06 18:14 UTC, 5.26 days after J2000.
   const phase = ((((d - 5.26) / SYNODIC_MONTH) % 1) + 1) % 1;
+
   return { ...horizontal(rightAscension, declination, d, location), phase };
 }
 
@@ -95,7 +98,9 @@ export const moonIllumination = (phase: number): number => (1 - Math.cos(2 * Mat
 /** Local midnight (ms) of the day containing `t`. */
 export function startOfDay(t: number): number {
   const day = new Date(t);
+
   day.setHours(0, 0, 0, 0);
+
   return day.getTime();
 }
 
@@ -107,10 +112,13 @@ export function dailyPath(
 ): PathSample[] {
   const start = startOfDay(t);
   const samples: PathSample[] = [];
+
   for (let minute = 0; minute <= 24 * 60; minute += stepMinutes) {
     const time = start + minute * 60_000;
     const { alt, az } = positionAt(time);
+
     samples.push({ t: time, alt, az });
   }
+
   return samples;
 }

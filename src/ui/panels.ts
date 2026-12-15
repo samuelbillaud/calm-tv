@@ -2,14 +2,15 @@
  * Contents of the popovers: Wi-Fi, Bluetooth, Sources, Settings, Customise home screen, About.
  */
 
+import type { InputSource, Platform, SystemTarget } from '../platform/types.ts';
+import type { PopoverSpec, Row, RowItem } from './popovers.ts';
+
 import { INPUT_NAMES } from '../config.ts';
 import { sceneName, t } from '../i18n.ts';
 import { ICONS } from '../icons.ts';
 import { itemAt } from '../lib/assert.ts';
-import type { InputSource, Platform, SystemTarget } from '../platform/types.ts';
-import { ZOOM_STEPS, type Prefs } from '../prefs.ts';
+import { type Prefs, ZOOM_STEPS } from '../prefs.ts';
 import { SCENE_IDS } from '../scenes/catalog.ts';
-import type { PopoverSpec, Row, RowItem } from './popovers.ts';
 
 export type PanelId = 'wifi' | 'bluetooth' | 'sources' | 'settings' | 'customize' | 'about';
 
@@ -28,12 +29,14 @@ export interface PanelContext {
 
 function element(tag: string, className = '', text?: string): HTMLElement {
   const node = document.createElement(tag);
+
   if (className) {
     node.className = className;
   }
   if (text !== undefined) {
     node.textContent = text;
   }
+
   return node;
 }
 
@@ -48,11 +51,13 @@ function row(
 ): Row {
   const el = element('div', `prow${options.dim ? ' dim' : ''}`);
   const label = element('div', 'name');
+
   label.append(name);
   el.appendChild(label);
   if (value !== undefined) {
     el.appendChild(typeof value === 'string' ? element('div', 'meta', value) : value);
   }
+
   return {
     el,
     ...(options.enter && { enter: options.enter }),
@@ -63,10 +68,13 @@ function row(
 /** A non-focusable "key: value" line. */
 function info(key: string, value: string | Node): HTMLElement {
   const el = element('div', 'info');
+
   el.append(element('span', 'key', key));
   const v = element('span');
+
   v.append(value);
   el.append(v);
+
   return el;
 }
 
@@ -78,17 +86,22 @@ const chevron = (): HTMLElement => element('div', 'meta', '›');
 
 function signalBars(level: number): HTMLElement {
   const bars = element('span', 'bars');
+
   for (let i = 1; i <= 4; i++) {
     const bar = element('i', i <= Math.round((level / 5) * 4) ? '' : 'off');
+
     bar.style.height = `${6 + i * 4}px`;
     bars.appendChild(bar);
   }
+
   return bars;
 }
 
 function inputIconAndName(label: string): DocumentFragment {
   const fragment = document.createDocumentFragment();
+
   fragment.append(element('span', 'input-icon'), label);
+
   return fragment;
 }
 
@@ -101,6 +114,7 @@ export function inputLabel(input: InputSource): string {
     return t('tuner');
   }
   const friendly = INPUT_NAMES[input.id];
+
   return friendly ? `${friendly} · ${input.id}` : input.id;
 }
 
@@ -119,6 +133,7 @@ export function createPanelSpecs(ctx: PanelContext): PopoverSpec<PanelId>[] {
       rows: () => {
         const net = platform.network();
         const items: RowItem[] = [];
+
         if (net.type === 'none') {
           items.push(info(t('network'), pill(false, t('disconnected'))));
         } else {
@@ -134,6 +149,7 @@ export function createPanelSpecs(ctx: PanelContext): PopoverSpec<PanelId>[] {
           }
         }
         items.push(separator(), settingsRow(t('networkSettings'), 'network'));
+
         return items;
       },
     },
@@ -145,6 +161,7 @@ export function createPanelSpecs(ctx: PanelContext): PopoverSpec<PanelId>[] {
       rows: async () => {
         const devices = await platform.bluetoothDevices();
         const items: RowItem[] = [element('div', 'info key', t('pairedDevices'))];
+
         if (!devices.length) {
           items.push(info(t('noDevices'), ''));
         }
@@ -157,6 +174,7 @@ export function createPanelSpecs(ctx: PanelContext): PopoverSpec<PanelId>[] {
           );
         }
         items.push(separator(), settingsRow(t('bluetoothSettings'), 'bluetooth'));
+
         return items;
       },
     },
@@ -167,15 +185,18 @@ export function createPanelSpecs(ctx: PanelContext): PopoverSpec<PanelId>[] {
       header: () => header(ICONS.monitor, t('sources'), t('chooseInput')),
       rows: async () => {
         const inputs = await platform.listInputs();
+
         if (!inputs.length) {
           return [info(t('noInputs'), '')];
         }
+
         return inputs.map((input) => {
           const label = inputLabel(input);
           const status =
             input.connected === null
               ? undefined
               : pill(input.connected, input.connected ? t('connected') : t('notConnected'));
+
           return row(inputIconAndName(label), status, {
             enter: () => ctx.switchToInput(input, label),
           });
@@ -209,6 +230,7 @@ export function createPanelSpecs(ctx: PanelContext): PopoverSpec<PanelId>[] {
           label: string,
         ): Row => {
           const flip = () => ctx.setPref(key, !ctx.prefs[key]);
+
           return row(label, switchControl(p[key]), { enter: flip, adjust: flip });
         };
         const scenes = ['random', ...SCENE_IDS] as const;
@@ -220,8 +242,10 @@ export function createPanelSpecs(ctx: PanelContext): PopoverSpec<PanelId>[] {
             0,
             Math.min(ZOOM_STEPS.length - 1, ZOOM_STEPS.indexOf(p.zoom) + delta),
           );
+
           ctx.setPref('zoom', itemAt(ZOOM_STEPS, i));
         };
+
         return [
           toggle('realSky', t('realSky')),
           row(t('landscape'), `‹ ${p.scene === 'random' ? t('random') : sceneName(p.scene)} ›`, {
@@ -256,6 +280,7 @@ export function createPanelSpecs(ctx: PanelContext): PopoverSpec<PanelId>[] {
           info(t('version'), `Calm TV ${ctx.version}`),
           info(t('platform'), system.platform),
         ];
+
         if (system.model) {
           items.push(info(t('model'), system.model));
         }
@@ -267,8 +292,10 @@ export function createPanelSpecs(ctx: PanelContext): PopoverSpec<PanelId>[] {
         // Focusable so the list can be scrolled with the remote.
         for (const app of await platform.listApps({ includeHidden: true })) {
           const id = element('div', 'meta mono', app.id);
+
           items.push(row(app.name, id));
         }
+
         return items;
       },
     },

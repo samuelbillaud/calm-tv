@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+
 import { dailyPath, moonIllumination, moonPosition, sunPosition } from '../../src/sky/astronomy.ts';
 
 const PARIS = { lat: 48.8566, lng: 2.3522 };
@@ -19,6 +20,7 @@ describe('sunPosition', () => {
 
   it('rises in the east at the equinox', () => {
     const sunrise = sunPosition(at('2026-03-20T05:50:00Z'), PARIS);
+
     expect(Math.abs(sunrise.alt)).toBeLessThan(3);
     expect(sunrise.az).toBeCloseTo(-90, -1);
   });
@@ -27,12 +29,14 @@ describe('sunPosition', () => {
 describe('moonPosition', () => {
   it('is full on 3 January 2026', () => {
     const { phase } = moonPosition(at('2026-01-03T10:03:00Z'), PARIS);
+
     expect(phase).toBeCloseTo(0.5, 1);
     expect(moonIllumination(phase)).toBeGreaterThan(0.98);
   });
 
   it('is new on 18 January 2026', () => {
     const { phase } = moonPosition(at('2026-01-18T19:52:00Z'), PARIS);
+
     expect(moonIllumination(phase)).toBeLessThan(0.02);
   });
 
@@ -44,6 +48,7 @@ describe('moonPosition', () => {
 describe('dailyPath', () => {
   it('samples a whole local day, every 5 minutes by default', () => {
     const path = dailyPath((t) => sunPosition(t, PARIS), at('2026-06-21T12:00:00Z'));
+
     expect(path).toHaveLength(24 * 12 + 1);
     expect(Math.max(...path.map((p) => p.alt))).toBeCloseTo(64.7, 0);
   });

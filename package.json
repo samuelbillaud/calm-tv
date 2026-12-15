@@ -17,6 +17,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint --deny-warnings",
+    "lint:fix": "oxlint --fix",
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
     "test": "vitest run --project unit --project browser",
@@ -31,8 +32,10 @@
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
+    "@stylistic/eslint-plugin": "^6.1.0",
     "@types/node": "^26.6.5",
     "@vitest/browser-playwright": "5.1.2",
+    "eslint-plugin-perfectionist": "^5.14.0",
     "oxfmt": "^0.83.0",
     "oxlint": "^1.98.0",
     "playwright": "1.66.0",

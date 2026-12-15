@@ -1,6 +1,7 @@
+import type { Platform } from './types.ts';
+
 import { createDemoPlatform } from './demo.ts';
 import { createTizenPlatform } from './tizen.ts';
-import type { Platform } from './types.ts';
 
 /** The Tizen platform on a Samsung TV, the demo platform anywhere else. */
 export async function detectPlatform(): Promise<Platform> {
@@ -8,6 +9,7 @@ export async function detectPlatform(): Promise<Platform> {
     return createDemoPlatform();
   }
   await loadSamsungProductApi();
+
   return createTizenPlatform(tizen);
 }
 
@@ -18,6 +20,7 @@ export async function detectPlatform(): Promise<Platform> {
 function loadSamsungProductApi(): Promise<void> {
   return new Promise((resolve) => {
     const script = document.createElement('script');
+
     script.src = '$WEBAPIS/webapis/webapis.js';
     script.onload = () => resolve();
     script.onerror = () => resolve(); // the app still works, with fewer details

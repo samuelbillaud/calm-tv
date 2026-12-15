@@ -15,8 +15,10 @@ export function createClock(time: HTMLElement, dateLine: HTMLElement, small: HTM
   return {
     update(date) {
       const text = date.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
+
       if (text !== shown) {
         const digits = [...text];
+
         if (time.childElementCount !== digits.length) {
           time.replaceChildren(
             ...digits.map(() => Object.assign(document.createElement('span'), { className: 'd' })),
@@ -24,6 +26,7 @@ export function createClock(time: HTMLElement, dateLine: HTMLElement, small: HTM
         }
         digits.forEach((char, i) => {
           const span = time.children[i] as HTMLElement;
+
           if (span.textContent === char) {
             return;
           }
@@ -44,6 +47,7 @@ export function createClock(time: HTMLElement, dateLine: HTMLElement, small: HTM
         month: 'long',
       });
       const capitalised = day.charAt(0).toUpperCase() + day.slice(1);
+
       if (dateLine.textContent !== capitalised) {
         dateLine.textContent = capitalised;
       }

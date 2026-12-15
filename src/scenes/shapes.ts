@@ -18,16 +18,20 @@ const LIGHT_COLOURS = ['#ffd27a', '#ff7a6b', '#fff3cf', '#8fd8ff'];
 function christmasLights(): string {
   let lights = '';
   let n = 0;
+
   [-52, -84, -116, -148, -180].forEach((y, row) => {
     const halfWidth = ((86 * (230 + y)) / 206) * 0.78;
+
     for (let lx = -halfWidth; lx <= halfWidth; lx += 24) {
       const cx = (lx + (row % 2) * 8).toFixed(1);
       const cy = y + ((lx / 24) % 2 ? 4 : -2);
       const delay = ((n * 0.37) % 2).toFixed(2);
+
       lights += `<circle class="light" cx="${cx}" cy="${cy}" r="4.2" fill="${LIGHT_COLOURS[n % 4]}" style="animation-delay:-${delay}s"/>`;
       n++;
     }
   });
+
   return lights;
 }
 
@@ -42,12 +46,14 @@ export const SHAPES = {
   pine: (x, b, k) => {
     const h = 70 * k;
     const w = h * 0.55;
+
     return `<path d="M${x} ${b - h} L${x + w * 0.5} ${b - h * 0.5} L${x + w * 0.22} ${b - h * 0.5} L${x + w * 0.6} ${b} L${x - w * 0.6} ${b} L${x - w * 0.22} ${b - h * 0.5} L${x - w * 0.5} ${b - h * 0.5} Z"/>`;
   },
 
   cypress: (x, b, k) => {
     const h = 110 * k;
     const w = 13 * k;
+
     return `<path d="M${x} ${b} C${x - w} ${b - h * 0.2} ${x - w * 1.05} ${b - h * 0.55} ${x} ${b - h} C${x + w * 1.05} ${b - h * 0.55} ${x + w} ${b - h * 0.2} ${x} ${b} Z"/>`;
   },
 

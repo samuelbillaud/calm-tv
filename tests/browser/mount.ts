@@ -4,15 +4,16 @@
  */
 
 import markup from '../../index.html?raw';
+import { type CalmTv, startApp } from '../../src/app.ts';
+import { requireElement } from '../../src/lib/assert.ts';
+import { createDemoPlatform } from '../../src/platform/demo.ts';
+import { STORAGE_KEY } from '../../src/prefs.ts';
+
 import '../../src/styles/base.css';
 import '../../src/styles/sky.css';
 import '../../src/styles/home.css';
 import '../../src/styles/overlays.css';
 import '../../src/styles/motion.css';
-import { startApp, type CalmTv } from '../../src/app.ts';
-import { requireElement } from '../../src/lib/assert.ts';
-import { createDemoPlatform } from '../../src/platform/demo.ts';
-import { STORAGE_KEY } from '../../src/prefs.ts';
 
 class MemoryStorage implements Storage {
   #items = new Map<string, string>();
@@ -39,8 +40,10 @@ class MemoryStorage implements Storage {
 /** Deterministic Math.random replacement, so stars and snowflakes are always in the same place. */
 function seededRandom(seed = 42): () => number {
   let state = seed;
+
   return () => {
     state = (state * 1_664_525 + 1_013_904_223) % 4_294_967_296;
+
     return state / 4_294_967_296;
   };
 }
@@ -63,11 +66,13 @@ export async function mount({
 }): Promise<Mounted> {
   current?.destroy();
   const doc = new DOMParser().parseFromString(markup, 'text/html');
+
   doc.querySelectorAll('script').forEach((script) => script.remove());
   document.body.innerHTML = doc.body.innerHTML;
 
   Math.random = seededRandom();
   const storage = new MemoryStorage();
+
   storage.setItem(STORAGE_KEY, JSON.stringify(prefs));
   const now = Date.parse(time);
   const app = await startApp({
@@ -78,8 +83,10 @@ export async function mount({
     language: 'en',
     storage,
   });
+
   await app.ready;
   current = app;
+
   return {
     app,
     storage,

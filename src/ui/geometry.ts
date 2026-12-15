@@ -12,6 +12,7 @@ export function visualRect(el: Element, stage: HTMLElement): Box {
   const frame = stage.getBoundingClientRect();
   const rect = el.getBoundingClientRect();
   const k = frame.width / STAGE_WIDTH || 1;
+
   return {
     l: (rect.left - frame.left) / k,
     t: (rect.top - frame.top) / k,
@@ -25,11 +26,13 @@ export function layoutRect(el: HTMLElement, stage: HTMLElement): Box {
   let l = 0;
   let t = 0;
   let node: HTMLElement | null = el;
+
   while (node && node !== stage) {
     l += node.offsetLeft;
     t += node.offsetTop;
     node = node.offsetParent as HTMLElement | null;
   }
+
   return { l, t, r: l + el.offsetWidth, b: t + el.offsetHeight };
 }
 
@@ -40,6 +43,7 @@ export const insetClip = (box: Box, radius: number): string =>
 /** Scales the stage to fit the window, centred. */
 export function fitStage(scaler: HTMLElement): void {
   const k = Math.min(window.innerWidth / STAGE_WIDTH, window.innerHeight / STAGE_HEIGHT);
+
   scaler.style.transform = `translate(-50%, -50%) scale(${k})`;
   scaler.classList.add('ready');
 }

@@ -14,13 +14,16 @@ export const clamp = (value: number, min: number, max: number): number =>
 export function nearestByX(centres: readonly number[], x: number): number {
   let best = 0;
   let bestDistance = Infinity;
+
   centres.forEach((centre, i) => {
     const distance = Math.abs(centre - x);
+
     if (distance < bestDistance) {
       bestDistance = distance;
       best = i;
     }
   });
+
   return best;
 }
 
@@ -44,6 +47,7 @@ export function moveInGrid(
       }
       // Shorter last row: land on its last item rather than doing nothing.
       const hasRowBelow = Math.floor((count - 1) / columns) > Math.floor(index / columns);
+
       return hasRowBelow ? count - 1 : index;
     }
   }

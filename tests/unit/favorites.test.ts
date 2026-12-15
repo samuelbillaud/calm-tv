@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  defaultFavorites,
-  moveFavorite,
-  pruneFavorites,
-  toggleFavorite,
-} from '../../src/home/favorites.ts';
+
+import { defaultFavorites, moveFavorite, pruneFavorites, toggleFavorite } from '../../src/home/favorites.ts';
 import { DEMO_APPS } from '../../src/platform/demo.ts';
 
 describe('defaultFavorites', () => {

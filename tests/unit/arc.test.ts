@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { altitudeMap, azimuthToX, HORIZON_Y, SKY_HEIGHT, type Box } from '../../src/sky/arc.ts';
+
+import { type Box, altitudeMap, azimuthToX, HORIZON_Y, SKY_HEIGHT } from '../../src/sky/arc.ts';
 import { dailyPath, sunPosition } from '../../src/sky/astronomy.ts';
 
 const PARIS = { lat: 48.8566, lng: 2.3522 };
@@ -26,6 +27,7 @@ describe('altitudeMap', () => {
       exactHeight: true,
       textBox: null,
     });
+
     expect(map(0)).toBe(HORIZON_Y);
     expect(map(70)).toBeCloseTo(HORIZON_Y - SKY_HEIGHT);
   });
@@ -37,15 +39,18 @@ describe('altitudeMap', () => {
       exactHeight: false,
       textBox: null,
     });
+
     expect(map(20)).toBeCloseTo(HORIZON_Y - SKY_HEIGHT);
   });
 
   it('never lets the sun cross the clock, all year round', () => {
     const start = Date.parse('2026-01-01T00:00:00Z');
     let collisions = 0;
+
     for (let day = 0; day < 365; day += 3) {
       const t = start + day * 86_400_000;
       const sunAt = (time: number) => sunPosition(time, PARIS);
+
       for (const exactHeight of [true, false]) {
         const map = altitudeMap({
           path: dailyPath(sunAt, t),
@@ -53,6 +58,7 @@ describe('altitudeMap', () => {
           exactHeight,
           textBox: TEXT,
         });
+
         for (const p of dailyPath(sunAt, t, 15)) {
           if (p.alt > 0 && overlaps(azimuthToX(p.az), map(p.alt), TEXT)) {
             collisions++;
@@ -67,6 +73,7 @@ describe('altitudeMap', () => {
     const t = Date.parse('2026-06-21T00:00:00Z');
     const path = dailyPath((time) => sunPosition(time, PARIS), t);
     const map = altitudeMap({ path, radius: RADIUS, exactHeight: true, textBox: TEXT });
+
     for (let alt = 1; alt < 64; alt++) {
       expect(map(alt)).toBeLessThan(map(alt - 1));
     }

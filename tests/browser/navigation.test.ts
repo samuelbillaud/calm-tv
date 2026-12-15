@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
+
 import { $, $$, focusedApp, mount, wait } from './mount.ts';
 
 const NOON = '2026-06-21T10:00:00Z';
@@ -72,12 +73,14 @@ describe('popovers', () => {
     await openSettings();
     const panel = $('[data-popover] .panel').getBoundingClientRect();
     const button = $('#btn-settings').getBoundingClientRect();
+
     expect(Math.abs(panel.right - button.right)).toBeLessThan(12);
     expect(panel.top).toBeGreaterThan(button.bottom);
   });
 
   it('changes a setting with ← → and saves it', async () => {
     const { saved } = await mount({ time: NOON });
+
     await openSettings();
     await userEvent.keyboard('{Enter}');
     await wait(50);
@@ -95,6 +98,7 @@ describe('reorder mode', () => {
 
   it('moves an app with a long press, OK, then →', async () => {
     const { saved } = await mount({ time: NOON });
+
     await longPressOk();
     expect($('#tv').classList.contains('editing')).toBe(true);
     await userEvent.keyboard('{Enter}{ArrowRight}{Enter}{Escape}');
@@ -109,6 +113,7 @@ describe('reorder mode', () => {
 
   it('adds an app to the home screen from the Launchpad', async () => {
     const { saved } = await mount({ time: NOON });
+
     await userEvent.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{Enter}');
     expect($('#launchpad').classList.contains('show')).toBe(true);
     await longPressOk();
@@ -121,6 +126,7 @@ describe('reorder mode', () => {
 describe('app launch', () => {
   it('expands the app and comes back home with Back', async () => {
     const { app } = await mount({ time: NOON });
+
     await userEvent.keyboard('{Enter}');
     expect(app.screen).toBe('launch');
     expect($('#launch').classList.contains('show')).toBe(true);

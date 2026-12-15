@@ -9,6 +9,7 @@
  */
 
 import type { Direction } from './navigation.ts';
+
 import { layoutRect } from './geometry.ts';
 
 export interface Row {
@@ -64,15 +65,18 @@ export function createPopovers<Id extends string>(
 
   const renderRows = async (spec: PopoverSpec<Id>, body: HTMLElement) => {
     const items = await spec.rows();
+
+    // Closed while loading.
     if (active !== spec.id) {
       return;
-    } // closed while loading
+    }
     body.replaceChildren(...items.map((item) => (isRow(item) ? item.el : item)));
     rows = items.filter(isRow);
   };
 
   const dismiss = (animated: boolean) => {
     const closing = overlay;
+
     active = null;
     overlay = null;
     rows = [];
@@ -81,6 +85,7 @@ export function createPopovers<Id extends string>(
     }
     if (!animated) {
       closing.remove();
+
       return;
     }
     closing.classList.add('closing');
@@ -94,6 +99,7 @@ export function createPopovers<Id extends string>(
 
     async open(id, row = 0) {
       const spec = byId.get(id);
+
       if (!spec) {
         return;
       }
@@ -104,10 +110,12 @@ export function createPopovers<Id extends string>(
       overlay.className = 'overlay sheet show';
       overlay.dataset.popover = id;
       const panel = document.createElement('div');
+
       panel.className = 'panel';
       panel.setAttribute('role', 'dialog');
       panel.innerHTML = spec.header();
       const body = document.createElement('div');
+
       body.className = 'rows';
       panel.appendChild(body);
       overlay.appendChild(panel);
@@ -116,6 +124,7 @@ export function createPopovers<Id extends string>(
       // Right edge aligned with the button, just below it; grows from the button.
       const button = layoutRect(spec.anchor, stage);
       const left = Math.max(48, button.r - panel.offsetWidth);
+
       panel.style.left = `${left}px`;
       panel.style.top = `${button.b + 14}px`;
       panel.style.transformOrigin = `${(button.l + button.r) / 2 - left}px 0`;
@@ -131,51 +140,64 @@ export function createPopovers<Id extends string>(
     async refresh() {
       const spec = active && byId.get(active);
       const body = overlay?.querySelector<HTMLElement>('.rows');
+
       if (!spec || !body) {
         return;
       }
       const keep = index;
+
       await renderRows(spec, body);
       focus(keep);
     },
 
     handle(key) {
       const spec = active && byId.get(active);
+
       if (!spec) {
         return { closed: true };
       }
       const row = rows[index];
+
       switch (key) {
         case 'down':
           focus(index + 1);
+
           return { closed: false };
         case 'up':
           if (index > 0) {
             focus(index - 1);
+
             return { closed: false };
           }
           dismiss(true);
+
           return { closed: true };
         case 'left':
         case 'right':
           if (row?.adjust) {
             row.adjust(key === 'left' ? -1 : 1);
+
             return { closed: false };
           }
           dismiss(true);
+
           return { closed: true, move: key };
         case 'enter':
           row?.enter?.();
+
           return { closed: active === null };
         case 'back':
           if (spec.parent) {
             void api.open(spec.parent.id, spec.parent.row);
+
             return { closed: false };
           }
           dismiss(true);
+
           return { closed: true };
       }
     },
   };
+
   return api;
 }

@@ -27,6 +27,7 @@ export function actionOf(event: KeyboardEvent): Action | null {
     case 'XF86Back':
       return 'back';
   }
+
   return event.keyCode === KEY_BACK ? 'back' : null;
 }
 

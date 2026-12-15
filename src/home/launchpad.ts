@@ -3,8 +3,9 @@
  * In reorder mode, a badge on each app adds it to (+) or removes it from (✓) the home screen.
  */
 
-import { requireElement } from '../lib/assert.ts';
 import type { AppInfo } from '../platform/types.ts';
+
+import { requireElement } from '../lib/assert.ts';
 import { forceReflow } from '../ui/geometry.ts';
 import { createTile } from './tiles.ts';
 
@@ -43,10 +44,12 @@ export function createLaunchpad(overlay: HTMLElement): Launchpad {
     updateBadges(favorites) {
       for (const cell of cells) {
         const badge = cell.querySelector('.badge');
+
         if (!badge) {
           continue;
         }
         const pinned = favorites.includes(cell.dataset.id ?? '');
+
         badge.classList.toggle('on', pinned);
         badge.textContent = pinned ? '✓' : '+';
       }
@@ -76,5 +79,6 @@ export function createLaunchpad(overlay: HTMLElement): Launchpad {
       closeTimer = window.setTimeout(() => overlay.classList.remove('show', 'closing'), 200);
     },
   };
+
   return launchpad;
 }

@@ -20,6 +20,7 @@ export function startMeteors(
       const direction = Math.random() < 0.5 ? -1 : 1;
       const dx = direction * (420 + Math.random() * 320);
       const dy = 160 + Math.random() * 180;
+
       meteor.className = 'meteor';
       meteor.style.left = `${15 + Math.random() * 70}%`;
       meteor.style.top = `${4 + Math.random() * 26}%`;
@@ -31,6 +32,8 @@ export function startMeteors(
     }
     timer = window.setTimeout(spawn, nextDelay());
   };
+
   timer = window.setTimeout(spawn, 3000);
+
   return () => window.clearTimeout(timer);
 }

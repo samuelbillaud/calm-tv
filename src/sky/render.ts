@@ -3,17 +3,12 @@
  */
 
 import type { Location } from '../config.ts';
+
 import { itemAt } from '../lib/assert.ts';
-import { SCENES, type SceneId } from '../scenes/catalog.ts';
-import { altitudeMap, azimuthToX, type Box } from './arc.ts';
-import {
-  dailyPath,
-  moonIllumination,
-  moonPosition,
-  sunPosition,
-  type Horizontal,
-} from './astronomy.ts';
-import { layerColor, mix, skyAt, type Hex } from './palette.ts';
+import { type SceneId, SCENES } from '../scenes/catalog.ts';
+import { type Box, altitudeMap, azimuthToX } from './arc.ts';
+import { type Horizontal, dailyPath, moonIllumination, moonPosition, sunPosition } from './astronomy.ts';
+import { type Hex, layerColor, mix, skyAt } from './palette.ts';
 
 const SUN_SIZE = 130;
 const MOON_SIZE = 96;
@@ -36,9 +31,11 @@ export interface SkyRenderer {
 
 const byId = <T extends Element = HTMLElement>(id: string): T => {
   const el = document.getElementById(id);
+
   if (!el) {
     throw new Error(`#${id} is missing from index.html`);
   }
+
   return el as unknown as T;
 };
 
@@ -56,6 +53,7 @@ export function createSkyRenderer(location: Location): SkyRenderer {
   for (let i = 0; i < 70; i++) {
     const star = document.createElement('div');
     const size = `${1 + Math.random() * 2.2}px`;
+
     star.className = 'star';
     Object.assign(star.style, {
       left: `${Math.random() * 100}%`,
@@ -76,6 +74,7 @@ export function createSkyRenderer(location: Location): SkyRenderer {
   const arcs = (t: number, options: SkyOptions) => {
     const box = options.textBox;
     const key = `${new Date(t).toDateString()}|${options.exactHeight}|${box ? [box.l, box.r, box.t, box.b].map(Math.round).join(',') : '-'}`;
+
     if (cache?.key !== key) {
       cache = {
         key,
@@ -93,6 +92,7 @@ export function createSkyRenderer(location: Location): SkyRenderer {
         }),
       };
     }
+
     return cache;
   };
 
@@ -111,6 +111,7 @@ export function createSkyRenderer(location: Location): SkyRenderer {
       const map = arcs(t, options);
       const light = skyAt(options.realSky ? s.alt : Math.max(s.alt, 20), s.az < 0);
       const [top, middle, horizon] = light.sky;
+
       starLevel = light.stars;
 
       sky.style.background = `linear-gradient(180deg, ${top} 0%, ${middle} 36%, ${horizon} 60%, ${horizon} 100%)`;
@@ -120,8 +121,10 @@ export function createSkyRenderer(location: Location): SkyRenderer {
       // Landscape layers, then everything coloured after them.
       const colors = SCENES[sceneId].colors;
       const layers = ([0, 1, 2, 3] as const).map((i) => layerColor(colors, i, light));
+
       layers.forEach((colour, i) => {
         const stops = itemAt(gradientStops, i);
+
         stops[0]?.setAttribute('stop-color', colour);
         stops[1]?.setAttribute('stop-color', mix(colour, '#000000', 0.28));
       });
@@ -131,6 +134,7 @@ export function createSkyRenderer(location: Location): SkyRenderer {
       const warm = Math.max(0, Math.min(1, (14 - s.alt) / 14));
       const sunX = azimuthToX(s.az) - SUN_SIZE / 2;
       const sunY = map.sun(s.alt) - SUN_SIZE / 2;
+
       sun.style.transform = `translate(${sunX}px, ${sunY}px)`;
       sun.style.opacity = s.alt > -3 ? '1' : '0';
       sun.style.background = `radial-gradient(circle, #fffbe8 0%, ${mix('#ffe08a', '#ff8a3d', warm)} 70%)`;
@@ -142,6 +146,7 @@ export function createSkyRenderer(location: Location): SkyRenderer {
       const rx = Math.abs(Math.cos(2 * Math.PI * m.phase)) * r;
       const waxing = m.phase < 0.5;
       const crescent = lit < 0.5;
+
       moonLit.setAttribute(
         'd',
         waxing
@@ -152,6 +157,7 @@ export function createSkyRenderer(location: Location): SkyRenderer {
       halo.setAttribute('opacity', (light.stars * (0.55 + 0.45 * lit)).toFixed(2));
       const moonX = azimuthToX(m.az) - r;
       const moonY = map.moon(m.alt) - r;
+
       moon.style.transform = `translate(${moonX}px, ${moonY}px)`;
       // Paler in daylight, hidden below the horizon.
       const moonOpacity = s.alt > 2 ? '0.5' : '1';
@@ -161,9 +167,11 @@ export function createSkyRenderer(location: Location): SkyRenderer {
       // Reflection on water under the brightest body.
       const sunUp = s.alt > -1;
       const moonUp = m.alt > 0 && !sunUp && lit > 0.08;
+
       group.querySelectorAll('.shimmer').forEach((el) => {
         if (!sunUp && !moonUp) {
           el.setAttribute('opacity', '0');
+
           return;
         }
         el.setAttribute('transform', `translate(${sunUp ? sunX + SUN_SIZE / 2 : moonX + r} 0)`);
@@ -178,6 +186,7 @@ export function createSkyRenderer(location: Location): SkyRenderer {
 function paintDetails(group: SVGGElement, layers: Hex[], night: number): void {
   group.querySelectorAll<SVGGElement>('.silhouettes').forEach((el) => {
     const colour = mix(layers[Number(el.dataset.layer) - 1] ?? '#000000', '#000000', 0.38);
+
     el.setAttribute('fill', colour);
     el.querySelectorAll('.stroked').forEach((stroked) => stroked.setAttribute('stroke', colour));
   });
@@ -187,6 +196,7 @@ function paintDetails(group: SVGGElement, layers: Hex[], night: number): void {
         el.setAttribute(name, value);
       }
     });
+
   set('.fireglow', { opacity: (0.25 + 0.75 * night).toFixed(2) });
   set('.xmas', { fill: mix('#2f6e4c', '#1b3a4a', night * 0.75) });
   set('.door', { opacity: (0.15 + 0.8 * night).toFixed(2) });

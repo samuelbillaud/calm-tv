@@ -46,6 +46,7 @@ export function altitudeMap({
   const peak = Math.max(5, ...path.map((p) => p.alt));
   const scale = SKY_HEIGHT / (exactHeight ? EXACT_TOP_ALTITUDE : peak);
   const natural = (alt: number): number => HORIZON_Y - alt * scale;
+
   if (!textBox) {
     return natural;
   }
@@ -59,28 +60,34 @@ export function altitudeMap({
   // Altitudes of the part of the path that is level with the text.
   let minIn = Infinity;
   let maxIn = -Infinity;
+
   for (const p of path) {
     if (p.alt <= 0) {
       continue;
     }
     const x = azimuthToX(p.az);
+
     if (x < left || x > right) {
       continue;
     }
     minIn = Math.min(minIn, p.alt);
     maxIn = Math.max(maxIn, p.alt);
   }
+  // Never passes behind the text.
   if (maxIn < 0) {
     return natural;
-  } // never passes behind the text
+  }
+  // Already clear.
   if (natural(minIn) <= top || natural(maxIn) >= bottom) {
     return natural;
-  } // already clear
+  }
 
   const peakY = natural(peak);
+
   if (peakY < (top + bottom) / 2 && top > radius + 20) {
     // High body: the arc goes over the clock. Piecewise-linear, monotonic, continuous.
     const summitY = Math.max(radius + 20, Math.min(peakY, top - 8));
+
     return (alt) =>
       alt <= minIn
         ? HORIZON_Y - (alt / minIn) * (HORIZON_Y - top)
@@ -88,5 +95,6 @@ export function altitudeMap({
   }
   // Low body: the whole arc is flattened to pass below the date.
   const lowScale = (HORIZON_Y - bottom) / maxIn;
+
   return (alt) => HORIZON_Y - alt * lowScale;
 }
