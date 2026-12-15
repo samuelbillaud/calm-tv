@@ -23,7 +23,8 @@
     "tv:package": "pnpm --filter calm-tv tv:package",
     "tv:install": "pnpm --filter calm-tv tv:install",
     "tv:run": "pnpm --filter calm-tv tv:run",
-    "tv:probe": "pnpm --filter calm-tv tv:probe"
+    "tv:probe": "pnpm --filter calm-tv tv:probe",
+    "tv:report": "pnpm --filter calm-tv tv:report"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",

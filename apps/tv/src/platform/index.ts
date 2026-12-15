@@ -1,6 +1,7 @@
 import type { Platform } from './types.ts';
 
 import { createDemoPlatform } from './demo.ts';
+import { collectReport } from './report.ts';
 import { createTizenPlatform } from './tizen.ts';
 
 /** The Tizen platform on a Samsung TV, the demo platform anywhere else. */
@@ -33,6 +34,16 @@ export function exitApp(): boolean {
   } catch {
     return false;
   }
+}
+
+/**
+ * What the TV tells about itself through its public APIs (report builds only, see
+ * scripts/report.ts). `null` outside a TV.
+ */
+export function tvReport(): Promise<Record<string, unknown>> | null {
+  const api = tizenApi();
+
+  return api ? collectReport(api) : null;
 }
 
 /** Whether the page runs in the Tizen web runtime. */
