@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import { createTile } from '../../src/home/tiles.ts';
-import { wait } from './mount.ts';
 
 describe('app tiles', () => {
   it("show the TV's icon when it loads", () => {
@@ -18,8 +17,7 @@ describe('app tiles', () => {
     const cell = createTile('app', { id: 'a', name: 'Prime Video', icon: '/missing-icon.png' });
 
     document.body.appendChild(cell);
-    await wait(300);
-    expect(cell.querySelector('.face img')).toBeNull();
+    await expect.poll(() => cell.querySelector('.face img')).toBeNull();
     expect(cell.querySelector('.face .word')?.textContent).toBe('Prime Video');
     cell.remove();
   });
