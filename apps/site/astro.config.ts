@@ -17,6 +17,10 @@ export default defineConfig({
       description: 'A calm, ad-free home screen for Samsung TVs.',
       favicon: '/favicon.png',
       customCss: ['./src/styles/theme.css'],
+      components: {
+        LanguageSelect: './src/components/overrides/LanguageSelect.astro',
+        ThemeSelect: './src/components/overrides/ThemeSelect.astro',
+      },
       // The home page is in English and French; the guides, in English for now (shown as such in French).
       defaultLocale: 'root',
       locales: {

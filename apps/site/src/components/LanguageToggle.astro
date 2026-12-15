@@ -1,0 +1,68 @@
+---
+/**
+ * The page in each language, as a segmented control of plain links: nothing to open, one click to switch.
+ */
+interface Props {
+  label: string;
+  languages: { code: string; label: string; name: string; href: string; current: boolean }[];
+}
+
+const { label, languages } = Astro.props;
+---
+
+<nav class="segmented" aria-label={label}>
+  {languages.map((language) => (
+    <a
+      href={language.href}
+      hreflang={language.code}
+      lang={language.code}
+      title={language.name}
+      aria-current={language.current ? 'page' : undefined}
+    >
+      {language.label}
+    </a>
+  ))}
+</nav>
+
+<style>
+  .segmented {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    border-radius: var(--calm-radius-pill);
+    background: var(--calm-accent-soft);
+    border: 1px solid var(--calm-hairline);
+  }
+
+  a {
+    display: grid;
+    place-items: center;
+    min-width: 2.25rem;
+    height: 1.75rem;
+    padding: 0 0.5rem;
+    border-radius: var(--calm-radius-pill);
+    color: var(--calm-text-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    transition:
+      background-color 0.2s var(--calm-ease),
+      color 0.2s var(--calm-ease);
+  }
+
+  a:hover {
+    color: var(--calm-text);
+  }
+
+  a[aria-current='page'] {
+    background: var(--calm-bg-raised);
+    color: var(--calm-text);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+  }
+
+  a:focus-visible {
+    outline: 2px solid var(--calm-accent);
+    outline-offset: 1px;
+  }
+</style>

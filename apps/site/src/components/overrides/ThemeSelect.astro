@@ -1,0 +1,15 @@
+---
+/** Starlight's theme picker, replaced by the site's segmented control. */
+import ThemeToggle from '../ThemeToggle.astro';
+
+const { t } = Astro.locals;
+---
+
+<ThemeToggle
+  labels={{
+    group: t('themeSelect.accessibleLabel'),
+    light: t('themeSelect.light'),
+    dark: t('themeSelect.dark'),
+    auto: t('themeSelect.auto'),
+  }}
+/>

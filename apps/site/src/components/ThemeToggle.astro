@@ -1,0 +1,126 @@
+---
+/**
+ * Light / dark / automatic theme, as a segmented control. Same storage and attribute as Starlight's own picker
+ * (`starlight-theme` in localStorage, `data-theme` on <html>), so the choice follows from the home page to the guides.
+ */
+interface Props {
+  labels: { group: string; light: string; dark: string; auto: string };
+}
+
+const { labels } = Astro.props;
+---
+
+<calm-theme-toggle class="segmented" role="group" aria-label={labels.group}>
+  <button type="button" data-theme-value="light" aria-label={labels.light} title={labels.light}>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="4"></circle>
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"></path>
+    </svg>
+  </button>
+  <button type="button" data-theme-value="dark" aria-label={labels.dark} title={labels.dark}>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path>
+    </svg>
+  </button>
+  <button type="button" data-theme-value="auto" aria-label={labels.auto} title={labels.auto}>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="8"></circle>
+      <path d="M12 4a8 8 0 0 1 0 16z" class="fill"></path>
+    </svg>
+  </button>
+</calm-theme-toggle>
+
+<style>
+  .segmented {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    border-radius: var(--calm-radius-pill);
+    background: var(--calm-accent-soft);
+    border: 1px solid var(--calm-hairline);
+  }
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 1.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--calm-radius-pill);
+    background: transparent;
+    color: var(--calm-text-muted);
+    cursor: pointer;
+    transition:
+      background-color 0.2s var(--calm-ease),
+      color 0.2s var(--calm-ease);
+  }
+
+  button:hover {
+    color: var(--calm-text);
+  }
+
+  button[aria-pressed='true'] {
+    background: var(--calm-bg-raised);
+    color: var(--calm-text);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+  }
+
+  button:focus-visible {
+    outline: 2px solid var(--calm-accent);
+    outline-offset: 1px;
+  }
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  svg .fill {
+    fill: currentColor;
+    stroke: none;
+  }
+</style>
+
+<script>
+  type Theme = 'auto' | 'dark' | 'light';
+
+  const STORAGE_KEY = 'starlight-theme';
+
+  const parse = (value: unknown): Theme => (value === 'dark' || value === 'light' ? value : 'auto');
+  const stored = (): Theme => parse(localStorage.getItem(STORAGE_KEY));
+  const system = (): 'dark' | 'light' =>
+    matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+
+  function apply(theme: Theme) {
+    document.documentElement.dataset.theme = theme === 'auto' ? system() : theme;
+    localStorage.setItem(STORAGE_KEY, theme === 'auto' ? '' : theme);
+    document.querySelectorAll<HTMLButtonElement>('calm-theme-toggle button').forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.themeValue === theme));
+    });
+  }
+
+  matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
+    if (stored() === 'auto') {
+      apply('auto');
+    }
+  });
+
+  class CalmThemeToggle extends HTMLElement {
+    connectedCallback() {
+      apply(stored());
+      this.querySelectorAll<HTMLButtonElement>('button').forEach((button) => {
+        button.addEventListener('click', () => apply(parse(button.dataset.themeValue)));
+      });
+    }
+  }
+
+  if (!customElements.get('calm-theme-toggle')) {
+    customElements.define('calm-theme-toggle', CalmThemeToggle);
+  }
+</script>
