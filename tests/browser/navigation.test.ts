@@ -1,0 +1,131 @@
+import { describe, expect, it } from 'vitest';
+import { userEvent } from 'vitest/browser';
+import { $, $$, focusedApp, mount, wait } from './mount.ts';
+
+const NOON = '2026-06-21T10:00:00Z';
+
+describe('home screen', () => {
+  it('selects the first favourite app once booted, with its tooltip', async () => {
+    await mount({ time: NOON });
+    expect(focusedApp()).toBe('demo.freetv');
+    expect($$('#row .cell').map((cell) => cell.dataset.id ?? cell.dataset.kind)).toEqual([
+      'demo.freetv',
+      'demo.youtube',
+      'demo.netflix',
+      'demo.primevideo',
+      'launcher',
+    ]);
+  });
+
+  it('moves along the row and stops at the edges', async () => {
+    await mount({ time: NOON });
+    await userEvent.keyboard('{ArrowLeft}');
+    expect(focusedApp()).toBe('demo.freetv');
+    await userEvent.keyboard('{ArrowRight}{ArrowRight}');
+    expect(focusedApp()).toBe('demo.netflix');
+    await userEvent.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}');
+    expect(focusedApp()).toBe('launcher');
+  });
+
+  it('goes up to the nearest top bar button, and back down', async () => {
+    await mount({ time: NOON });
+    await userEvent.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowUp}');
+    expect($('.topbar .btn.focused').id).toBe('btn-wifi');
+    await userEvent.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}{ArrowDown}');
+    expect(focusedApp()).toBe('launcher');
+  });
+});
+
+describe('popovers', () => {
+  const openSettings = async () => {
+    await userEvent.keyboard('{ArrowUp}{ArrowRight}{ArrowRight}{ArrowRight}{Enter}');
+    await wait(50);
+  };
+  const openPopover = () => $('[data-popover]:not(.closing)')?.dataset.popover;
+
+  it('opens the settings, then "Customise home screen" first', async () => {
+    await mount({ time: NOON });
+    await openSettings();
+    expect(openPopover()).toBe('settings');
+    expect($('[data-popover] .prow.focused').textContent).toContain('Customise home screen');
+    await userEvent.keyboard('{Enter}');
+    await wait(50);
+    expect(openPopover()).toBe('customize');
+  });
+
+  it('goes back to the parent popover, then closes with ↑ on the first row', async () => {
+    await mount({ time: NOON });
+    await openSettings();
+    await userEvent.keyboard('{Enter}');
+    await wait(50);
+    await userEvent.keyboard('{Escape}');
+    await wait(50);
+    expect(openPopover()).toBe('settings');
+    await userEvent.keyboard('{ArrowUp}');
+    await wait(250);
+    expect(openPopover()).toBeFalsy();
+    expect($('.topbar .btn.focused').id).toBe('btn-settings');
+  });
+
+  it('is right-aligned with its button', async () => {
+    await mount({ time: NOON });
+    await openSettings();
+    const panel = $('[data-popover] .panel').getBoundingClientRect();
+    const button = $('#btn-settings').getBoundingClientRect();
+    expect(Math.abs(panel.right - button.right)).toBeLessThan(12);
+    expect(panel.top).toBeGreaterThan(button.bottom);
+  });
+
+  it('changes a setting with ← → and saves it', async () => {
+    const { saved } = await mount({ time: NOON });
+    await openSettings();
+    await userEvent.keyboard('{Enter}');
+    await wait(50);
+    await userEvent.keyboard('{ArrowDown}{ArrowRight}');
+    expect(saved().scene).toBe('desert');
+  });
+});
+
+describe('reorder mode', () => {
+  const longPressOk = async () => {
+    await userEvent.keyboard('{Enter>}');
+    await wait(700);
+    await userEvent.keyboard('{/Enter}');
+  };
+
+  it('moves an app with a long press, OK, then →', async () => {
+    const { saved } = await mount({ time: NOON });
+    await longPressOk();
+    expect($('#tv').classList.contains('editing')).toBe(true);
+    await userEvent.keyboard('{Enter}{ArrowRight}{Enter}{Escape}');
+    expect(saved().favorites).toEqual([
+      'demo.youtube',
+      'demo.freetv',
+      'demo.netflix',
+      'demo.primevideo',
+    ]);
+    expect($('#tv').classList.contains('editing')).toBe(false);
+  });
+
+  it('adds an app to the home screen from the Launchpad', async () => {
+    const { saved } = await mount({ time: NOON });
+    await userEvent.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{Enter}');
+    expect($('#launchpad').classList.contains('show')).toBe(true);
+    await longPressOk();
+    await userEvent.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{Enter}'); // TF1+
+    expect(saved().favorites).toContain('demo.tf1');
+    expect($$('#row .cell')).toHaveLength(6);
+  });
+});
+
+describe('app launch', () => {
+  it('expands the app and comes back home with Back', async () => {
+    const { app } = await mount({ time: NOON });
+    await userEvent.keyboard('{Enter}');
+    expect(app.screen).toBe('launch');
+    expect($('#launch').classList.contains('show')).toBe(true);
+    await userEvent.keyboard('{Escape}');
+    expect(app.screen).toBe('home');
+    expect(focusedApp()).toBe('demo.freetv');
+  });
+});
