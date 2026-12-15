@@ -49,5 +49,5 @@ body:
     id: probe
     attributes:
       label: Probe report
-      description: The content of release/tv-probe-<date>.md written by `pnpm tv:probe`, without identifiers.
+      description: The content of apps/tv/release/tv-probe-<date>.md written by `pnpm tv:probe`, without identifiers.
       render: markdown

@@ -27,7 +27,7 @@ Each step only starts once the previous one is proven on a real TV.
 
 1. **Know the TV.** Tizen version and firmware (shown in Calm TV's _About & diagnostics_), and what the developer
    shell (`sdb shell`) allows on that firmware: run `pnpm tv:probe`. It only reads, and writes a report to
-   `release/` with a verdict. If it can read the Home setting, that report is also the backup of step 2.
+   `apps/tv/release/` with a verdict. If it can read the Home setting, that report is also the backup of step 2.
 2. **Back up.** Read and save the current value of any setting before touching it.
 3. **Prove the way back.** Restore the saved value and check that Smart Hub behaves exactly as before.
 4. **Redirect.** Only then, point Home to Calm TV, with a one-command undo documented here.

@@ -100,7 +100,7 @@ pnpm tv:probe
 ```
 
 It asks the TV what its developer shell allows and reads the Home and start-up app settings, without changing
-anything, then writes `release/tv-probe-<date>.md` with a verdict. This is step 1 of
+anything, then writes `apps/tv/release/tv-probe-<date>.md` with a verdict. This is step 1 of
 [home-button.md](home-button.md). The report may contain identifiers of your TV (serial number, DUID): remove them
 before sharing it in an issue.
 
