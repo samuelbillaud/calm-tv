@@ -1,0 +1,26 @@
+---
+/**
+ * Replaces Starlight's warning on a page not yet translated: the guides exist in English only, which is no fault,
+ * so a quiet line says so instead of a yellow alert.
+ */
+import { localeOf } from '../../i18n/locales.ts';
+
+const NOTICE = {
+  en: 'This guide is in English only for now.',
+  fr: 'Ce guide n’existe qu’en anglais pour l’instant.',
+} as const;
+---
+
+<p class="notice">{NOTICE[localeOf(Astro.url.pathname, import.meta.env.BASE_URL)]}</p>
+
+<style>
+  .notice {
+    display: inline-flex;
+    margin-top: var(--space-4);
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--calm-radius-pill);
+    background: var(--calm-accent-soft);
+    color: var(--calm-text-muted);
+    font-size: 0.85rem;
+  }
+</style>

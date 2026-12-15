@@ -18,6 +18,7 @@ import desert from '../assets/landscapes/desert.jpg';
 import lake from '../assets/landscapes/lake.jpg';
 import mountains from '../assets/landscapes/mountains.jpg';
 import plains from '../assets/landscapes/plains.jpg';
+import logo from '../assets/logo.svg';
 import { HOME } from '../i18n/home.ts';
 import { type Locale, languageLinks } from '../i18n/locales.ts';
 import { REPOSITORY } from '../site.ts';
@@ -77,7 +78,7 @@ const LANDSCAPES = { desert, mountains, beach, country, lake, plains, christmas 
   <body>
     <header class="nav">
       <a class="brand" href={home}>
-        <img src={`${base}favicon.png`} alt="" width="28" height="28" />
+        <img src={logo.src} alt="" width="28" height="28" />
         <span>Calm TV</span>
       </a>
       <nav class="links">
@@ -300,12 +301,6 @@ const LANDSCAPES = { desert, mountains, beach, country, lake, plains, christmas 
     font-size: 1.05rem;
     letter-spacing: -0.01em;
     text-decoration: none;
-  }
-
-  /* A thin ring the colour of the moon, so the night icon stands out from the night sky behind it. */
-  .brand img {
-    border-radius: var(--calm-radius-xs);
-    box-shadow: 0 0 0 1px var(--calm-moon);
   }
 
   .links {
