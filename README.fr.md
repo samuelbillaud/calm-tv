@@ -62,7 +62,7 @@ cours de validation sur une Samsung Q68C de 2023 (Tizen 7).
 
 ## Essayer dans le navigateur
 
-Il faut [Node.js](https://nodejs.org) 24 ou plus récent et [pnpm](https://pnpm.io) 11.
+Il faut [Node.js](https://nodejs.org) 26 ou plus récent et [pnpm](https://pnpm.io) 12.
 
 ```sh
 git clone https://github.com/samuelbillaud/calm-tv.git

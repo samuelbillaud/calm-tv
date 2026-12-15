@@ -8,8 +8,8 @@
   "repository": "github:samuelbillaud/calm-tv",
   "type": "module",
   "engines": {
-    "node": ">=24",
-    "pnpm": ">=11"
+    "node": ">=26",
+    "pnpm": ">=12"
   },
   "scripts": {
     "dev": "vite",
@@ -29,16 +29,16 @@
     "tv:run": "node scripts/tv.ts run"
   },
   "devDependencies": {
-    "@commitlint/cli": "^21.2.4",
-    "@commitlint/config-conventional": "^21.2.4",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@types/node": "^26.6.5",
-    "@vitest/browser-playwright": "4.1.12",
-    "oxfmt": "^0.74.0",
-    "oxlint": "^1.89.0",
-    "playwright": "1.64.1",
+    "@vitest/browser-playwright": "5.1.2",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
+    "playwright": "1.66.0",
     "typescript": "^7.0.2",
-    "vite": "^8.2.2",
-    "vitest": "^4.1.11"
+    "vite": "^8.4.3",
+    "vitest": "^5.1.2"
   },
-  "packageManager": "pnpm@11.25.0"
+  "packageManager": "pnpm@12.29.0"
 }

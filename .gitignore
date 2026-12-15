@@ -13,6 +13,6 @@ distributor.crt
 # Vitest browser mode: screenshots of failed tests
 tests/**/__screenshots__/**/*-actual*.png
 tests/**/__screenshots__/**/*-diff*.png
-.vitest-attachments/
+.vitest/
 
 .DS_Store

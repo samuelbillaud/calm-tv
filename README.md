@@ -60,7 +60,7 @@ Calm TV is young. The interface is complete and runs in any browser; the TV inte
 
 ## Try it in your browser
 
-You need [Node.js](https://nodejs.org) 24 or later and [pnpm](https://pnpm.io) 11.
+You need [Node.js](https://nodejs.org) 26 or later and [pnpm](https://pnpm.io) 12.
 
 ```sh
 git clone https://github.com/samuelbillaud/calm-tv.git
