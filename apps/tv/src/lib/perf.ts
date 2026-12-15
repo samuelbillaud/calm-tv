@@ -95,14 +95,16 @@ export function summarizePerf(
 }
 
 /** The intro of Calm TV, played again by reloading the page with each of these styles. */
-export type BootVariant = 'normal' | 'noLandFade' | 'noSkyFade' | 'noHeroFade';
+export type BootVariant = 'normal' | 'noHeroFade' | 'heroLayer' | 'heroNoShadow' | 'heroFadeOnly';
 
 /** The styles of each intro variant; the tiles and the top bar always play, as the boot waits for them. */
 export const BOOT_VARIANTS: Readonly<Record<BootVariant, string>> = {
   normal: '',
-  noLandFade: '.boot #land { animation: none !important; }',
-  noSkyFade: '.boot #sky, .boot #glow, .boot #sun, .boot #moon { animation: none !important; }',
   noHeroFade: '.boot .hero { animation: none !important; }',
+  // The clock made a layer before it moves: its shadow is drawn once, then moved and faded.
+  heroLayer: '.boot .hero { will-change: transform, opacity; }',
+  heroNoShadow: '.hero .time { filter: none !important; }',
+  heroFadeOnly: '.boot .hero { animation-name: fade-in !important; }',
 };
 
 /** Each intro variant is played this many times, interleaved. */

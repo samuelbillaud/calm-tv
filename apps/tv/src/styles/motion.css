@@ -79,13 +79,19 @@
 .boot #glow {
   animation: fade-in 1s var(--ease) both;
 }
+/* Once the landscape is opaque: through it, still fading in, the moon showed behind the mountains. */
 .boot #sun,
 .boot #moon {
-  animation: fade-in 1.4s var(--ease) 0.3s both;
+  animation: fade-in 1s var(--ease) 1.3s both;
 }
 .boot #land {
   will-change: opacity;
   animation: fade-in 1.2s var(--ease) 0.1s both;
+}
+/* The clock's shadow comes once the intro is over: a filter on what moves is drawn again at every
+   frame, and it cost the intro a tenth of its frames on the TV. */
+.boot .hero .time {
+  filter: none;
 }
 .boot .hero {
   animation: fade-up 0.9s var(--ease) 0.55s both;
