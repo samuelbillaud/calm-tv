@@ -127,5 +127,10 @@ an SVG path from its start: each landscape's ground is sampled once, the first t
 went from 9.1 s to 2.5 s on a 2023 TV). Some Tizen getters are costly too: `ApplicationInformation.size` measures
 the package on disk, synchronously, and is never read.
 
+**Under 100 kB.** The website promises it: the app as installed on the TV, uncompressed, weighs less than
+100 kB, and CI fails above (`pnpm --filter calm-tv size`). No framework, no runtime dependency, the clock's font cut
+down to the characters of a time, and the icons stored in a palette of 256 colours (`scripts/png.ts`), which halves
+them with no visible change.
+
 **Typed, tested, small.** TypeScript in strict mode (plus `noUncheckedIndexedAccess`), only erasable syntax so Node
 runs the scripts directly, and tests at three levels: pure logic, interface behaviour, and pixels.
