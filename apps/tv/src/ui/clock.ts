@@ -27,9 +27,18 @@ export function createClock(time: HTMLElement, dateLine: HTMLElement, small: HTM
         digits.forEach((char, i) => {
           const span = time.children[i] as HTMLElement;
 
-          if (span.textContent === char) {
+          if (span.dataset.char === char) {
             return;
           }
+          span.dataset.char = char;
+          if (char === ':') {
+            // Drawn as two dots, centred on the digits (see .sep in home.css).
+            span.className = 'sep';
+            span.replaceChildren(document.createElement('i'), document.createElement('i'));
+
+            return;
+          }
+          span.className = /\d/.test(char) ? 'd digit' : 'd';
           span.textContent = char;
           if (shown) {
             // Restart the roll animation on this digit only.

@@ -2,8 +2,9 @@
 
 ## Lucide icons
 
-The icons in `packages/icons/src/index.ts` (Wi-Fi, Bluetooth, monitor, settings, plus, chevron-left, chevron-right, sun, moon, sun-moon,
-mountain-snow, tree-palm, wheat, sailboat, tent, sunset, tree-pine and GitHub), used by the TV app and the website, come from [Lucide](https://lucide.dev) and are used under the ISC
+The icons in `packages/icons/src/index.ts` (Wi-Fi, Bluetooth, monitor, settings, plus, minus, check, arrow-left, arrow-right, arrow-up,
+arrow-down, play, chevron-left, chevron-right, sun, moon, sun-moon, mountain-snow, tree-palm, wheat, sailboat, tent,
+sunset, tree-pine and GitHub), used by the TV app and the website, come from [Lucide](https://lucide.dev) and are used under the ISC
 License:
 
 > ISC License
@@ -18,6 +19,12 @@ License:
 > INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN
 > AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
 > PERFORMANCE OF THIS SOFTWARE.
+
+## Clock font
+
+The clock's font, `apps/tv/src/styles/fonts/clock.woff2`, is [Inter](https://github.com/rsms/inter) Display Regular,
+cut down to the characters of a time and renamed _Calm TV Clock_. Copyright 2020 The Inter Project Authors. It is used
+under the SIL Open Font License 1.1, whose full text is in `apps/tv/src/styles/fonts/OFL.txt`.
 
 ## Astronomy
 
