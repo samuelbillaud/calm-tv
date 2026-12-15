@@ -3,6 +3,7 @@
  *
  * docs/ stays the only source, readable as is on GitHub. For the site:
  *   - the first "# Title" becomes the page title (Starlight shows it itself);
+ *   - a list of links to the page's own headings goes: Starlight lists them beside the page;
  *   - links to another doc become links to its page;
  *   - links to files of the repository (code, configs) point to them on GitHub;
  *   - the "Edit page" link opens the file of docs/, not the generated copy.
@@ -39,7 +40,12 @@ export function toPage(file: string, markdown: string): DocPage {
     '',
   ].join('\n');
 
-  return { slug, content: frontmatter + rewriteLinks(body, file) };
+  return { slug, content: frontmatter + rewriteLinks(withoutContents(body), file) };
+}
+
+/** Removes the lists whose items are all links to headings of the page ("- [Title](#anchor)"). */
+export function withoutContents(markdown: string): string {
+  return markdown.replace(/(^|\n\n)(?:- \[[^\]]+\]\(#[^)\s]+\)\n)+(?!- )\n?/g, '$1');
 }
 
 /** Rewrites the relative targets of Markdown links and images; absolute URLs and anchors stay. */

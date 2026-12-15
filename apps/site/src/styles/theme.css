@@ -27,8 +27,8 @@
   --sl-color-black: var(--calm-bg);
 }
 
-/* Frosted header, like the app's top bar. */
-.header {
+/* Frosted header, like the app's top bar. Starlight also names the bar inside it .header: only the outer one. */
+header.header {
   backdrop-filter: blur(20px) saturate(160%);
   -webkit-backdrop-filter: blur(20px) saturate(160%);
   border-bottom: 1px solid var(--calm-hairline);
@@ -44,9 +44,15 @@ site-search dialog {
   border-radius: var(--calm-radius-lg);
 }
 
-/* Sidebar: soft rounded rows instead of hard bars. */
+/* Sidebar: soft rounded rows instead of hard bars, on one line each (a longer label ends with "…"). */
 .sidebar-content a {
   border-radius: var(--calm-radius-sm);
+}
+
+.sidebar-content a > span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .sidebar-content a[aria-current='page'] {
@@ -61,10 +67,6 @@ site-search dialog {
 
 /* Content. */
 .sl-markdown-content :is(img, picture, video) {
-  border-radius: var(--calm-radius-md);
-}
-
-.sl-markdown-content pre {
   border-radius: var(--calm-radius-md);
 }
 
@@ -88,4 +90,83 @@ site-search dialog {
 
 .sl-link-button {
   border-radius: var(--calm-radius-pill);
+}
+
+/* Site title: the logo, then the name, as on the home page. */
+.site-title {
+  gap: var(--space-3);
+  color: var(--calm-text);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.site-title img {
+  height: 1.75rem;
+  width: auto;
+}
+
+/*
+ * The title of a guide sits on a band of evening sky, as on the home page, softer: the night fades into the page
+ * and a line of dusk light underlines it, like the horizon of the logo.
+ */
+.main-pane > main > .content-panel:first-child {
+  position: relative;
+  padding-block: clamp(var(--space-8), 6vw, var(--space-16))
+    clamp(var(--space-6), 4vw, var(--space-10));
+  border-bottom: 0;
+  background:
+    radial-gradient(120% 140% at 50% 120%, rgb(217 139 160 / 0.22), transparent 60%),
+    linear-gradient(180deg, rgb(42 47 102 / 0.55), transparent);
+}
+
+:root[data-theme='light'] .main-pane > main > .content-panel:first-child {
+  background:
+    radial-gradient(120% 140% at 50% 120%, rgb(242 179 138 / 0.28), transparent 60%),
+    linear-gradient(180deg, rgb(106 90 200 / 0.1), transparent);
+}
+
+.main-pane > main > .content-panel:first-child::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--calm-rose), var(--calm-peach), transparent);
+  opacity: 0.6;
+}
+
+.content-panel h1 {
+  font-size: clamp(2.25rem, 4vw, 3rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+/* Text: the first paragraph reads as a lead; headings tighter; links underlined thinly, as on the home page. */
+.sl-markdown-content > p:first-child {
+  font-size: 1.15rem;
+  line-height: 1.6;
+  color: var(--calm-text-muted);
+}
+
+.sl-markdown-content :is(h2, h3) {
+  letter-spacing: -0.02em;
+}
+
+.sl-markdown-content h2 {
+  font-weight: 700;
+}
+
+.sl-markdown-content a:not(.sl-link-button) {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+
+.sl-markdown-content a:not(.sl-link-button):hover {
+  text-decoration-color: currentColor;
+}
+
+.sl-markdown-content :is(img, picture, video) {
+  box-shadow: var(--calm-shadow);
 }

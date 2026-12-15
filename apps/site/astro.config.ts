@@ -60,8 +60,12 @@ export default defineConfig({
       title: 'Calm TV',
       description: 'A calm, ad-free home screen for Samsung TVs.',
       favicon: '/favicon.png',
+      logo: { src: './src/assets/logo.svg' },
+      // Code blocks: the whole frame (title bar included) is rounded, like the rest (--calm-radius-md).
+      expressiveCode: { styleOverrides: { borderRadius: '18px' } },
       customCss: ['./src/styles/theme.css'],
       components: {
+        FallbackContentNotice: './src/components/overrides/FallbackContentNotice.astro',
         LanguageSelect: './src/components/overrides/LanguageSelect.astro',
         SocialIcons: './src/components/overrides/SocialIcons.astro',
         ThemeSelect: './src/components/overrides/ThemeSelect.astro',
@@ -84,9 +88,22 @@ export default defineConfig({
         {
           label: 'Guides',
           items: [
-            { slug: 'docs/tv-setup' },
-            { slug: 'docs/home-button' },
-            { slug: 'docs/architecture' },
+            // Short labels: a guide's full title would wrap in the sidebar.
+            {
+              slug: 'docs/tv-setup',
+              label: 'Install on a TV',
+              translations: { fr: 'Installer sur la TV' },
+            },
+            {
+              slug: 'docs/home-button',
+              label: 'The Home button',
+              translations: { fr: 'Le bouton Home' },
+            },
+            {
+              slug: 'docs/architecture',
+              label: 'Architecture',
+              translations: { fr: 'Architecture' },
+            },
           ],
         },
       ],
