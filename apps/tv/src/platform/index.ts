@@ -5,12 +5,43 @@ import { createTizenPlatform } from './tizen.ts';
 
 /** The Tizen platform on a Samsung TV, the demo platform anywhere else. */
 export async function detectPlatform(): Promise<Platform> {
-  if (typeof tizen === 'undefined' || !tizen) {
+  const api = tizenApi();
+
+  if (!api) {
     return createDemoPlatform();
   }
   await loadSamsungProductApi();
 
-  return createTizenPlatform(tizen);
+  return createTizenPlatform(api);
+}
+
+/**
+ * Closes Calm TV: the TV goes back to what it showed before (Smart Hub, a source…).
+ * Works without a `Platform`, so the safety net can use it when the platform itself failed.
+ * Returns `false` outside a TV, or if Tizen refuses.
+ */
+export function exitApp(): boolean {
+  const api = tizenApi();
+
+  if (!api) {
+    return false;
+  }
+  try {
+    api.application.getCurrentApplication().exit();
+
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Whether the page runs in the Tizen web runtime. */
+export function isTizen(): boolean {
+  return tizenApi() !== null;
+}
+
+function tizenApi() {
+  return typeof tizen === 'undefined' || !tizen ? null : tizen;
 }
 
 /**
