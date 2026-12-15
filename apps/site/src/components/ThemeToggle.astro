@@ -1,51 +1,39 @@
 ---
 /**
- * Light / dark / automatic theme, as a segmented control, with Lucide's icons like the TV app
- * (ISC licence, see THIRD_PARTY_NOTICES.md). Same storage and attribute as Starlight's own picker
+ * Light / dark / automatic theme, as a segmented control, with Lucide's icons (src/icons.ts). Same storage and attribute as Starlight's own picker
  * (`starlight-theme` in localStorage, `data-theme` on <html>), so the choice follows from the home page to the guides.
  */
 interface Props {
   labels: { group: string; light: string; dark: string; auto: string };
 }
 
+import Icon from './Icon.astro';
+
 const { labels } = Astro.props;
 ---
 
 <calm-theme-toggle class="segmented" role="group" aria-label={labels.group}>
-  <button type="button" data-theme-value="light" aria-label={labels.light} title={labels.light}>
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="12" r="4"></circle>
-      <path d="M12 2v2"></path>
-      <path d="M12 20v2"></path>
-      <path d="m4.93 4.93 1.41 1.41"></path>
-      <path d="m17.66 17.66 1.41 1.41"></path>
-      <path d="M2 12h2"></path>
-      <path d="M20 12h2"></path>
-      <path d="m6.34 17.66-1.41 1.41"></path>
-      <path d="m19.07 4.93-1.41 1.41"></path>
-    </svg>
+  <button
+    type="button"
+    data-theme-value="light"
+    aria-label={labels.light}
+    data-tooltip={labels.light}
+  >
+    <Icon name="sun" size="1rem" />
   </button>
-  <button type="button" data-theme-value="dark" aria-label={labels.dark} title={labels.dark}>
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path>
-    </svg>
+  <button type="button" data-theme-value="dark" aria-label={labels.dark} data-tooltip={labels.dark}>
+    <Icon name="moon" size="1rem" />
   </button>
-  <button type="button" data-theme-value="auto" aria-label={labels.auto} title={labels.auto}>
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 2v2"></path>
-      <path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"></path>
-      <path d="M16 12a4 4 0 0 0-4-4"></path>
-      <path d="m19 5-1.256 1.256"></path>
-      <path d="M20 12h2"></path>
-    </svg>
+  <button type="button" data-theme-value="auto" aria-label={labels.auto} data-tooltip={labels.auto}>
+    <Icon name="sunMoon" size="1rem" />
   </button>
 </calm-theme-toggle>
 
 <style>
   .segmented {
     display: inline-flex;
-    gap: 4px;
-    padding: 4px;
+    gap: var(--space-1);
+    padding: var(--space-1);
     border-radius: var(--calm-radius-pill);
     background: var(--calm-accent-soft);
     border: 1px solid var(--calm-hairline);
@@ -80,16 +68,6 @@ const { labels } = Astro.props;
   button:focus-visible {
     outline: 2px solid var(--calm-accent);
     outline-offset: 0;
-  }
-
-  svg {
-    width: 1rem;
-    height: 1rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
   }
 </style>
 

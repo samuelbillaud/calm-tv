@@ -26,6 +26,7 @@
     "tv:probe": "node scripts/tv.ts probe"
   },
   "devDependencies": {
+    "@calm-tv/icons": "workspace:*",
     "@types/node": "^26.6.5",
     "@vitest/browser-playwright": "5.1.2",
     "playwright": "1.66.0",

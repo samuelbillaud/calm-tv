@@ -7,7 +7,8 @@ dependency and no framework: the interface is small, its states are few, and a T
 
 The repository is a pnpm workspace. The TV app is the `calm-tv` package in `apps/tv/`; the website (Astro and
 Starlight, published on GitHub Pages with the demo under `/demo/`) is in `apps/site/` and turns `docs/` into its
-guides at every build. The tooling shared by every package (Oxlint, Oxfmt, commitlint) and the documentation
+guides at every build. Both use the Lucide icons of `packages/icons/`, copied as SVG strings, one export per icon
+so each build keeps only what it uses. The tooling shared by every package (Oxlint, Oxfmt, commitlint) and the documentation
 (`docs/`) stay at the root. Inside `apps/tv/`:
 
 ```
@@ -21,7 +22,7 @@ src/
   config.ts             What you change when you fork: city, favourites, input names, app IDs
   i18n.ts               French and English strings
   prefs.ts              User preferences, validated, in localStorage
-  icons.ts              Lucide icons, inlined
+  icons.ts              The icons in use, from packages/icons (Lucide, inlined)
   dev.ts                Browser-only shortcuts (fast-forward day, next landscape)
 
   lib/                  Small shared helpers

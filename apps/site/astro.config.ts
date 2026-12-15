@@ -5,7 +5,8 @@ import { defineConfig } from 'astro/config';
 import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const REPOSITORY = 'https://github.com/samuelbillaud/calm-tv';
+import { REPOSITORY } from './src/site.ts';
+
 // GitHub Pages serves the repository at /calm-tv/: the site at its root, the demo under /calm-tv/demo/.
 const BASE = '/calm-tv';
 
@@ -62,6 +63,7 @@ export default defineConfig({
       customCss: ['./src/styles/theme.css'],
       components: {
         LanguageSelect: './src/components/overrides/LanguageSelect.astro',
+        SocialIcons: './src/components/overrides/SocialIcons.astro',
         ThemeSelect: './src/components/overrides/ThemeSelect.astro',
       },
       // The home page is in English and French; the guides, in English for now (shown as such in French).

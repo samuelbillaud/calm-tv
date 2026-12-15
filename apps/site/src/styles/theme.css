@@ -4,6 +4,7 @@
  */
 
 @import './tokens.css';
+@import './tooltip.css';
 
 :root {
   --sl-font: var(--calm-font);
@@ -69,7 +70,7 @@ site-search dialog {
 
 .sl-markdown-content :not(pre) > code {
   border-radius: var(--calm-radius-xs);
-  padding: 0.1em 0.35em;
+  padding: 0 var(--space-1);
 }
 
 .sl-markdown-content table {

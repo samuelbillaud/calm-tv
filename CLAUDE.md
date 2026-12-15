@@ -10,6 +10,7 @@ A pnpm workspace. Run the commands below from the root: they reach every package
 - `apps/tv/`: the TV app (package `calm-tv`). Its own rules: `apps/tv/CLAUDE.md`.
 - `apps/site/`: the website (Astro + Starlight) on GitHub Pages, with the demo under `/demo/`. Its guides are
   generated from `docs/` at every build: edit `docs/`, never `apps/site/src/content/docs/docs/`.
+- `packages/icons/`: the Lucide icons used by both apps, copied as SVG strings (no dependency on Lucide).
 - `docs/`: the documentation, shared by every package.
 - At the root: the shared tooling (Oxlint, Oxfmt, commitlint) and its configuration.
 

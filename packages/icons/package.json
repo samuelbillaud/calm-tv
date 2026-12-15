@@ -1,0 +1,12 @@
+{
+  "name": "@calm-tv/icons",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Lucide icons shared by the TV app and the website, copied as SVG strings: no dependency.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

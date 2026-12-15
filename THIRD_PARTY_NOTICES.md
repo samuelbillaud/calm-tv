@@ -2,9 +2,9 @@
 
 ## Lucide icons
 
-The Wi-Fi, Bluetooth, monitor, settings and plus icons in `apps/tv/src/icons.ts`, and the sun, moon and
-sun-moon icons in `apps/site/src/components/ThemeToggle.astro`, come from [Lucide](https://lucide.dev) and are
-used under the ISC License:
+The icons in `packages/icons/src/index.ts` (Wi-Fi, Bluetooth, monitor, settings, plus, sun, moon, sun-moon,
+mountain-snow, tree-palm, wheat, sailboat, tent, sunset, tree-pine and GitHub), used by the TV app and the website, come from [Lucide](https://lucide.dev) and are used under the ISC
+License:
 
 > ISC License
 >
