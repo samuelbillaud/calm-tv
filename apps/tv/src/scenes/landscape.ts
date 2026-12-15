@@ -46,15 +46,31 @@ function shimmerMarkup(y0: number, y1: number): string {
   return markup;
 }
 
-/** Height of a ground layer's ridge at abscissa `x`. */
-function ridgeY(path: SVGPathElement, x: number): number {
+/** Points sampled along a ground layer's outline, below the bottom edge left out. */
+const RIDGE_SAMPLES = 400;
+
+function sampleRidge(path: SVGPathElement): DOMPoint[] {
   const length = path.getTotalLength();
+  const points: DOMPoint[] = [];
+
+  // `getPointAtLength` walks the path from its start: costly, so each ground is sampled only once.
+  for (let i = 0; i <= RIDGE_SAMPLES; i++) {
+    const point = path.getPointAtLength((length * i) / RIDGE_SAMPLES);
+
+    if (point.y < 1070) {
+      points.push(point);
+    }
+  }
+
+  return points;
+}
+
+/** Height of a ridge at abscissa `x`: the sampled point closest to it. */
+function ridgeY(ridge: readonly DOMPoint[], x: number): number {
   let best: DOMPoint | null = null;
 
-  for (let i = 0; i <= 400; i++) {
-    const point = path.getPointAtLength((length * i) / 400);
-
-    if (point.y < 1070 && (!best || Math.abs(point.x - x) < Math.abs(best.x - x))) {
+  for (const point of ridge) {
+    if (!best || Math.abs(point.x - x) < Math.abs(best.x - x)) {
       best = point;
     }
   }
@@ -93,10 +109,13 @@ export function createLandscape(
         `<g id="scene-${id}" class="scene">${SCENES[id].elements.map(elementMarkup).join('')}</g>`,
     ).join('');
 
-  // Silhouettes are placed once every scene is in the DOM, so their ridges can be measured.
-  for (const id of SCENE_IDS) {
+  // Silhouettes stand on the ridge of a ground layer, which is measured in the DOM. Only the scene
+  // being shown needs them: each scene is measured the first time it appears.
+  const placed = new Set<SceneId>();
+  const placeSilhouettes = (id: SceneId) => {
     const groups = svg.querySelectorAll<SVGGElement>(`#scene-${id} .silhouettes`);
     const specs = SCENES[id].elements.filter((e) => e.kind === 'silhouettes');
+    const ridges = new Map<SVGPathElement, DOMPoint[]>();
 
     groups.forEach((group, i) => {
       const spec = specs[i];
@@ -105,13 +124,16 @@ export function createLandscape(
       if (!spec || !ground) {
         return;
       }
+      const ridge = ridges.get(ground) ?? sampleRidge(ground);
       const sink = spec.on === 'next' ? 16 : 3; // 'next': the foot hides behind the next layer
 
+      ridges.set(ground, ridge);
       group.innerHTML = spec.items
-        .map(([shape, x, k]) => SHAPES[shape](x, ridgeY(ground, x) + sink, k))
+        .map(([shape, x, k]) => SHAPES[shape](x, ridgeY(ridge, x) + sink, k))
         .join('');
     });
-  }
+    placed.add(id);
+  };
 
   snowfall.innerHTML = flakesMarkup(70);
 
@@ -133,6 +155,9 @@ export function createLandscape(
         group.style.display = groupId === id ? '' : 'none';
       });
       snowfall.style.display = SCENES[id].snowfall ? 'block' : 'none';
+      if (!placed.has(id)) {
+        placeSilhouettes(id);
+      }
     },
   };
 
