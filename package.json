@@ -22,7 +22,8 @@
     "commitlint": "commitlint --from=HEAD~1 --to=HEAD",
     "tv:package": "pnpm --filter calm-tv tv:package",
     "tv:install": "pnpm --filter calm-tv tv:install",
-    "tv:run": "pnpm --filter calm-tv tv:run"
+    "tv:run": "pnpm --filter calm-tv tv:run",
+    "tv:probe": "pnpm --filter calm-tv tv:probe"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
