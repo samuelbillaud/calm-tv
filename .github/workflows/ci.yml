@@ -1,0 +1,90 @@
+name: CI
+
+# On pull requests only: the branch is brought up to date with main before it is merged.
+on:
+  pull_request:
+
+# A new push replaces the run of its pull request.
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  # A job is skipped only when every changed file is in its list: an unlisted path runs everything.
+  changes:
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      visual: ${{ steps.filter.outputs.visual }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        with:
+          predicate-quantifier: every
+          filters: |
+            # Nothing on screen changes: the prose, the TV packaging, the tooling of the repository.
+            visual:
+              - '!docs/**'
+              - '!**/*.md'
+              - '!.claude/**'
+              - '!.github/dependabot.yml'
+              - '!scripts/**'
+              - '!tizen/**'
+
+  quality:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # The interface is tested in Chromium (Vitest browser mode).
+      - run: pnpm exec playwright install --with-deps chromium --only-shell
+      - run: pnpm format:check
+      - run: pnpm check
+      # The build for the TV: Chromium 94, a single classic script.
+      - run: pnpm build
+      - name: Commitlint (Conventional Commits)
+        run: >-
+          pnpm exec commitlint
+          --from=${{ github.event.pull_request.base.sha }}
+          --to=${{ github.event.pull_request.head.sha }}
+
+  # Every landscape at day, dusk and night, compared pixel by pixel with the committed references.
+  visual:
+    needs: changes
+    if: needs.changes.outputs.visual == 'true'
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+      # Until the "Update screenshots" workflow has created the references, there is nothing to compare.
+      - id: references
+        run: echo "exist=${{ hashFiles('tests/visual/__screenshots__/**') != '' }}" >> "$GITHUB_OUTPUT"
+      - if: steps.references.outputs.exist == 'true'
+        uses: pnpm/action-setup@v6
+      - if: steps.references.outputs.exist == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - if: steps.references.outputs.exist == 'true'
+        run: pnpm install --frozen-lockfile
+      - if: steps.references.outputs.exist == 'true'
+        run: pnpm exec playwright install --with-deps chromium --only-shell
+      - if: steps.references.outputs.exist == 'true'
+        run: pnpm test:visual
+      # The references, and beside them what changed: for reviewing by eye.
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: visual-diff
+          path: tests/visual/__screenshots__
+          retention-days: 7
