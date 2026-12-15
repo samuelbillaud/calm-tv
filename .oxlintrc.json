@@ -1,0 +1,36 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "promise"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "perf": "warn"
+  },
+  "env": {
+    "browser": true,
+    "es2024": true
+  },
+  "rules": {
+    "no-console": "warn",
+    "eqeqeq": ["error", "always", { "null": "ignore" }],
+    "typescript/consistent-type-imports": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "error",
+    "typescript/ban-ts-comment": "error",
+    "no-nested-ternary": "error",
+    "curly": ["error", "all"],
+    "import/no-cycle": "error"
+  },
+  "ignorePatterns": ["**/node_modules/**", "**/dist/**", "**/release/**"],
+  "overrides": [
+    {
+      "files": ["scripts/**"],
+      "env": { "node": true },
+      "rules": { "no-console": "off" }
+    },
+    {
+      "files": ["**/*.test.ts"],
+      "rules": { "typescript/no-non-null-assertion": "off" }
+    }
+  ]
+}
