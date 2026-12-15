@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Calm TV</title>
+    <link rel="icon" href="/favicon.png" />
+  </head>
+  <body>
+    <!-- The whole UI is laid out on a fixed 1920×1080 stage, scaled to fit the screen. -->
+    <div id="scaler">
+      <main id="tv" class="boot intro">
+        <!-- Sky -->
+        <div class="layer" id="sky"></div>
+        <div class="layer" id="glow"></div>
+        <div class="layer" id="stars"></div>
+        <div class="layer" id="meteors"></div>
+        <div class="celestial" id="sun"></div>
+        <div class="celestial" id="moon">
+          <svg width="96" height="96" viewBox="-50 -50 100 100" aria-hidden="true">
+            <defs>
+              <radialGradient id="moon-surface" cx="40%" cy="38%">
+                <stop offset="0" stop-color="#fbf8ee" />
+                <stop offset="1" stop-color="#e9e2c8" />
+              </radialGradient>
+              <radialGradient id="moon-halo">
+                <stop offset="0" stop-color="#dfe3ff" stop-opacity=".32" />
+                <stop offset=".45" stop-color="#dfe3ff" stop-opacity=".1" />
+                <stop offset="1" stop-color="#dfe3ff" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <circle id="moon-halo-disc" r="170" fill="url(#moon-halo)" />
+            <circle id="moon-earthshine" r="48" fill="#8a93b8" opacity="0" />
+            <path id="moon-lit" fill="url(#moon-surface)" />
+          </svg>
+        </div>
+
+        <!-- Landscape: scenes are injected by src/scenes/landscape.ts -->
+        <svg id="land" viewBox="0 0 1920 1080" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div class="layer" id="snowfall"></div>
+
+        <!-- Top bar -->
+        <header class="topbar">
+          <div class="topclock" id="topclock"></div>
+          <div class="status">
+            <button class="btn" id="btn-wifi" data-i18n-label="wifi"></button>
+            <button class="btn" id="btn-bluetooth" data-i18n-label="bluetooth"></button>
+          </div>
+          <button class="btn" id="btn-sources" data-i18n-label="sources"></button>
+          <button class="btn" id="btn-settings" data-i18n-label="settings"></button>
+        </header>
+
+        <!-- Clock -->
+        <section class="hero" id="hero">
+          <div class="time" id="time"></div>
+          <div class="date" id="date"></div>
+        </section>
+
+        <!-- Favourite apps -->
+        <nav id="row" aria-label="Apps"></nav>
+
+        <!-- Keyboard hints (desktop demo only) -->
+        <div class="help" id="help"></div>
+        <div id="editbar"></div>
+        <div id="toast" role="status"></div>
+
+        <!-- App launch transition -->
+        <div class="overlay" id="launch">
+          <div class="big" id="launch-name"></div>
+          <div class="sub" id="launch-sub"></div>
+          <div class="hint" id="launch-hint"></div>
+        </div>
+
+        <!-- Launchpad -->
+        <div class="overlay" id="launchpad">
+          <h2 data-i18n="allApps"></h2>
+          <p class="lphint" data-i18n="launchpadHint"></p>
+          <div class="lgrid" id="lgrid"></div>
+        </div>
+
+        <!-- Popovers are injected by src/ui/popovers.ts -->
+        <div id="panels"></div>
+      </main>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

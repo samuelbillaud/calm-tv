@@ -1,0 +1,488 @@
+/* Home screen: top bar, clock, app tiles, tooltips and the reorder mode. */
+
+/* ---------- Top bar ---------- */
+.topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 6;
+  height: 132px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 18px;
+  padding: 0 72px;
+}
+.topclock {
+  margin-right: 14px;
+  font-size: 38px;
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 1px;
+  opacity: 0;
+  transition: opacity 0.5s var(--ease);
+}
+
+.btn {
+  width: 70px;
+  height: 70px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--glass-border);
+  border-radius: 50%;
+  background: var(--glass);
+  backdrop-filter: blur(18px);
+  transition:
+    transform 0.25s var(--ease),
+    box-shadow 0.25s var(--ease),
+    background 0.25s,
+    border-color 0.25s;
+}
+.btn svg {
+  width: 32px;
+  height: 32px;
+  opacity: 0.85;
+  transition: transform 0.6s var(--ease);
+}
+.btn.focused {
+  transform: scale(1.13);
+  background: rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 0 0 3px var(--focus),
+    0 16px 44px rgba(0, 0, 0, 0.5);
+}
+#btn-settings.focused svg {
+  transform: rotate(55deg);
+}
+
+/* Status indicators (Wi-Fi, Bluetooth) share one pill, distinct from the action buttons. */
+.status {
+  height: 70px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 6px;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: var(--glass);
+  backdrop-filter: blur(18px);
+}
+.status .btn {
+  width: 58px;
+  height: 58px;
+  border-color: transparent;
+  background: transparent;
+  backdrop-filter: none;
+}
+.status .btn svg {
+  width: 28px;
+  height: 28px;
+  opacity: 0.75;
+}
+.status .btn.focused {
+  transform: scale(1.08);
+  background: rgba(255, 255, 255, 0.24);
+  box-shadow: 0 0 0 3px var(--focus);
+}
+.status .btn.focused svg {
+  opacity: 1;
+}
+
+/* ---------- Clock ---------- */
+.hero {
+  position: absolute;
+  top: 190px;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: opacity 0.5s var(--ease);
+}
+.hero .time {
+  font-size: 210px;
+  font-weight: 200;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -4px;
+  line-height: 0.9;
+  text-shadow: 0 4px 40px rgba(0, 0, 0, 0.25);
+}
+.hero .time .d {
+  display: inline-block;
+}
+.hero .date {
+  margin-top: 30px;
+  font-size: 38px;
+  font-weight: 400;
+  letter-spacing: 0.5px;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* ---------- App tiles ---------- */
+#row {
+  position: absolute;
+  top: 758px;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  display: flex;
+  justify-content: center;
+  gap: 46px;
+}
+.cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 30px;
+}
+#row .cell {
+  transition: margin 0.45s var(--focus-out);
+}
+
+/* Tiles use iOS-style continuous corners: the face is clipped by a superellipse (--squircle, set in JS).
+   The shadow is a drop-shadow that follows that shape; the focus ring is an identical SVG outline. */
+.tile {
+  position: relative;
+  width: 150px;
+  height: 150px;
+  filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.32));
+  transition: transform 0.34s var(--focus-out);
+  will-change: transform;
+}
+.cell.focused .tile {
+  transition: transform 0.5s var(--focus-in);
+}
+
+/* Focus glow and deeper shadow: separate layers animated only in opacity (cheap on the TV). */
+.tile::before,
+.tile::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s var(--ease);
+}
+.tile::before {
+  inset: -28px;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0));
+}
+.tile::after {
+  left: 8%;
+  right: 8%;
+  bottom: -20px;
+  height: 34px;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0));
+}
+.cell.focused .tile::before,
+.cell.focused .tile::after,
+.cell.grabbed .tile::after {
+  opacity: 1;
+}
+
+.tile .face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  clip-path: var(--squircle);
+}
+.tile .face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.26) 0%,
+    rgba(255, 255, 255, 0.06) 38%,
+    rgba(255, 255, 255, 0) 60%
+  );
+}
+.tile .ring {
+  position: absolute;
+  left: -6px;
+  top: -6px;
+  width: 162px;
+  height: 162px;
+  overflow: visible;
+  pointer-events: none;
+}
+.tile .ring path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 4;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.tile .edge {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 150px;
+  height: 150px;
+  pointer-events: none;
+}
+.tile .edge path {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.34);
+  stroke-width: 1.5;
+}
+.tile .word {
+  color: #fff;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  line-height: 1;
+  text-align: center;
+}
+.tile .word small {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.5em;
+  font-weight: 500;
+  letter-spacing: 2px;
+  opacity: 0.8;
+}
+.tile img.icon {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tile.glass .face {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.08));
+  backdrop-filter: blur(26px) saturate(160%);
+}
+.tile.glass .face svg {
+  width: 64px;
+  height: 64px;
+}
+.dots9 {
+  display: grid;
+  grid-template-columns: repeat(3, 15px);
+  gap: 12px;
+}
+.dots9 i {
+  display: block;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.label {
+  font-size: 23px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.78);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+  transition:
+    color 0.28s,
+    transform 0.28s var(--ease);
+}
+.cell.focused .label {
+  color: #fff;
+}
+#row .label {
+  display: none;
+}
+
+/* Focus style "ring": white outline. */
+.cell.focused .tile {
+  transform: scale(1.1);
+}
+.cell.focused .tile .ring path {
+  opacity: 1;
+}
+
+/* Focus style "zoom" (Dock / Apple TV): no outline, the tile grows from its base,
+   its neighbours grow a little and move aside, a light sheen crosses the focused tile. */
+.focus-zoom .tile {
+  transform-origin: 50% 100%;
+}
+.focus-zoom .cell.focused .tile {
+  transform: translateY(-10px) scale(var(--z, 1.2));
+}
+.focus-zoom .cell.focused .tile .ring path {
+  opacity: 0;
+}
+.focus-zoom .cell.near .tile {
+  transform: scale(var(--zn, 1.06));
+}
+.focus-zoom #row .cell.focused {
+  margin: 0 calc((var(--z, 1.2) - 1) * 75px);
+}
+.focus-zoom #row .cell.near {
+  margin: 0 calc((var(--zn, 1.06) - 1) * 75px);
+}
+.focus-zoom .cell.focused .tile .face::after {
+  opacity: 1;
+}
+
+/* Tooltip carried by each tile (Apple TV style): the old one fades out while the new one fades in. */
+.tip {
+  position: absolute;
+  left: 50%;
+  bottom: 180px;
+  z-index: 7;
+  padding: 11px 24px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  background: #2a2a30;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  color: #f2f2f4;
+  font-size: 23px;
+  font-weight: 400;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 6px);
+  transition:
+    opacity 0.18s var(--ease),
+    transform 0.24s var(--ease),
+    bottom 0.38s var(--spring);
+}
+/* Rounded pointer whose border continues the bubble's (macOS Dock style). */
+.tip::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  width: 14px;
+  height: 14px;
+  background: #2a2a30;
+  border-right: 1px solid rgba(255, 255, 255, 0.2);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  border-bottom-right-radius: 4px;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  transform: translateX(-50%) rotate(45deg);
+}
+.focus-zoom .tip {
+  bottom: calc(150px * var(--z, 1.2) + 28px);
+}
+#row .cell.focused .tip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.intro .tip,
+.cell.grabbed .tip,
+#lgrid .tip {
+  opacity: 0 !important;
+}
+
+/* ---------- Reorder mode (long press OK), iPhone style ---------- */
+@keyframes jiggle {
+  from {
+    transform: rotate(-1.6deg);
+  }
+  to {
+    transform: rotate(1.6deg);
+  }
+}
+.editing .cell:not([data-kind='launcher']):not([data-kind='store']) {
+  animation: jiggle 0.26s ease-in-out infinite alternate;
+}
+.editing .cell:nth-child(2n) {
+  animation-delay: -0.13s;
+}
+.cell.grabbed {
+  z-index: 5;
+  animation: none !important;
+}
+.cell.grabbed .tile {
+  transform: translateY(-12px) scale(1.2);
+}
+.cell.grabbed .tile .ring path {
+  opacity: 1;
+}
+
+.badge {
+  position: absolute;
+  top: -12px;
+  left: -12px;
+  z-index: 3;
+  width: 40px;
+  height: 40px;
+  display: none;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: 50%;
+  background: rgba(30, 30, 42, 0.9);
+  color: #fff;
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1;
+}
+.editing .badge {
+  display: grid;
+}
+.badge.on {
+  border-color: #fff;
+  background: #fff;
+  color: #14141c;
+}
+
+#editbar {
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  z-index: 25;
+  display: none;
+  gap: 28px;
+  padding: 14px 32px;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: rgba(20, 20, 32, 0.72);
+  backdrop-filter: blur(20px);
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 20px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+#editbar b {
+  color: #fff;
+  font-weight: 600;
+}
+#editbar.show {
+  display: flex;
+}
+
+#toast {
+  position: absolute;
+  top: 150px;
+  left: 50%;
+  z-index: 30;
+  padding: 14px 30px;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: rgba(20, 20, 32, 0.78);
+  backdrop-filter: blur(20px);
+  font-size: 22px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -12px);
+  transition:
+    opacity 0.3s,
+    transform 0.3s;
+}
+#toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ---------- Clock in the top bar (setting "Centred clock" off) ---------- */
+#tv.clock-top .hero {
+  opacity: 0;
+}
+#tv.clock-top .topclock {
+  opacity: 1;
+}
+.editing .help {
+  opacity: 0;
+}

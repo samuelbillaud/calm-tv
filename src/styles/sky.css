@@ -1,0 +1,164 @@
+/* Sky, celestial bodies and landscape decorations.
+   Every animation here only touches transform and opacity, which the TV GPU handles well. */
+
+#sky,
+#glow {
+  transition: background 1s linear;
+}
+#stars {
+  transition: opacity 1s linear;
+}
+.star {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.celestial {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transition: opacity 0.8s linear;
+  will-change: transform;
+}
+#sun {
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+}
+#moon {
+  width: 96px;
+  height: 96px;
+}
+#moon svg {
+  display: block;
+  overflow: visible;
+}
+
+/* Shooting stars */
+.meteor {
+  position: absolute;
+  width: 260px;
+  height: 2px;
+  border-radius: 2px;
+  transform-origin: 100% 50%;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.95));
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
+  opacity: 0;
+  animation: meteor 1.3s cubic-bezier(0.3, 0.6, 0.4, 1) forwards;
+}
+@keyframes meteor {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(var(--a)) scaleX(0.3);
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(var(--a)) scaleX(1);
+  }
+}
+
+#land {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  pointer-events: none;
+}
+
+/* Camp fire (Great Plains) */
+.flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: flicker 0.5s ease-in-out infinite alternate;
+}
+.flame.f2 {
+  animation-duration: 0.37s;
+  animation-delay: -0.2s;
+}
+.flame.f3 {
+  animation-duration: 0.43s;
+  animation-delay: -0.1s;
+}
+@keyframes flicker {
+  from {
+    transform: scaleY(0.82) skewX(-3deg);
+  }
+  to {
+    transform: scaleY(1.08) skewX(3deg);
+  }
+}
+.fireglow {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: glow 1.7s ease-in-out infinite alternate;
+}
+@keyframes glow {
+  from {
+    transform: scale(0.94);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+
+/* Christmas: chimney smoke, string lights, snowfall */
+.smoke {
+  fill: #eef1f8;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: smoke 4.2s ease-out infinite;
+}
+.smoke.s2 {
+  animation-delay: -1.4s;
+}
+.smoke.s3 {
+  animation-delay: -2.8s;
+}
+@keyframes smoke {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6);
+  }
+  20% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(16px, -74px) scale(2.3);
+  }
+}
+.light {
+  animation: twinkle 1.9s ease-in-out infinite alternate;
+}
+@keyframes twinkle {
+  from {
+    opacity: 0.3;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+#snowfall {
+  display: none;
+  overflow: hidden;
+}
+.flake {
+  position: absolute;
+  top: -12px;
+  border-radius: 50%;
+  background: #fff;
+  animation: fall linear infinite;
+  will-change: transform;
+}
+@keyframes fall {
+  to {
+    transform: translate(var(--dx), 1110px);
+  }
+}

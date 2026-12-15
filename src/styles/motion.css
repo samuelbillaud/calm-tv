@@ -1,0 +1,120 @@
+/* Shared keyframes and the boot sequence. */
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise, 40px));
+  }
+}
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+@keyframes panel-out {
+  to {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+@keyframes launchpad-in {
+  from {
+    opacity: 0;
+    transform: scale(1.1);
+  }
+}
+
+/* A changing digit slides up into place. */
+.time .d.roll {
+  animation: roll 0.55s var(--ease);
+}
+@keyframes roll {
+  from {
+    opacity: 0;
+    transform: translateY(0.28em);
+  }
+}
+
+/* The home screen steps back while an app opens. */
+#row,
+.hero,
+.topbar {
+  transition:
+    transform 0.35s var(--ease),
+    opacity 0.35s var(--ease);
+}
+#tv.away #row,
+#tv.away .hero,
+#tv.away .topbar {
+  opacity: 0;
+  transform: scale(0.94);
+}
+#tv.away .tip {
+  opacity: 0 !important;
+}
+
+/* ---------- Boot ----------
+   Sky fades in, the landscape rises layer by layer (far layers move less: parallax),
+   then the clock, the apps one by one, the top bar, and finally the first app gets selected. */
+.boot #sky,
+.boot #glow {
+  animation: fade-in 1s var(--ease) both;
+}
+.boot #sun,
+.boot #moon {
+  animation: fade-in 1.4s var(--ease) 0.3s both;
+}
+.boot #land .scene > * {
+  transform-box: fill-box;
+  animation: rise 1.2s var(--ease) both;
+}
+.boot #land .scene > *:nth-child(1) {
+  --rise: 18px;
+  animation-delay: 0.1s;
+}
+.boot #land .scene > *:nth-child(2),
+.boot #land .scene > *:nth-child(3) {
+  --rise: 34px;
+  animation-delay: 0.2s;
+}
+.boot #land .scene > *:nth-child(4),
+.boot #land .scene > *:nth-child(5) {
+  --rise: 52px;
+  animation-delay: 0.3s;
+}
+.boot #land .scene > *:nth-child(n + 6) {
+  --rise: 70px;
+  animation-delay: 0.4s;
+}
+.boot .hero {
+  animation: fade-up 0.9s var(--ease) 0.55s both;
+}
+.boot #row .cell {
+  animation: pop-in 0.55s var(--spring) both;
+}
+.boot .topbar {
+  animation: fade-in 0.8s var(--ease) 0.9s both;
+}

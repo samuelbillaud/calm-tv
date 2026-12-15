@@ -1,0 +1,101 @@
+/* Base: design tokens, reset and the fixed 1920×1080 stage. */
+
+:root {
+  --fg: #fff;
+  --muted: rgba(255, 255, 255, 0.6);
+  --glass: rgba(255, 255, 255, 0.1);
+  --glass-border: rgba(255, 255, 255, 0.18);
+  --focus: #fff;
+
+  /* Easing curves */
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --spring: cubic-bezier(0.3, 1.42, 0.55, 1); /* pronounced bounce, used for entrances */
+  --focus-in: cubic-bezier(0.2, 1.12, 0.35, 1); /* selection: soft start, slight overshoot */
+  --focus-out: cubic-bezier(0.25, 0.8, 0.35, 1); /* deselection: settles without bouncing */
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  color: var(--fg);
+  font-family: -apple-system, 'SF Pro Display', 'Segoe UI', Roboto, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+}
+
+/* Centred from the very first frame, hidden until the scale factor is known (avoids a layout flash). */
+#scaler {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  transform-origin: center;
+  visibility: hidden;
+}
+#scaler.ready {
+  visibility: visible;
+}
+
+#tv {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: #0e1233;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+kbd {
+  padding: 3px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.16);
+  font-family: inherit;
+  font-weight: 600;
+}
+
+/* Keyboard hints, shown only in the desktop demo. */
+.help {
+  position: absolute;
+  bottom: 26px;
+  left: 72px;
+  z-index: 8;
+  display: flex;
+  gap: 24px;
+  font-size: 18px;
+  color: rgba(255, 255, 255, 0.4);
+  transition: opacity 0.6s;
+}
+.help b {
+  color: rgba(255, 255, 255, 0.72);
+  font-weight: 600;
+}
+
+/* While an HDMI input is shown on the TV, its picture is drawn under the page: let it through. */
+html.input-mode,
+html.input-mode body,
+html.input-mode #tv {
+  background: transparent;
+}
+html.input-mode #tv > * {
+  visibility: hidden;
+}
