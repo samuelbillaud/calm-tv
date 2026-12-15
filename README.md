@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/images/logo.svg" width="96" height="96" alt="">
+
 # Calm TV
 
 **A calm, ad-free home screen for Samsung TVs.**
