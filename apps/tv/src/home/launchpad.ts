@@ -142,16 +142,11 @@ export function createLaunchpad(overlay: HTMLElement): Launchpad {
       overlay.classList.remove('closing');
       overlay.classList.add('show');
       scrollTo(0);
-      const positions = gridPositions(sections, LAUNCHPAD_COLUMNS);
-
-      cells.forEach((cell, i) => {
-        const { row = 0, column = 0 } = positions[i] ?? {};
-
-        cell.style.animationDelay = `${(row + column) * 0.03}s`;
-      });
-      content.classList.remove('cascade');
+      // The apps land together, as one layer: one animation per tile, each with its own delay,
+      // dropped a third of the frames on the TV (measured with `pnpm tv:report`).
+      content.classList.remove('entering');
       forceReflow(content);
-      content.classList.add('cascade');
+      content.classList.add('entering');
     },
 
     close() {

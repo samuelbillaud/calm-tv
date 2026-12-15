@@ -8,23 +8,24 @@
 
 import { type FrameSummary, summarize, summarizeFrames } from './stats.ts';
 
-export type PerfScenario = 'row' | 'launchpad';
+export type PerfScenario = 'row' | 'launchpad' | 'menus';
 
-export const PERF_SCENARIOS: readonly PerfScenario[] = ['row', 'launchpad'];
+export const PERF_SCENARIOS: readonly PerfScenario[] = ['row', 'launchpad', 'menus'];
 
-export type PerfVariant = 'normal' | 'noLaunchpadBlur' | 'noBlur' | 'noShadow' | 'noBlurNoShadow';
+export type PerfVariant = 'normal' | 'noBlur' | 'noShadow' | 'bare';
 
+/** The blurs left: the top bar's buttons, the menus' panels, the toast. */
 const NO_BLUR = '*, *::before, *::after { backdrop-filter: none !important; }';
-const NO_LAUNCHPAD_BLUR = '#launchpad { backdrop-filter: none !important; }';
-const NO_SHADOW = '.tile { filter: none !important; }';
+/** Every shadow: the tiles', the menus' panels', the focused buttons'. */
+const NO_SHADOW =
+  '*, *::before, *::after { filter: none !important; box-shadow: none !important; }';
 
-/** The style added for each variant: what it turns off, and nothing else. */
+/** The style added for each variant: one suspect taken away at a time, then both. */
 export const PERF_VARIANTS: Readonly<Record<PerfVariant, string>> = {
   normal: '',
-  noLaunchpadBlur: NO_LAUNCHPAD_BLUR,
   noBlur: NO_BLUR,
   noShadow: NO_SHADOW,
-  noBlurNoShadow: `${NO_BLUR}\n${NO_SHADOW}`,
+  bare: `${NO_BLUR}\n${NO_SHADOW}`,
 };
 
 /** Each variant is played this many times, interleaved, so a slow moment of the TV is spread. */

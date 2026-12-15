@@ -39,9 +39,9 @@
   padding: 36px 38px 30px;
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 30px;
-  background: rgba(28, 28, 38, 0.84);
-  backdrop-filter: blur(24px) saturate(150%);
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+  /* No blur and no large shadow: on the TV, they cost the menus two thirds of their dropped frames
+     (measured with `pnpm tv:report`). Nearly opaque, the panel reads as well without them. */
+  background: rgba(28, 28, 38, 0.95);
 }
 .overlay.show .panel {
   animation: panel-in 0.32s var(--spring);
@@ -209,9 +209,11 @@
 }
 
 /* ---------- Launchpad ---------- */
-/* No blur: the whole screen blurred dropped two thirds of the frames on the TV (`pnpm tv:report`). */
+/* Opaque, without a blur: measured on the TV with `pnpm tv:report`, a blur of the whole screen dropped
+   two thirds of the frames, and letting the home screen show through cost a few more. */
 #launchpad {
-  background: rgba(10, 10, 24, 0.82);
+  --launchpad-bg: rgb(10, 10, 24);
+  background: var(--launchpad-bg);
 }
 #launchpad h2 {
   margin-bottom: 20px;
@@ -228,11 +230,34 @@
 }
 /* The sections scroll inside this window, and fade out at its edges. The padding of the content is as
    high as the fade, so nothing is faded until it scrolls; at the sides, it leaves room for the glow of
-   the selected app. */
+   the selected app. The fade is two bands of the background's colour above the apps: a mask was
+   applied again at every frame on the TV. */
 .lscroll {
+  position: relative;
   max-height: 880px;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(transparent, #000 48px, #000 calc(100% - 48px), transparent);
+}
+.lscroll::before,
+.lscroll::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  height: 48px;
+  pointer-events: none;
+}
+.lscroll::before {
+  top: 0;
+  background: linear-gradient(var(--launchpad-bg), transparent);
+}
+.lscroll::after {
+  bottom: 0;
+  background: linear-gradient(transparent, var(--launchpad-bg));
+}
+/* On this dark background, a shadow under each app is not seen, but costs frames. */
+.lgrid .tile {
+  box-shadow: none;
 }
 .lcontent {
   position: relative;
@@ -261,8 +286,8 @@
   text-align: center;
   white-space: nowrap;
 }
-.lcontent.cascade .cell {
-  animation: launchpad-in 0.42s var(--spring) both;
+.lcontent.entering {
+  animation: launchpad-in 0.42s var(--spring) backwards;
 }
 #launchpad.closing .lscroll {
   transform: scale(1.05);
