@@ -70,10 +70,6 @@ site-search dialog {
   border-radius: var(--calm-radius-md);
 }
 
-.sl-markdown-content pre {
-  border-radius: var(--calm-radius-md);
-}
-
 .sl-markdown-content :not(pre) > code {
   border-radius: var(--calm-radius-xs);
   padding: 0 var(--space-1);
