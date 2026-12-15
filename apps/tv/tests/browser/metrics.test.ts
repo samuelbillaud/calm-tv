@@ -1,12 +1,45 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 
+import { FRAME_MS } from '../../src/lib/stats.ts';
 import { type Metrics, createMetrics, PAUSE_MS, SAMPLE_AFTER_MS } from '../../src/metrics.ts';
 import { $, mount, wait } from './mount.ts';
 
 const NOON = '2026-06-21T10:00:00Z';
 
 let current: Metrics | null = null;
+
+/** A window whose frames come only when the test asks, each `ms` after the previous one. */
+const fakeFrames = () => {
+  let now = 0;
+  let pending: FrameRequestCallback | null = null;
+  const events = { addEventListener: () => {}, removeEventListener: () => {} };
+  const target = {
+    ...events,
+    document: events,
+    performance: { now: () => now, mark: () => {} },
+    requestAnimationFrame: (callback: FrameRequestCallback) => {
+      pending = callback;
+
+      return 1;
+    },
+    cancelAnimationFrame: () => {
+      pending = null;
+    },
+    setTimeout: () => 0,
+  } as unknown as Window;
+
+  return {
+    target,
+    frame(ms: number) {
+      now += ms;
+      const callback = pending;
+
+      pending = null;
+      callback?.(now);
+    },
+  };
+};
 
 const start = () => {
   const metrics = createMetrics();
@@ -72,19 +105,22 @@ describe('metrics', () => {
     expect(metrics.snapshot().frames?.frames).toBe(sampled);
   });
 
-  it('does not count a pause as dropped frames', async () => {
-    const metrics = start();
+  it('does not count a pause as dropped frames', () => {
+    // A fake frame clock: real frames depend on the machine, and a loaded CI runner drops some of its own.
+    const clock = fakeFrames();
+    const metrics = createMetrics(clock.target);
 
-    await wait(100);
-    const blockedUntil = performance.now() + PAUSE_MS + 100;
-
-    while (performance.now() < blockedUntil) {
-      // The engine is busy elsewhere: no frame for over a second.
+    for (let index = 0; index < 10; index++) {
+      clock.frame(FRAME_MS);
     }
-    await wait(100);
+    clock.frame(PAUSE_MS + 100); // the engine was busy elsewhere: no frame for over a second
+    for (let index = 0; index < 10; index++) {
+      clock.frame(FRAME_MS);
+    }
     metrics.mark('ready');
 
-    expect(metrics.snapshot().frames?.dropped).toBeLessThan(0.5);
+    expect(metrics.snapshot().frames).toMatchObject({ frames: 19, dropped: 0 });
+    metrics.destroy();
   });
 
   it('samples again for a moment after a key', async () => {
