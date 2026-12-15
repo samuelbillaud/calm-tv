@@ -2,17 +2,19 @@ import type { AstroIntegration } from 'astro';
 
 import starlight from '@astrojs/starlight';
 import { defineConfig } from 'astro/config';
+import { execFile } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
 const REPOSITORY = 'https://github.com/samuelbillaud/calm-tv';
 // GitHub Pages serves the repository at /calm-tv/: the site at its root, the demo under /calm-tv/demo/.
 const BASE = '/calm-tv';
 
 /**
- * In development, serve the demo's page at /demo/ as GitHub Pages does: Vite serves public/demo/index.html only
+ * Development only. Serve the demo's page at /demo/ as GitHub Pages does: Vite serves public/demo/index.html only
  * under its full name. Astro may strip the base before this runs.
  */
-const demoIndex: AstroIntegration = {
-  name: 'calm-tv-demo-index',
+const development: AstroIntegration = {
+  name: 'calm-tv-development',
   hooks: {
     'astro:server:setup': ({ server }) => {
       server.middlewares.use((request, _response, next) => {
@@ -20,6 +22,26 @@ const demoIndex: AstroIntegration = {
           request.url = request.url.replace('/demo/', '/demo/index.html');
         }
         next();
+      });
+
+      // The guides and their images are copied from the repository's docs/ at start-up: copy them again when
+      // docs/ changes, or the site keeps showing the old ones.
+      const docs = fileURLToPath(new URL('../../docs', import.meta.url));
+      let timer: ReturnType<typeof setTimeout> | undefined;
+
+      server.watcher.add(docs);
+      server.watcher.on('all', (_event, path) => {
+        if (!path.startsWith(docs)) {
+          return;
+        }
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          execFile(process.execPath, ['scripts/sync-docs.ts'], (error) => {
+            if (error !== null) {
+              console.error(error.message);
+            }
+          });
+        }, 200);
       });
     },
   },
@@ -32,7 +54,7 @@ export default defineConfig({
   // Astro does not add the base to a redirect's destination.
   redirects: { '/fr/demo': `${BASE}/demo/` },
   integrations: [
-    demoIndex,
+    development,
     starlight({
       title: 'Calm TV',
       description: 'A calm, ad-free home screen for Samsung TVs.',
