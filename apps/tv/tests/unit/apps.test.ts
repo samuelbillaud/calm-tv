@@ -13,6 +13,7 @@ describe('isUserApp', () => {
   it("keeps Samsung's preinstalled apps that people use", () => {
     expect(isUserApp(app('org.tizen.netflix-app', 'org.tizen.netflix-app'))).toBe(true);
     expect(isUserApp(app('org.tizen.primevideo', 'org.tizen.primevideo'))).toBe(true);
+    expect(isUserApp(app('org.tizen.primevideo-dummy', 'org.tizen.primevideo'))).toBe(false);
   });
 
   it('leaves out the parts of the system, even when they say they can be shown', () => {
@@ -20,6 +21,7 @@ describe('isUserApp', () => {
     expect(isUserApp(app('org.tizen.settings', 'org.tizen.settings'))).toBe(false);
     expect(isUserApp(app('ABCDEFGHI.Short', 'ABCDEFGHI'))).toBe(false);
     expect(isUserApp(app('ABCDEFGHIJK.Long', 'ABCDEFGHIJK'))).toBe(false);
+    expect(isUserApp(app('25emanual2.emanual', '25emanual2'))).toBe(false);
   });
 
   it('leaves out hidden apps', () => {
