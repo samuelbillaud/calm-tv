@@ -33,6 +33,11 @@ export function startReports(url: string, platform: Platform, metrics: Metrics):
 
     return;
   }
+  if (import.meta.env.VITE_REPORT_ONLY === 'boot') {
+    setTimeout(startBootPerf, FIRST_AFTER_MS);
+
+    return;
+  }
   setTimeout(async () => {
     await measures();
     for (const step of REPORT_STEPS) {

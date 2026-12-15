@@ -90,17 +90,17 @@ describe('intro runs', () => {
     const result = summarizeBoot([
       { variant: 'normal', frames: 100, dropped: 0.6, readyMs: 2000 },
       { variant: 'normal', frames: 300, dropped: 0.2, readyMs: 2200 },
-      { variant: 'bare', frames: 200, dropped: 0.1, readyMs: null },
+      { variant: 'noLandFade', frames: 200, dropped: 0.1, readyMs: null },
     ]);
 
     expect(result).toEqual({
       normal: { runs: 2, dropped: 0.3, readyMs: 2100 },
-      bare: { runs: 1, dropped: 0.1, readyMs: null },
+      noLandFade: { runs: 1, dropped: 0.1, readyMs: null },
     });
     expect(describeBoot({ results: result }).split('\n')).toEqual([
       'bootPerf:',
       '  normal           30 % dropped, ready at 2100 ms (2 runs)',
-      '  bare             10 % dropped, ready at ? ms (1 runs)',
+      '  noLandFade       10 % dropped, ready at ? ms (1 runs)',
     ]);
   });
 });

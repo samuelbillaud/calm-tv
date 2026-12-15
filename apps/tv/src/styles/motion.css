@@ -22,12 +22,6 @@
     transform: scale(0.9);
   }
 }
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(var(--rise, 40px));
-  }
-}
 @keyframes panel-in {
   from {
     opacity: 0;
@@ -77,7 +71,9 @@
 }
 
 /* ---------- Boot ----------
-   Sky fades in, the landscape rises layer by layer (far layers move less: parallax),
+   Sky fades in, then the landscape, as one layer: rising layer by layer moved shapes inside the SVG,
+   which the TV painted again at every frame (56 % of the intro's frames dropped, 10 % with a fade;
+   measured with `pnpm tv:report boot`),
    then the clock, the apps one by one, the top bar, and finally the first app gets selected. */
 .boot #sky,
 .boot #glow {
@@ -87,27 +83,9 @@
 .boot #moon {
   animation: fade-in 1.4s var(--ease) 0.3s both;
 }
-.boot #land .scene > * {
-  transform-box: fill-box;
-  animation: rise 1.2s var(--ease) both;
-}
-.boot #land .scene > *:nth-child(1) {
-  --rise: 18px;
-  animation-delay: 0.1s;
-}
-.boot #land .scene > *:nth-child(2),
-.boot #land .scene > *:nth-child(3) {
-  --rise: 34px;
-  animation-delay: 0.2s;
-}
-.boot #land .scene > *:nth-child(4),
-.boot #land .scene > *:nth-child(5) {
-  --rise: 52px;
-  animation-delay: 0.3s;
-}
-.boot #land .scene > *:nth-child(n + 6) {
-  --rise: 70px;
-  animation-delay: 0.4s;
+.boot #land {
+  will-change: opacity;
+  animation: fade-in 1.2s var(--ease) 0.1s both;
 }
 .boot .hero {
   animation: fade-up 0.9s var(--ease) 0.55s both;

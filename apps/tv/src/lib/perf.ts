@@ -95,32 +95,18 @@ export function summarizePerf(
 }
 
 /** The intro of Calm TV, played again by reloading the page with each of these styles. */
-export type BootVariant =
-  | 'normal'
-  | 'landAsOne'
-  | 'noLandRise'
-  | 'noSkyFade'
-  | 'noHeroFade'
-  | 'bare';
-
-const NO_LAND_RISE = '.boot #land .scene > * { animation: none !important; }';
-const NO_SKY_FADE =
-  '.boot #sky, .boot #glow, .boot #sun, .boot #moon { animation: none !important; }';
-const NO_HERO_FADE = '.boot .hero { animation: none !important; }';
+export type BootVariant = 'normal' | 'noLandFade' | 'noSkyFade' | 'noHeroFade';
 
 /** The styles of each intro variant; the tiles and the top bar always play, as the boot waits for them. */
 export const BOOT_VARIANTS: Readonly<Record<BootVariant, string>> = {
   normal: '',
-  // The landscape rises as one layer, which the TV can move without painting it again.
-  landAsOne: `${NO_LAND_RISE}\n.boot #land { --rise: 40px; animation: rise 1.2s var(--ease) 0.1s both !important; }`,
-  noLandRise: NO_LAND_RISE,
-  noSkyFade: NO_SKY_FADE,
-  noHeroFade: NO_HERO_FADE,
-  bare: [NO_LAND_RISE, NO_SKY_FADE, NO_HERO_FADE].join('\n'),
+  noLandFade: '.boot #land { animation: none !important; }',
+  noSkyFade: '.boot #sky, .boot #glow, .boot #sun, .boot #moon { animation: none !important; }',
+  noHeroFade: '.boot .hero { animation: none !important; }',
 };
 
 /** Each intro variant is played this many times, interleaved. */
-export const BOOT_REPEATS = 2;
+export const BOOT_REPEATS = 3;
 
 export const bootPlan = (repeats: number = BOOT_REPEATS): BootVariant[] =>
   Array.from({ length: repeats }, () => Object.keys(BOOT_VARIANTS) as BootVariant[]).flat();
