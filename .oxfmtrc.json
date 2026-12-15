@@ -5,5 +5,12 @@
   "semi": true,
   "trailingComma": "all",
   "objectWrap": "preserve",
-  "ignorePatterns": ["**/dist/**", "**/release/**", "**/__screenshots__/**", "pnpm-lock.yaml"]
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/release/**",
+    "**/__screenshots__/**",
+    "**/.astro/**",
+    "apps/site/src/content/docs/docs/**",
+    "pnpm-lock.yaml"
+  ]
 }

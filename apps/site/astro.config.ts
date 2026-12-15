@@ -1,0 +1,45 @@
+import starlight from '@astrojs/starlight';
+import { defineConfig } from 'astro/config';
+
+const REPOSITORY = 'https://github.com/samuelbillaud/calm-tv';
+const BASE = '/calm-tv';
+
+// GitHub Pages serves the repository at /calm-tv/: the site at its root, the demo under /calm-tv/demo/.
+export default defineConfig({
+  site: 'https://samuelbillaud.github.io',
+  base: BASE,
+  // Starlight puts the sidebar's links under the page's language: the French "demo" goes to the only demo.
+  // Astro does not add the base to a redirect's destination.
+  redirects: { '/fr/demo': `${BASE}/demo/` },
+  integrations: [
+    starlight({
+      title: 'Calm TV',
+      description: 'A calm, ad-free home screen for Samsung TVs.',
+      favicon: '/favicon.png',
+      // The home page is in English and French; the guides, in English for now (shown as such in French).
+      defaultLocale: 'root',
+      locales: {
+        root: { label: 'English', lang: 'en' },
+        fr: { label: 'Français', lang: 'fr' },
+      },
+      social: [{ icon: 'github', label: 'GitHub', href: REPOSITORY }],
+      // The guides set their own link to docs/ (see scripts/docs.ts).
+      editLink: { baseUrl: `${REPOSITORY}/edit/main/apps/site/` },
+      sidebar: [
+        {
+          label: 'Try the demo',
+          translations: { fr: 'Essayer la démo' },
+          link: '/demo/',
+        },
+        {
+          label: 'Guides',
+          items: [
+            { slug: 'docs/tv-setup' },
+            { slug: 'docs/home-button' },
+            { slug: 'docs/architecture' },
+          ],
+        },
+      ],
+    }),
+  ],
+});

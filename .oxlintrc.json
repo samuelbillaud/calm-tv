@@ -99,10 +99,10 @@
       }
     ]
   },
-  "ignorePatterns": ["**/node_modules/**", "**/dist/**", "**/release/**"],
+  "ignorePatterns": ["**/node_modules/**", "**/dist/**", "**/release/**", "**/.astro/**"],
   "overrides": [
     {
-      "files": ["apps/tv/scripts/**"],
+      "files": ["apps/*/scripts/**", "apps/site/*.config.ts"],
       "env": {
         "node": true
       },
