@@ -5,6 +5,21 @@ import { $, $$, focusedApp, mount, wait } from './mount.ts';
 
 const NOON = '2026-06-21T10:00:00Z';
 
+const openSettings = async () => {
+  await userEvent.keyboard('{ArrowUp}{ArrowRight}{ArrowRight}{ArrowRight}{Enter}');
+  await wait(50);
+};
+
+// Not `$`: it throws when nothing matches, and the popover is expected to close.
+const openPopover = () =>
+  document.querySelector<HTMLElement>('[data-popover]:not(.closing)')?.dataset.popover;
+
+const longPressOk = async () => {
+  await userEvent.keyboard('{Enter>}');
+  await wait(700);
+  await userEvent.keyboard('{/Enter}');
+};
+
 describe('home screen', () => {
   it('selects the first favourite app once booted, with its tooltip', async () => {
     await mount({ time: NOON });
@@ -38,14 +53,6 @@ describe('home screen', () => {
 });
 
 describe('popovers', () => {
-  const openSettings = async () => {
-    await userEvent.keyboard('{ArrowUp}{ArrowRight}{ArrowRight}{ArrowRight}{Enter}');
-    await wait(50);
-  };
-  // Not `$`: it throws when nothing matches, and the popover is expected to close.
-  const openPopover = () =>
-    document.querySelector<HTMLElement>('[data-popover]:not(.closing)')?.dataset.popover;
-
   it('opens the settings, then "Customise home screen" first', async () => {
     await mount({ time: NOON });
     await openSettings();
@@ -92,12 +99,6 @@ describe('popovers', () => {
 });
 
 describe('reorder mode', () => {
-  const longPressOk = async () => {
-    await userEvent.keyboard('{Enter>}');
-    await wait(700);
-    await userEvent.keyboard('{/Enter}');
-  };
-
   it('moves an app with a long press, OK, then →', async () => {
     const { saved } = await mount({ time: NOON });
 
