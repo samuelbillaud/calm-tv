@@ -129,17 +129,18 @@ Adding a landscape takes one entry in [apps/tv/src/scenes/catalog.ts](apps/tv/sr
 
 ## Development
 
-| Command            | What it does                                                     |
-| ------------------ | ---------------------------------------------------------------- |
-| `pnpm dev`         | Development server with hot reload                               |
-| `pnpm build`       | Production build in `dist/` (Chromium 94, single classic script) |
-| `pnpm check`       | Lint, types and tests                                            |
-| `pnpm test`        | Unit tests (Node) and interface tests (Chromium)                 |
-| `pnpm test:visual` | Screenshot comparisons of every landscape (Linux, run by CI)     |
-| `pnpm format`      | Format the code (`pnpm format:check` to only check)              |
+| Command                      | What it does                                                      |
+| ---------------------------- | ----------------------------------------------------------------- |
+| `pnpm dev`                   | Development server with hot reload                                |
+| `pnpm build`                 | Production build in `dist/` (Chromium 94, single classic script)  |
+| `pnpm check`                 | Lint, types and tests                                             |
+| `pnpm test`                  | Unit tests (Node) and interface tests (Chromium)                  |
+| `pnpm test:visual`           | Screenshot comparisons of every landscape (Linux, run by CI)      |
+| `pnpm format`                | Format the code (`pnpm format:check` to only check)               |
+| `pnpm --filter calm-tv size` | After a build: the app's weight on the TV (CI fails above 100 kB) |
 
 The stack is deliberately small: **TypeScript** (strict), **Vite**, **Vitest** (with its browser mode and
-Playwright), **Oxlint** and **Oxfmt**. No framework and no runtime dependency: the whole app weighs less than 100 kB.
+Playwright), **Oxlint** and **Oxfmt**. No framework and no runtime dependency: the whole app weighs less than 100 kB, uncompressed, and CI checks it.
 
 How the code is organised, and why: **[docs/architecture.md](docs/architecture.md)**.
 

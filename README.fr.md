@@ -130,18 +130,19 @@ Ajouter un paysage, c’est une entrée dans [apps/tv/src/scenes/catalog.ts](app
 
 ## Développement
 
-| Commande           | Rôle                                                                     |
-| ------------------ | ------------------------------------------------------------------------ |
-| `pnpm dev`         | Serveur de développement avec rechargement à chaud                       |
-| `pnpm build`       | Build de production dans `dist/` (Chromium 94, un seul script classique) |
-| `pnpm check`       | Lint, types et tests                                                     |
-| `pnpm test`        | Tests unitaires (Node) et tests d’interface (Chromium)                   |
-| `pnpm test:visual` | Comparaison de captures de chaque paysage (Linux, lancé par la CI)       |
-| `pnpm format`      | Formate le code (`pnpm format:check` pour seulement vérifier)            |
+| Commande                     | Rôle                                                                            |
+| ---------------------------- | ------------------------------------------------------------------------------- |
+| `pnpm dev`                   | Serveur de développement avec rechargement à chaud                              |
+| `pnpm build`                 | Build de production dans `dist/` (Chromium 94, un seul script classique)        |
+| `pnpm check`                 | Lint, types et tests                                                            |
+| `pnpm test`                  | Tests unitaires (Node) et tests d’interface (Chromium)                          |
+| `pnpm test:visual`           | Comparaison de captures de chaque paysage (Linux, lancé par la CI)              |
+| `pnpm format`                | Formate le code (`pnpm format:check` pour seulement vérifier)                   |
+| `pnpm --filter calm-tv size` | Après un build : le poids de l’appli sur la TV (la CI échoue au-delà de 100 ko) |
 
 La stack est volontairement réduite : **TypeScript** (strict), **Vite**, **Vitest** (avec son mode navigateur et
 Playwright), **Oxlint** et **Oxfmt**. Aucun framework ni dépendance à l’exécution : l’appli entière pèse moins de
-100 ko.
+100 ko non compressée, et la CI le vérifie.
 
 L’organisation du code, et ses raisons : **[docs/architecture.md](docs/architecture.md)** (en anglais).
 

@@ -7,9 +7,11 @@
  * Run it again after changing the logo, and commit the images.
  */
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
+
+import { indexedPng } from './png.ts';
 
 const APP = new URL('..', import.meta.url).pathname;
 const REPO = join(APP, '..', '..');
@@ -42,12 +44,26 @@ const PREVIEW_PAGE = `
 const browser = await chromium.launch();
 
 async function drawIcon({ file, size, rounded }: (typeof ICONS)[number]) {
-  const page = await browser.newPage({ viewport: { width: size, height: size } });
+  const page = await browser.newPage();
+  // The logo's pixels, drawn on a canvas: transparent where the logo is not.
+  const pixels = await page.evaluate(
+    async ({ svg, side }) => {
+      const image = new Image();
 
-  await page.setContent(
-    `<body style="margin:0;background:transparent">${sizedLogo(size, rounded)}</body>`,
+      image.src = `data:image/svg+xml,${encodeURIComponent(svg)}`;
+      await image.decode();
+      const canvas = Object.assign(document.createElement('canvas'), { width: side, height: side });
+      const context = canvas.getContext('2d');
+
+      context?.drawImage(image, 0, 0, side, side);
+
+      return [...(context?.getImageData(0, 0, side, side).data ?? [])];
+    },
+    { svg: sizedLogo(size, rounded), side: size },
   );
-  await page.screenshot({ path: file, omitBackground: rounded });
+
+  // In a palette: a third of the weight of a full-colour PNG, the same to the eye (see png.ts).
+  writeFileSync(file, indexedPng(size, size, Uint8Array.from(pixels)));
   await page.close();
   console.log(`✓ ${file.slice(REPO.length + 1)} (${size} px)`);
 }

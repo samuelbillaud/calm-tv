@@ -53,6 +53,8 @@ jobs:
       - run: pnpm check
       # The build for the TV (Chromium 94, a single classic script), then the website with the demo.
       - run: pnpm build
+      # The website promises an app under 100 kB: the build fails the check above it.
+      - run: pnpm --filter calm-tv size
       - name: Commitlint (Conventional Commits)
         run: >-
           pnpm exec commitlint
