@@ -15,7 +15,8 @@ import type {
 } from './types.ts';
 
 import { CUSTOM_ICONS, SAMSUNG_APPS } from '../config.ts';
-import { isUserApp } from '../lib/apps.ts';
+import { isUserApp, shortName } from '../lib/apps.ts';
+import { KNOWN_APPS } from './known-apps.ts';
 
 /** Turns a callback-style Tizen call into a promise. */
 const call = <T>(
@@ -66,11 +67,16 @@ export function createTizenPlatform(api: TizenApi): Platform {
 
       const list = apps
         .filter((info) => (includeHidden || isUserApp(info)) && info.id !== ownId)
-        .map((info): AppInfo => ({
-          id: info.id,
-          name: info.name,
-          icon: CUSTOM_ICONS[info.id] ?? (info.iconPath || null),
-        }));
+        .map((info): AppInfo => {
+          const known = KNOWN_APPS[info.id];
+
+          return {
+            id: info.id,
+            name: known?.name ?? shortName(info.name),
+            icon: CUSTOM_ICONS[info.id] ?? (known ? null : info.iconPath || null),
+            face: known?.face,
+          };
+        });
 
       // A statement, not `toSorted()`: that one needs Chrome 110, the TV runs Chromium 94.
       list.sort((a, b) => a.name.localeCompare(b.name));

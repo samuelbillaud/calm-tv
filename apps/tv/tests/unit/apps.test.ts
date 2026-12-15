@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { type InstalledApp, isUserApp } from '../../src/lib/apps.ts';
+import { type InstalledApp, isUserApp, shortName } from '../../src/lib/apps.ts';
 
 const app = (id: string, packageId: string, show = true): InstalledApp => ({ id, packageId, show });
 
@@ -27,5 +27,20 @@ describe('isUserApp', () => {
   it('leaves out hidden apps', () => {
     expect(isUserApp(app('9Ur5IzDKqV.Service', '9Ur5IzDKqV', false))).toBe(false);
     expect(isUserApp(app('org.tizen.netflix-app', 'org.tizen.netflix-app', false))).toBe(false);
+  });
+});
+
+describe('shortName', () => {
+  it('drops the tagline of a store name', () => {
+    expect(shortName('Spotify - Music and Podcasts')).toBe('Spotify');
+    expect(shortName('TF1+ : Streaming, TV en Direct')).toBe('TF1+');
+    expect(shortName('Plex | Stream Movies')).toBe('Plex');
+    expect(shortName('Molotov – TV en direct')).toBe('Molotov');
+  });
+
+  it('keeps names without a tagline, and hyphens inside a word', () => {
+    expect(shortName('Disney+')).toBe('Disney+');
+    expect(shortName('Wi-Fi Direct')).toBe('Wi-Fi Direct');
+    expect(shortName('  ARTE ')).toBe('ARTE');
   });
 });
