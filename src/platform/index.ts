@@ -22,8 +22,8 @@ function loadSamsungProductApi(): Promise<void> {
     const script = document.createElement('script');
 
     script.src = '$WEBAPIS/webapis/webapis.js';
-    script.onload = () => resolve();
-    script.onerror = () => resolve(); // the app still works, with fewer details
+    script.addEventListener('load', () => resolve());
+    script.addEventListener('error', () => resolve()); // the app still works, with fewer details
     document.head.appendChild(script);
   });
 }
