@@ -81,6 +81,31 @@ const screens = { settings, launchpad, sources };
         />
       </nav>
     </header>
+    <script>
+      class CalmScreens extends HTMLElement {
+        connectedCallback() {
+          const buttons = [...this.querySelectorAll<HTMLButtonElement>('button')];
+          const shots = [...this.querySelectorAll<HTMLElement>('.shot')];
+
+          for (const button of buttons) {
+            button.addEventListener('click', () => {
+              const index = Number(button.dataset.index);
+
+              buttons.forEach((other) =>
+                other.setAttribute('aria-pressed', String(other === button)),
+              );
+              shots.forEach((shot, position) =>
+                shot.toggleAttribute('data-active', position === index),
+              );
+            });
+          }
+        }
+      }
+
+      if (!customElements.get('calm-screens')) {
+        customElements.define('calm-screens', CalmScreens);
+      }
+    </script>
     {/*
       The bar melts into the sky while it is over the hero, and turns to frosted glass below it.
       Inline, so the right look is there from the first paint.
@@ -175,19 +200,31 @@ const screens = { settings, launchpad, sources };
         <div class="copy">
           <h2>{text.screensTitle}</h2>
         </div>
-        <ul class="screens">
-          {text.screens.map((screen) => (
-            <li>
+        <calm-screens class="screens">
+          <div class="screen-switch" role="group" aria-label={text.screensLabel}>
+            {text.screens.map((screen, index) => (
+              <button
+                type="button"
+                data-index={index}
+                aria-pressed={index === 0 ? 'true' : 'false'}
+              >
+                {screen.caption}
+              </button>
+            ))}
+          </div>
+          <div class="shots">
+            {text.screens.map((screen, index) => (
               <Image
+                class="shot"
                 src={screens[screen.image as keyof typeof screens]}
-                alt={screen.caption}
-                widths={[600, 900]}
-                sizes="(max-width: 900px) 100vw, 380px"
+                alt={screen.alt}
+                widths={[800, 1200, 1600]}
+                sizes="(max-width: 1100px) 100vw, 1100px"
+                data-active={index === 0 ? '' : undefined}
               />
-              <span>{screen.caption}</span>
-            </li>
-          ))}
-        </ul>
+            ))}
+          </div>
+        </calm-screens>
       </section>
 
       <section class="section split install">
@@ -611,29 +648,81 @@ const screens = { settings, launchpad, sources };
     color: var(--calm-text-muted);
   }
 
+  /* One screen at a time, large: a segmented control picks it. */
   .screens {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.25rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .screens li {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
-    text-align: center;
-    color: var(--calm-text-muted);
-    font-weight: 500;
+    align-items: center;
+    gap: 1.75rem;
   }
 
-  .screens :global(img) {
+  .screen-switch {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: var(--calm-radius-pill);
+    background: var(--calm-accent-soft);
+    border: 1px solid var(--calm-hairline);
+  }
+
+  .screen-switch button {
+    min-height: 2.5rem;
+    padding: 0 1.1rem;
+    border: 0;
+    border-radius: var(--calm-radius-pill);
+    background: transparent;
+    color: var(--calm-text-muted);
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 0.2s var(--calm-ease),
+      color 0.2s var(--calm-ease);
+  }
+
+  .screen-switch button:hover {
+    color: var(--calm-text);
+  }
+
+  .screen-switch button[aria-pressed='true'] {
+    background: var(--calm-bg-raised);
+    color: var(--calm-text);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+  }
+
+  .screen-switch button:focus-visible {
+    outline: 2px solid var(--calm-accent);
+    outline-offset: 0;
+  }
+
+  /* The three images share one cell: no jump when switching, only a cross-fade. */
+  .shots {
+    display: grid;
+    width: 100%;
+    max-width: 68rem;
+    border-radius: clamp(18px, 2.6vw, 36px);
+    overflow: hidden;
+    box-shadow: var(--calm-shadow);
+  }
+
+  .shots :global(.shot) {
+    grid-area: 1 / 1;
     width: 100%;
     height: auto;
-    border-radius: var(--calm-radius-lg);
-    box-shadow: var(--calm-shadow);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.35s var(--calm-ease),
+      visibility 0s linear 0.35s;
+  }
+
+  /* Hidden ones are hidden from screen readers too: visibility follows the fade. */
+  .shots :global(.shot[data-active]) {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.35s var(--calm-ease);
   }
 
   .install p {
@@ -688,8 +777,7 @@ const screens = { settings, launchpad, sources };
   }
 
   @media (max-width: 900px) {
-    .split,
-    .screens {
+    .split {
       grid-template-columns: minmax(0, 1fr);
     }
   }
@@ -711,7 +799,8 @@ const screens = { settings, launchpad, sources };
     }
 
     .button,
-    .nav {
+    .nav,
+    .shots :global(.shot) {
       transition: none;
     }
   }
