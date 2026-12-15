@@ -35,7 +35,51 @@ const en = {
   skyTitle: 'A sky that lives with yours.',
   skyText:
     'The sun and the moon follow their real path for your city, with the real phase of the moon, stars at night and the occasional shooting star. Seven landscapes, one per day, never twice in a row.',
-  skyAlt: 'The seven landscapes of Calm TV, at different times of day',
+  landscapesLabel: 'Landscape shown',
+  landscapes: [
+    {
+      id: 'desert',
+      icon: 'sunset',
+      label: 'Desert',
+      alt: 'The desert at dusk, with cacti, the crescent moon and the sun setting',
+    },
+    {
+      id: 'mountains',
+      icon: 'mountainSnow',
+      label: 'Mountains',
+      alt: 'Snowy mountains and fir trees in the late-morning sun',
+    },
+    {
+      id: 'beach',
+      icon: 'treePalm',
+      label: 'Beach',
+      alt: 'A beach and a palm tree at sunset, the moon rising over the sea',
+    },
+    {
+      id: 'country',
+      icon: 'wheat',
+      label: 'Countryside',
+      alt: 'Green hills and cypress trees under the midday sun',
+    },
+    {
+      id: 'lake',
+      icon: 'sailboat',
+      label: 'Lake',
+      alt: 'A lake at night under the full moon, with fir trees on the shore',
+    },
+    {
+      id: 'plains',
+      icon: 'tent',
+      label: 'Great Plains',
+      alt: 'Tipis and a campfire on the Great Plains at nightfall',
+    },
+    {
+      id: 'christmas',
+      icon: 'treePine',
+      label: 'Christmas',
+      alt: 'A snowy village at dusk, with a lit Christmas tree',
+    },
+  ],
   featuresTitle: 'What it does.',
   features: [
     {
@@ -132,7 +176,51 @@ const fr: HomeTexts = {
   skyTitle: 'Un ciel qui vit avec le tien.',
   skyText:
     'Le soleil et la lune suivent leur vraie trajectoire pour ta ville, avec la vraie phase de la lune, des étoiles la nuit et de temps en temps une étoile filante. Sept paysages, un par jour, jamais deux fois de suite.',
-  skyAlt: 'Les sept paysages de Calm TV, à différents moments de la journée',
+  landscapesLabel: 'Paysage affiché',
+  landscapes: [
+    {
+      id: 'desert',
+      icon: 'sunset',
+      label: 'Désert',
+      alt: 'Le désert au crépuscule, avec des cactus, le croissant de lune et le soleil couchant',
+    },
+    {
+      id: 'mountains',
+      icon: 'mountainSnow',
+      label: 'Montagnes',
+      alt: 'Des montagnes enneigées et des sapins dans le soleil de fin de matinée',
+    },
+    {
+      id: 'beach',
+      icon: 'treePalm',
+      label: 'Plage',
+      alt: 'Une plage et un palmier au coucher du soleil, la lune qui se lève sur la mer',
+    },
+    {
+      id: 'country',
+      icon: 'wheat',
+      label: 'Campagne',
+      alt: 'Des collines vertes et des cyprès sous le soleil de midi',
+    },
+    {
+      id: 'lake',
+      icon: 'sailboat',
+      label: 'Lac',
+      alt: 'Un lac la nuit sous la pleine lune, avec des sapins sur la rive',
+    },
+    {
+      id: 'plains',
+      icon: 'tent',
+      label: 'Grandes Plaines',
+      alt: 'Des tipis et un feu de camp dans les Grandes Plaines à la nuit tombante',
+    },
+    {
+      id: 'christmas',
+      icon: 'treePine',
+      label: 'Noël',
+      alt: 'Un village enneigé au crépuscule, avec un sapin illuminé',
+    },
+  ],
   featuresTitle: 'Ce qu’elle fait.',
   features: [
     {

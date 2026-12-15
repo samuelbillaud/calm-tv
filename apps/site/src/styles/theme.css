@@ -4,6 +4,7 @@
  */
 
 @import './tokens.css';
+@import './tooltip.css';
 
 :root {
   --sl-font: var(--calm-font);

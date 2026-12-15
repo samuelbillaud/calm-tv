@@ -1,4 +1,6 @@
 ---
+import type { IconName } from '../icons.ts';
+
 /**
  * The home page, in English or French. Built outside Starlight to have the room of a landing page, with the same
  * tokens, theme and toggles as the guides.
@@ -6,19 +8,27 @@
 import { Image } from 'astro:assets';
 
 import hero from '../assets/docs/hero.jpg';
-import landscapes from '../assets/docs/landscapes.jpg';
 import launchpad from '../assets/docs/launchpad.jpg';
 import settings from '../assets/docs/settings.jpg';
 import sources from '../assets/docs/sources.jpg';
+import beach from '../assets/landscapes/beach.jpg';
+import christmas from '../assets/landscapes/christmas.jpg';
+import country from '../assets/landscapes/country.jpg';
+import desert from '../assets/landscapes/desert.jpg';
+import lake from '../assets/landscapes/lake.jpg';
+import mountains from '../assets/landscapes/mountains.jpg';
+import plains from '../assets/landscapes/plains.jpg';
 import { HOME } from '../i18n/home.ts';
 import { type Locale, languageLinks } from '../i18n/locales.ts';
 import { REPOSITORY } from '../site.ts';
 import BeforeAfter from './BeforeAfter.astro';
 import Icon from './Icon.astro';
+import ImageTabs from './ImageTabs.astro';
 import LanguageToggle from './LanguageToggle.astro';
 import ThemeToggle from './ThemeToggle.astro';
 
 import '../styles/tokens.css';
+import '../styles/tooltip.css';
 
 interface Props {
   locale: Locale;
@@ -32,6 +42,7 @@ const guides = `${home}docs/tv-setup/`;
 const demo = `${base}demo/`;
 const repository = REPOSITORY;
 const screens = { settings, launchpad, sources };
+const LANDSCAPES = { desert, mountains, beach, country, lake, plains, christmas };
 ---
 
 <!doctype html>
@@ -72,7 +83,12 @@ const screens = { settings, launchpad, sources };
       <nav class="links">
         <a href={guides}>{text.nav.guides}</a>
         <a href={demo}>{text.nav.demo}</a>
-        <a class="icon-link" href={repository} aria-label={text.nav.github} title={text.nav.github}>
+        <a
+          class="icon-link"
+          href={repository}
+          aria-label={text.nav.github}
+          data-tooltip={text.nav.github}
+        >
           <Icon name="github" />
         </a>
         <ThemeToggle labels={text.theme} />
@@ -82,31 +98,6 @@ const screens = { settings, launchpad, sources };
         />
       </nav>
     </header>
-    <script>
-      class CalmScreens extends HTMLElement {
-        connectedCallback() {
-          const buttons = [...this.querySelectorAll<HTMLButtonElement>('button')];
-          const shots = [...this.querySelectorAll<HTMLElement>('.shot')];
-
-          for (const button of buttons) {
-            button.addEventListener('click', () => {
-              const index = Number(button.dataset.index);
-
-              buttons.forEach((other) =>
-                other.setAttribute('aria-pressed', String(other === button)),
-              );
-              shots.forEach((shot, position) =>
-                shot.toggleAttribute('data-active', position === index),
-              );
-            });
-          }
-        }
-      }
-
-      if (!customElements.get('calm-screens')) {
-        customElements.define('calm-screens', CalmScreens);
-      }
-    </script>
     {/*
       The bar melts into the sky while it is over the hero, and turns to frosted glass below it.
       Inline, so the right look is there from the first paint.
@@ -161,12 +152,14 @@ const screens = { settings, launchpad, sources };
           <h2>{text.skyTitle}</h2>
           <p>{text.skyText}</p>
         </div>
-        <Image
-          class="panorama"
-          src={landscapes}
-          alt={text.skyAlt}
-          widths={[900, 1400, 1944]}
-          sizes="(max-width: 1200px) 100vw, 1200px"
+        <ImageTabs
+          label={text.landscapesLabel}
+          items={text.landscapes.map((landscape) => ({
+            label: landscape.label,
+            icon: landscape.icon as IconName,
+            image: LANDSCAPES[landscape.id as keyof typeof LANDSCAPES],
+            alt: landscape.alt,
+          }))}
         />
       </section>
 
@@ -201,31 +194,14 @@ const screens = { settings, launchpad, sources };
         <div class="copy">
           <h2>{text.screensTitle}</h2>
         </div>
-        <calm-screens class="screens">
-          <div class="screen-switch" role="group" aria-label={text.screensLabel}>
-            {text.screens.map((screen, index) => (
-              <button
-                type="button"
-                data-index={index}
-                aria-pressed={index === 0 ? 'true' : 'false'}
-              >
-                {screen.caption}
-              </button>
-            ))}
-          </div>
-          <div class="shots">
-            {text.screens.map((screen, index) => (
-              <Image
-                class="shot"
-                src={screens[screen.image as keyof typeof screens]}
-                alt={screen.alt}
-                widths={[800, 1200, 1600]}
-                sizes="(max-width: 1100px) 100vw, 1100px"
-                data-active={index === 0 ? '' : undefined}
-              />
-            ))}
-          </div>
-        </calm-screens>
+        <ImageTabs
+          label={text.screensLabel}
+          items={text.screens.map((screen) => ({
+            label: screen.caption,
+            image: screens[screen.image as keyof typeof screens],
+            alt: screen.alt,
+          }))}
+        />
       </section>
 
       <section class="section split install">
@@ -617,14 +593,6 @@ const screens = { settings, launchpad, sources };
     color: var(--calm-text-muted);
   }
 
-  .panorama {
-    display: block;
-    width: 100%;
-    height: auto;
-    border-radius: var(--calm-radius-xl);
-    box-shadow: var(--calm-shadow);
-  }
-
   .live {
     text-align: center;
   }
@@ -679,83 +647,6 @@ const screens = { settings, launchpad, sources };
   .features p {
     margin: 0;
     color: var(--calm-text-muted);
-  }
-
-  /* One screen at a time, large: a segmented control picks it. */
-  .screens {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-8);
-  }
-
-  .screen-switch {
-    display: inline-flex;
-    gap: var(--space-1);
-    padding: var(--space-1);
-    border-radius: var(--calm-radius-pill);
-    background: var(--calm-accent-soft);
-    border: 1px solid var(--calm-hairline);
-  }
-
-  .screen-switch button {
-    min-height: var(--space-10);
-    padding: 0 var(--space-4);
-    border: 0;
-    border-radius: var(--calm-radius-pill);
-    background: transparent;
-    color: var(--calm-text-muted);
-    font: inherit;
-    font-size: 0.95rem;
-    font-weight: 600;
-    white-space: nowrap;
-    cursor: pointer;
-    transition:
-      background-color 0.2s var(--calm-ease),
-      color 0.2s var(--calm-ease);
-  }
-
-  .screen-switch button:hover {
-    color: var(--calm-text);
-  }
-
-  .screen-switch button[aria-pressed='true'] {
-    background: var(--calm-bg-raised);
-    color: var(--calm-text);
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
-  }
-
-  .screen-switch button:focus-visible {
-    outline: 2px solid var(--calm-accent);
-    outline-offset: 0;
-  }
-
-  /* The three images share one cell: no jump when switching, only a cross-fade. */
-  .shots {
-    display: grid;
-    width: 100%;
-    max-width: 68rem;
-    border-radius: clamp(18px, 2.6vw, 36px);
-    overflow: hidden;
-    box-shadow: var(--calm-shadow);
-  }
-
-  .shots :global(.shot) {
-    grid-area: 1 / 1;
-    width: 100%;
-    height: auto;
-    opacity: 0;
-    visibility: hidden;
-    transition:
-      opacity 0.35s var(--calm-ease),
-      visibility 0s linear 0.35s;
-  }
-
-  /* Hidden ones are hidden from screen readers too: visibility follows the fade. */
-  .shots :global(.shot[data-active]) {
-    opacity: 1;
-    visibility: visible;
-    transition: opacity 0.35s var(--calm-ease);
   }
 
   .install p {
@@ -832,8 +723,7 @@ const screens = { settings, launchpad, sources };
     }
 
     .button,
-    .nav,
-    .shots :global(.shot) {
+    .nav {
       transition: none;
     }
   }

@@ -1,0 +1,182 @@
+---
+import type { IconName } from '../icons.ts';
+/**
+ * One large image at a time, picked by a segmented control, with a cross-fade and no jump: the images share one
+ * cell. Tabs may carry an icon; on narrow screens only the icons stay, and their label shows as a tooltip.
+ */
+import type { ImageMetadata } from 'astro';
+
+import { Image } from 'astro:assets';
+
+import Icon from './Icon.astro';
+
+interface Props {
+  label: string;
+  items: { label: string; icon?: IconName; image: ImageMetadata; alt: string }[];
+}
+
+const { label, items } = Astro.props;
+const compact = items.every((item) => item.icon !== undefined);
+---
+
+<calm-image-tabs class="tabs">
+  <div class:list={['switch', { compact }]} role="group" aria-label={label}>
+    {items.map((item, index) => (
+      <button
+        type="button"
+        data-index={index}
+        aria-pressed={index === 0 ? 'true' : 'false'}
+        aria-label={compact ? item.label : undefined}
+        data-tooltip={compact ? item.label : undefined}
+      >
+        {item.icon && <Icon name={item.icon} size="1.125rem" />}
+        <span class="text" aria-hidden={compact ? 'true' : undefined}>
+          {item.label}
+        </span>
+      </button>
+    ))}
+  </div>
+  <div class="images">
+    {items.map((item, index) => (
+      <Image
+        class="image"
+        src={item.image}
+        alt={item.alt}
+        widths={[800, 1200, 1600]}
+        sizes="(max-width: 1100px) 100vw, 1100px"
+        data-active={index === 0 ? '' : undefined}
+      />
+    ))}
+  </div>
+</calm-image-tabs>
+
+<style>
+  .tabs {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-8);
+  }
+
+  .switch {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-1);
+    padding: var(--space-1);
+    border-radius: var(--calm-radius-lg);
+    background: var(--calm-accent-soft);
+    border: 1px solid var(--calm-hairline);
+  }
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--space-10);
+    padding: 0 var(--space-4);
+    border: 0;
+    border-radius: var(--calm-radius-pill);
+    background: transparent;
+    color: var(--calm-text-muted);
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 0.2s var(--calm-ease),
+      color 0.2s var(--calm-ease);
+  }
+
+  button:hover {
+    color: var(--calm-text);
+  }
+
+  button[aria-pressed='true'] {
+    background: var(--calm-bg-raised);
+    color: var(--calm-text);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+  }
+
+  button:focus-visible {
+    outline: 2px solid var(--calm-accent);
+    outline-offset: 0;
+  }
+
+  /* Wide screens show the labels: no tooltip needed. */
+  @media (min-width: 721px) {
+    .compact button::after {
+      display: none;
+    }
+  }
+
+  /* Narrow screens: icons only, labels as tooltips. */
+  @media (max-width: 720px) {
+    .compact button {
+      padding: 0 var(--space-3);
+    }
+
+    .compact .text {
+      display: none;
+    }
+  }
+
+  .images {
+    display: grid;
+    width: 100%;
+    max-width: 68rem;
+    border-radius: clamp(18px, 2.6vw, 36px);
+    overflow: hidden;
+    box-shadow: var(--calm-shadow);
+  }
+
+  .images :global(.image) {
+    grid-area: 1 / 1;
+    width: 100%;
+    height: auto;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.35s var(--calm-ease),
+      visibility 0s linear 0.35s;
+  }
+
+  /* Hidden images are hidden from screen readers too: visibility follows the fade. */
+  .images :global(.image[data-active]) {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.35s var(--calm-ease);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    button,
+    .images :global(.image) {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  class CalmImageTabs extends HTMLElement {
+    connectedCallback() {
+      const buttons = [...this.querySelectorAll<HTMLButtonElement>('button')];
+      const images = [...this.querySelectorAll<HTMLElement>('.image')];
+
+      for (const button of buttons) {
+        button.addEventListener('click', () => {
+          const index = Number(button.dataset.index);
+
+          buttons.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+          images.forEach((image, position) =>
+            image.toggleAttribute('data-active', position === index),
+          );
+        });
+      }
+    }
+  }
+
+  if (!customElements.get('calm-image-tabs')) {
+    customElements.define('calm-image-tabs', CalmImageTabs);
+  }
+</script>

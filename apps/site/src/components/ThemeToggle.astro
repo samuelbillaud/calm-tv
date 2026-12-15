@@ -13,13 +13,18 @@ const { labels } = Astro.props;
 ---
 
 <calm-theme-toggle class="segmented" role="group" aria-label={labels.group}>
-  <button type="button" data-theme-value="light" aria-label={labels.light} title={labels.light}>
+  <button
+    type="button"
+    data-theme-value="light"
+    aria-label={labels.light}
+    data-tooltip={labels.light}
+  >
     <Icon name="sun" size="1rem" />
   </button>
-  <button type="button" data-theme-value="dark" aria-label={labels.dark} title={labels.dark}>
+  <button type="button" data-theme-value="dark" aria-label={labels.dark} data-tooltip={labels.dark}>
     <Icon name="moon" size="1rem" />
   </button>
-  <button type="button" data-theme-value="auto" aria-label={labels.auto} title={labels.auto}>
+  <button type="button" data-theme-value="auto" aria-label={labels.auto} data-tooltip={labels.auto}>
     <Icon name="sunMoon" size="1rem" />
   </button>
 </calm-theme-toggle>

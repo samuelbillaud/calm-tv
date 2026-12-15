@@ -16,7 +16,7 @@ const { label, languages } = Astro.props;
       href={language.href}
       hreflang={language.code}
       lang={language.code}
-      title={language.name}
+      data-tooltip={language.name}
       aria-current={language.current ? 'page' : undefined}
     >
       {language.label}
