@@ -55,7 +55,7 @@ src/
     squircle.ts         iOS-style continuous corners                  (pure)
     tiles.ts            App tiles
     row.ts              The home row
-    launchpad.ts        All apps: favourites first, then the others; scrolls
+    launchpad.ts        Apps, every app: favourites first, then the others; scrolls
 
   ui/                   Interface pieces
     navigation.ts       Spatial and grid navigation                   (pure)

@@ -31,7 +31,7 @@ Calm TV replaces all of that with a quiet screen that you build yourself, as a r
 - **Seven landscapes**, flat and layered: desert, mountains, beach, countryside, lake, Great Plains, and a
   Christmas village that only shows up from 1 December to 6 January. One per day at random (never twice in a row),
   or the one you choose.
-- **Only your apps.** Up to five favourites on the home screen, every other app one click away in a Launchpad.
+- **Only your apps.** Up to five favourites on the home screen, every other app one click away in Apps.
   Long-press OK to reorder them, add or remove them, iPhone style.
 - **Inputs and status at hand.** HDMI sources (with friendly names like "Switch"), Wi-Fi and Bluetooth details,
   and shortcuts to Samsung's picture, sound and full settings.
@@ -42,9 +42,9 @@ Calm TV replaces all of that with a quiet screen that you build yourself, as a r
 
 ![The seven landscapes, at different times of day](docs/images/landscapes.jpg)
 
-| Settings                                      | All apps                                               | Sources                                     |
-| --------------------------------------------- | ------------------------------------------------------ | ------------------------------------------- |
-| ![Settings popover](docs/images/settings.jpg) | ![Launchpad with every app](docs/images/launchpad.jpg) | ![Sources popover](docs/images/sources.jpg) |
+| Settings                                      | Apps                                                         | Sources                                     |
+| --------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------- |
+| ![Settings popover](docs/images/settings.jpg) | ![Apps, with every installed app](docs/images/launchpad.jpg) | ![Sources popover](docs/images/sources.jpg) |
 
 ## Project status
 

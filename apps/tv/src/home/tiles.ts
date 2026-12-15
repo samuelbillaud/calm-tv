@@ -96,7 +96,7 @@ export function createTile(kind: TileKind, app?: AppInfo): HTMLElement {
     tile.insertAdjacentHTML('beforeend', ringSvg);
     tile.appendChild(el('span', 'badge'));
   } else {
-    name = kind === 'launcher' ? t('allAppsTile') : t('addApps');
+    name = kind === 'launcher' ? t('allApps') : t('addApps');
     const face = el('div', 'face');
 
     face.innerHTML =
