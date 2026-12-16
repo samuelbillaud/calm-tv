@@ -11,6 +11,7 @@ import { bootPerfRunning, recordBootRun, startBootPerf } from './boot-perf.ts';
 import { runPerf } from './perf.ts';
 import { REPORT_STEPS, tvReportStep } from './platform/index.ts';
 import { renderReport } from './render-probe.ts';
+import { frostTimings } from './ui/frost.ts';
 
 // After the render probe's watch (6 s): it covers the whole intro, undisturbed.
 const FIRST_AFTER_MS = 6500;
@@ -53,6 +54,8 @@ export function startReports(url: string, platform: Platform, metrics: Metrics):
     }
     // The whole list as Calm TV reads it, sorted and with its icons: the platform's own cost.
     await post('listApps', await timeListApps(platform));
+    // What drawing the panels' frosted background costs, in ms.
+    await post('frost', { ...frostTimings });
     // Last, as it presses keys: the scenarios replayed with and without the costly effects.
     await post('perf', await runPerf().catch((error: unknown) => String(error)));
     // Then the intro, played again with each variant: the page reloads for each run.

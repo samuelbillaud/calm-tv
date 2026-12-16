@@ -1,7 +1,9 @@
 /**
  * Draws the frosted background of the panels (see src/lib/frost.ts): the sky, the sun or the moon
- * and the landscape, as painted, into a tiny blurred image, set as `--frost` on the stage. The
- * panels show it stretched to the stage, so it lines up with what is behind them.
+ * and the landscape, as painted, into a tiny blurred image, set as `--frost` on the elements that
+ * show it (Applications and the menus' container), not on the stage: a custom property set on the
+ * stage restyles all of it. The panels show it stretched to the stage, so it lines up with what is
+ * behind them.
  */
 
 import type { FrostScene } from '../lib/frost.ts';
@@ -19,7 +21,10 @@ export interface Frost {
   update(scene: FrostScene | null): void;
 }
 
-export function createFrost(stage: HTMLElement, land: SVGSVGElement): Frost {
+/** How long the last drawing took, in ms, step by step: read by report builds. */
+export const frostTimings: Record<string, number> = {};
+
+export function createFrost(targets: readonly HTMLElement[], land: SVGSVGElement): Frost {
   const canvas = document.createElement('canvas');
 
   canvas.width = WIDTH;
@@ -42,6 +47,7 @@ export function createFrost(stage: HTMLElement, land: SVGSVGElement): Frost {
 
   const draw = (scene: FrostScene) =>
     new Promise<void>((resolve) => {
+      const start = performance.now();
       const url = URL.createObjectURL(
         new Blob([frostSvg(scene, landMarkup())], { type: 'image/svg+xml' }),
       );
@@ -51,11 +57,20 @@ export function createFrost(stage: HTMLElement, land: SVGSVGElement): Frost {
         resolve();
       };
 
+      frostTimings.serialize = Math.round(performance.now() - start);
       image.addEventListener('load', () => {
+        const loaded = performance.now();
+
+        frostTimings.load = Math.round(loaded - start);
         if (context) {
           context.filter = 'blur(3px)';
           context.drawImage(image, -BLEED, -BLEED, WIDTH + 2 * BLEED, HEIGHT + 2 * BLEED);
-          stage.style.setProperty('--frost', `url("${canvas.toDataURL()}")`);
+          const value = `url("${canvas.toDataURL()}")`;
+
+          frostTimings.blur = Math.round(performance.now() - loaded);
+          for (const target of targets) {
+            target.style.setProperty('--frost', value);
+          }
         }
         done();
       });

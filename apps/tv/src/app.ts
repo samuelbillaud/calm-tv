@@ -73,6 +73,9 @@ export interface CalmTv {
   destroy(): void;
 }
 
+/** The sky changes slowly: the frosted background of the panels follows it at this pace. */
+const FROST_EVERY_MS = 5 * 60_000;
+
 const $ = <T extends HTMLElement = HTMLElement>(selector: string): T => requireElement<T>(selector);
 
 export async function startApp(options: AppOptions): Promise<CalmTv> {
@@ -144,7 +147,10 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
     sceneFor(now()),
   );
   const sky = createSkyRenderer(LOCATION); // after the landscape: it colours its gradients
-  const frost = createFrost(stage, $<HTMLElement>('#land') as unknown as SVGSVGElement);
+  const frost = createFrost(
+    [$('#launchpad'), $('#panels')],
+    $<HTMLElement>('#land') as unknown as SVGSVGElement,
+  );
   let lastFrost = '';
   const row = createHomeRow($('#row'));
   const launchpad = createLaunchpad($('#launchpad'));
@@ -178,10 +184,11 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
       exactHeight: prefs.exactHeight,
       textBox: textBox(),
     });
-    // The panels' frosted background follows the sky once a minute, and at once on a new landscape.
-    const frostKey = `${scene}|${Math.floor(time / 60_000)}`;
+    // The panels' frosted background follows the sky every few minutes, at once on a new
+    // landscape; never during the intro, whose frames it would cost.
+    const frostKey = `${scene}|${Math.floor(time / FROST_EVERY_MS)}`;
 
-    if (frostKey !== lastFrost) {
+    if (!booting && frostKey !== lastFrost) {
       lastFrost = frostKey;
       frost.update(sky.scene);
     }
