@@ -95,6 +95,9 @@ export function describePart({ step, data }: ReportPart): string {
   if (step === 'render') {
     return describeRender(data);
   }
+  if (step === 'watcher') {
+    return `watcher: ${String(data)}`;
+  }
   if (Array.isArray(data)) {
     const shown = data.filter(
       (app: unknown) => typeof app === 'object' && app !== null && 'show' in app && app.show,

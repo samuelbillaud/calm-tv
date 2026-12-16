@@ -8,6 +8,7 @@ import type { Metrics } from './metrics.ts';
 import type { Platform } from './platform/index.ts';
 
 import { bootPerfRunning, recordBootRun, startBootPerf } from './boot-perf.ts';
+import { WATCHER_LOG_PORT } from './lib/home-watcher.ts';
 import { runPerf } from './perf.ts';
 import { REPORT_STEPS, tvReportStep } from './platform/index.ts';
 import { renderReport } from './render-probe.ts';
@@ -28,6 +29,15 @@ export function startReports(url: string, platform: Platform, metrics: Metrics):
       userAgent: navigator.userAgent,
       sentAt: new Date().toISOString(),
     });
+
+  // The Home watcher's log, line by line, when it is installed (`--home-watcher`).
+  try {
+    tizen?.messageport?.requestLocalMessagePort(WATCHER_LOG_PORT).addMessagePortListener((data) => {
+      void post('watcher', data.find((pair) => pair.key === 'log')?.value ?? data);
+    });
+  } catch {
+    // Not on a TV, or no message ports: no log.
+  }
 
   // One of the intro's runs: only its measure, then the page reloads for the next one.
   if (bootPerfRunning()) {

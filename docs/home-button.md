@@ -2,7 +2,7 @@
 
 **Goal:** pressing the remote's Home button opens Calm TV instead of Samsung's Smart Hub.
 
-**Status:** under investigation. Today, Calm TV is an ordinary app: Home opens Smart Hub, from which Calm TV is
+**Status:** a watcher is ready to try on the TV (see "The watcher"). Today, Calm TV is an ordinary app: Home opens Smart Hub, from which Calm TV is
 one click away. This page records what is known and the plan, so anyone can follow or help.
 
 ## Why it is hard
@@ -34,6 +34,43 @@ Each step only starts once the previous one is proven on a real TV.
 
 If any step is not possible without exploits on a given firmware, Calm TV stays an ordinary app on it, and the
 fallbacks below apply.
+
+## The watcher
+
+The probe's first answer on a Q68C (2023) is that the developer shell is closed: the Home setting cannot be
+changed there. The watcher is the clean way left. It uses only public Tizen APIs, in a package signed like any
+other app:
+
+- **A service in Calm TV's package** (`tizen:service`, started with the TV and restarted if it stops). It reads,
+  every second, what the TV's own local API (`127.0.0.1:8001`, on the TV itself) says about Calm TV and about
+  the apps of the home row: on screen or not.
+- **Calm TV tells it before leaving on purpose**, through a message port: an app it launches, or a Samsung
+  screen (settings, Samsung home). The watcher then leaves that app or screen alone.
+- **When Calm TV leaves the screen without a word**, and no app the watcher follows is on screen for more than a
+  second, Home was pressed: the watcher opens Calm TV again. Smart Hub shows for that second.
+
+It never acts blind. It does nothing:
+
+- before it has seen Calm TV on screen;
+- when the local API does not answer;
+- for an app the local API cannot tell about.
+
+It acts once per press, and switches itself off if it brings Calm TV back three times within a minute. The
+decisions live in `apps/tv/src/lib/home-watcher.ts`, with their tests; the service is
+`apps/tv/src/platform/service/home-watcher.ts`.
+
+### Trying it
+
+1. **Trial**: `pnpm tv:report --home-watcher=trial` (it builds, installs and starts Calm TV). The watcher only
+   logs what it would do; the terminal shows each line (`watcher: …`). Press Home on Calm TV, in an app
+   launched from Calm TV, and in an app opened from Smart Hub; open Samsung home from Calm TV's settings. Each
+   time, the log must say what was expected.
+2. **On**: `pnpm tv:package --home-watcher`, then `pnpm tv:install`. Same presses, now for real.
+
+### The way back
+
+`pnpm tv:package`, then `pnpm tv:install`: the normal package has no service, and installing it over the
+watcher's removes the watcher from the TV. Nothing else on the TV was changed, so nothing else needs undoing.
 
 ## Meanwhile
 
