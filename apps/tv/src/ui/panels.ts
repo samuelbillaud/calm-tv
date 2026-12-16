@@ -75,6 +75,15 @@ function row(
 }
 
 /** A non-focusable "key: value" line. */
+/** A value and its detail under it, smaller: a long value never runs into its label. */
+function twoLines(value: string, detail: string): Node {
+  const fragment = document.createDocumentFragment();
+
+  fragment.append(value, element('small', 'detail', detail));
+
+  return fragment;
+}
+
 function info(key: string, value: string | Node): HTMLElement {
   const el = element('div', 'info');
 
@@ -368,11 +377,14 @@ function diagnostics(metrics: MetricsSnapshot | null, errors: readonly RecordedE
         t('bootTime'),
         boot.ready === undefined
           ? t('notMeasured')
-          : t('bootValue', {
-              ready: boot.ready,
-              platform: boot.platform ?? '?',
-              started: boot.started ?? '?',
-            }),
+          : twoLines(
+              t('bootValue', { ready: boot.ready }),
+              t('bootDetail', {
+                platform: boot.platform ?? '?',
+                painted: boot.painted ?? '?',
+                started: boot.started ?? '?',
+              }),
+            ),
       ),
       info(t('keyToFrame'), latency(metrics.keyToFrame)),
       info(t('keyToLaunch'), latency(metrics.keyToLaunch)),

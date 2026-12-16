@@ -170,7 +170,7 @@ describe('about & diagnostics', () => {
     const panel = await openAbout();
 
     expect(panel).toContain('Performance');
-    expect(panel).toMatch(/Start-up\d+ ms \(platform \d+, interface \d+\)/);
+    expect(panel).toMatch(/Start-up\d+ msplatform \d+ · landscape (\d+|\?) · interface \d+/);
     expect(panel).toMatch(/Response to a keymedian \d+ ms · p95 \d+ ms · \d+ samples/);
     expect(panel).toContain('Errors2');
     expect(panel.indexOf('Error: second')).toBeLessThan(panel.indexOf('TypeError: first'));
@@ -182,5 +182,16 @@ describe('about & diagnostics', () => {
 
     expect(panel).not.toContain('Performance');
     expect(panel).toContain('ErrorsNone');
+  });
+
+  it('scrolls down the apps, and back to the very top on the first row', async () => {
+    await mount({ time: NOON });
+    await openAbout();
+    const rows = $('[data-popover="about"] .rows');
+
+    await userEvent.keyboard('{ArrowDown}'.repeat(12));
+    await expect.poll(() => rows.scrollTop).toBeGreaterThan(0);
+    await userEvent.keyboard('{ArrowUp}'.repeat(12));
+    await expect.poll(() => rows.scrollTop).toBe(0);
   });
 });

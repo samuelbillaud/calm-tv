@@ -61,7 +61,31 @@ export function createPopovers<Id extends string>(
   const focus = (i: number) => {
     index = Math.max(0, Math.min(rows.length - 1, i));
     rows.forEach((row, n) => row.el.classList.toggle('focused', n === index));
-    rows[index]?.el.scrollIntoView({ block: 'nearest' });
+    reveal(index);
+  };
+
+  /**
+   * Scrolls the rows so the focused one shows, computed here rather than with `scrollIntoView`,
+   * which the TV's engine may not apply inside a container that hides its overflow. On the first
+   * row, back to the very top, so what is above it (information that cannot be focused) shows
+   * again; on the last one, to the very bottom.
+   */
+  const reveal = (i: number) => {
+    const el = rows[i]?.el;
+    const body = el?.parentElement;
+
+    if (!el || !body) {
+      return;
+    }
+    if (i === 0) {
+      body.scrollTop = 0;
+    } else if (i === rows.length - 1) {
+      body.scrollTop = body.scrollHeight;
+    } else if (el.offsetTop < body.scrollTop) {
+      body.scrollTop = el.offsetTop;
+    } else if (el.offsetTop + el.offsetHeight > body.scrollTop + body.clientHeight) {
+      body.scrollTop = el.offsetTop + el.offsetHeight - body.clientHeight;
+    }
   };
 
   const renderRows = async (spec: PopoverSpec<Id>, body: HTMLElement) => {

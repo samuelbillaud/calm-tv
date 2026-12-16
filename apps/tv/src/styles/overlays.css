@@ -80,6 +80,8 @@
   font-size: 19px;
 }
 .panel .rows {
+  /* The rows' offsets are measured from here, to scroll them (popovers.ts). */
+  position: relative;
   flex: 1 1 auto;
   min-height: 0;
   margin-top: 32px;
@@ -173,8 +175,22 @@
   padding: 12px 22px;
   font-size: 21px;
 }
+/* The label keeps its room, the value wraps on the right: they never overlap, whatever the font. */
 .info .key {
+  flex: none;
+  max-width: 45%;
+  margin-right: 24px;
   color: var(--muted);
+}
+.info > :last-child {
+  min-width: 0;
+  text-align: right;
+}
+.info .detail {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 17px;
 }
 .bars {
   height: 22px;
