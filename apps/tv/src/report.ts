@@ -10,8 +10,10 @@ import type { Platform } from './platform/index.ts';
 import { bootPerfRunning, recordBootRun, startBootPerf } from './boot-perf.ts';
 import { runPerf } from './perf.ts';
 import { REPORT_STEPS, tvReportStep } from './platform/index.ts';
+import { renderReport } from './render-probe.ts';
 
-const FIRST_AFTER_MS = 3000;
+// After the render probe's watch (6 s): it covers the whole intro, undisturbed.
+const FIRST_AFTER_MS = 6500;
 const MEASURES_EVERY_MS = 20_000;
 
 export function startReports(url: string, platform: Platform, metrics: Metrics): void {
@@ -34,12 +36,16 @@ export function startReports(url: string, platform: Platform, metrics: Metrics):
     return;
   }
   if (import.meta.env.VITE_REPORT_ONLY === 'boot') {
-    setTimeout(startBootPerf, FIRST_AFTER_MS);
+    setTimeout(() => {
+      void post('render', renderReport(metrics.snapshot().boot)).then(startBootPerf);
+    }, FIRST_AFTER_MS);
 
     return;
   }
   setTimeout(async () => {
     await measures();
+    // First: the probe watched the intro, from the start of the script.
+    await post('render', renderReport(metrics.snapshot().boot));
     for (const step of REPORT_STEPS) {
       // One step after the other on purpose: the first step missing is the one that never ended.
       // eslint-disable-next-line no-await-in-loop

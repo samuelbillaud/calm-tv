@@ -92,6 +92,9 @@ export function describePart({ step, data }: ReportPart): string {
   if (step === 'bootPerf') {
     return describeBoot(data);
   }
+  if (step === 'render') {
+    return describeRender(data);
+  }
   if (Array.isArray(data)) {
     const shown = data.filter(
       (app: unknown) => typeof app === 'object' && app !== null && 'show' in app && app.show,
@@ -146,5 +149,25 @@ export function describeBoot(data: unknown): string {
       ([variant, { runs, dropped, readyMs }]) =>
         `  ${variant.padEnd(16)} ${(dropped * 100).toFixed(0)} % dropped, ready at ${readyMs ?? '?'} ms (${runs} runs)`,
     ),
+  ].join('\n');
+}
+
+/** The resolution the TV draws at, and the time lost to late frames in each start-up step. */
+export function describeRender(data: unknown): string {
+  if (typeof data !== 'object' || data === null || !('resolution' in data)) {
+    return `render: ${JSON.stringify(data)}`;
+  }
+  const { resolution, longTasks, lostByStep } = data as {
+    resolution: { devicePixelRatio: number; inner: string; screen: string };
+    longTasks: { at: number; ms: number; after: string }[];
+    lostByStep: Record<string, number>;
+  };
+  const tasks = longTasks.map((task) => `${task.ms} ms at ${task.at} (${task.after})`);
+  const lost = Object.entries(lostByStep).map(([step, ms]) => `${step} ${ms} ms`);
+
+  return [
+    `render: ${resolution.inner} at ×${resolution.devicePixelRatio}, screen ${resolution.screen}`,
+    `  long tasks: ${tasks.join(' · ') || 'none'}`,
+    `  lost to late frames, by step: ${lost.join(' · ') || 'none'}`,
   ].join('\n');
 }
