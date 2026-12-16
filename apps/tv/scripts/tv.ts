@@ -30,7 +30,15 @@ import { createServer } from 'node:http';
 import { homedir, networkInterfaces } from 'node:os';
 import { basename, join } from 'node:path';
 
-import { formatReport, PROBES, summaryLine, toResult, verdict } from './probe.ts';
+import {
+  type SdbDevice,
+  formatReport,
+  PROBES,
+  sdbDevice,
+  summaryLine,
+  toResult,
+  verdict,
+} from './probe.ts';
 import {
   describePart,
   hostAddressFor,
@@ -66,18 +74,19 @@ const commands: Record<string, () => void> = {
     if (!existsSync(wgt)) {
       fail(`${wgt} not found. Run "pnpm tv:package" first.`);
     }
-    installPackage(connect());
+    installPackage(connect().name);
   },
 
   run() {
-    run(tizen, ['run', '--pkgid', APP_ID, '--target', connect()]);
+    run(tizen, ['run', '--pkgid', APP_ID, '--target', connect().name]);
   },
 
   // Step 1 of docs/home-button.md. Only reads: see scripts/probe.ts.
   probe() {
-    const target = connect();
+    // `sdb -s` takes the device's serial (IP and port), not the name `tizen --target` takes.
+    const { serial } = connect();
     const results = PROBES.map((probe) => {
-      const answer = spawnSync(sdb, ['-s', target, ...probe.args], {
+      const answer = spawnSync(sdb, ['-s', serial, ...probe.args], {
         encoding: 'utf8',
         timeout: PROBE_TIMEOUT_MS,
       });
@@ -119,7 +128,7 @@ const commands: Record<string, () => void> = {
     // `pnpm tv:report boot`: only the intro's runs (about a minute), without the other steps.
     process.env.VITE_REPORT_ONLY = process.argv[3] === 'boot' ? 'boot' : '';
     buildPackage((manifest) => reportManifest(manifest, origin));
-    const target = connect();
+    const target = connect().name;
 
     createServer((request, response) => {
       const chunks: Buffer[] = [];
@@ -188,8 +197,8 @@ function installPackage(target: string): void {
   run(tizen, ['install', '--name', basename(wgt), '--target', target, '--', RELEASE]);
 }
 
-/** Connects sdb to the TV and returns its device name (as listed by `sdb devices`). */
-function connect(): string {
+/** Connects sdb to the TV and returns it as `sdb devices` lists it. */
+function connect(): SdbDevice {
   const ip = required('TV_IP');
 
   if (!existsSync(sdb)) {
@@ -198,15 +207,13 @@ function connect(): string {
     );
   }
   run(sdb, ['connect', ip]);
-  const devices = execFileSync(sdb, ['devices'], { encoding: 'utf8' });
-  const line = devices.split('\n').find((l) => l.startsWith(ip));
-  const name = line?.trim().split(/\s+/).pop();
+  const device = sdbDevice(execFileSync(sdb, ['devices'], { encoding: 'utf8' }), ip);
 
-  if (!name) {
+  if (!device) {
     fail(`The TV at ${ip} is not listed by sdb. Is developer mode on, with this computer's IP?`);
   }
 
-  return name;
+  return device;
 }
 
 function run(command: string, args: string[]): void {
