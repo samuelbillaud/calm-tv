@@ -30,6 +30,7 @@ import { sceneOfDay } from './scenes/rotation.ts';
 import { startMeteors } from './sky/meteors.ts';
 import { createSkyRenderer } from './sky/render.ts';
 import { createClock } from './ui/clock.ts';
+import { createFrost } from './ui/frost.ts';
 import { fitStage, layoutRect, visualRect } from './ui/geometry.ts';
 import { backHint, HINTS, renderHints } from './ui/hints.ts';
 import { type Action, actionOf, LONG_PRESS_MS } from './ui/keys.ts';
@@ -143,6 +144,8 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
     sceneFor(now()),
   );
   const sky = createSkyRenderer(LOCATION); // after the landscape: it colours its gradients
+  const frost = createFrost(stage, $<HTMLElement>('#land') as unknown as SVGSVGElement);
+  let lastFrost = '';
   const row = createHomeRow($('#row'));
   const launchpad = createLaunchpad($('#launchpad'));
   const launch = createLaunchTransition(stage);
@@ -175,6 +178,13 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
       exactHeight: prefs.exactHeight,
       textBox: textBox(),
     });
+    // The panels' frosted background follows the sky once a minute, and at once on a new landscape.
+    const frostKey = `${scene}|${Math.floor(time / 60_000)}`;
+
+    if (frostKey !== lastFrost) {
+      lastFrost = frostKey;
+      frost.update(sky.scene);
+    }
   };
 
   const applyLook = () => {

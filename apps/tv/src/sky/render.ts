@@ -3,6 +3,7 @@
  */
 
 import type { Location } from '../config.ts';
+import type { FrostScene } from '../lib/frost.ts';
 
 import { itemAt } from '../lib/assert.ts';
 import { type SceneId, SCENES } from '../scenes/catalog.ts';
@@ -31,6 +32,8 @@ export interface SkyRenderer {
   render(t: number, scene: SceneId, group: SVGGElement, options: SkyOptions): void;
   /** Star visibility at the last render (0 = day, 1 = night). */
   readonly starLevel: number;
+  /** What was painted last, for the frosted background of the panels (null before the first paint). */
+  readonly scene: FrostScene | null;
   /** Forgets the cached daily arcs (call when the clock layout changes). */
   invalidate(): void;
 }
@@ -103,10 +106,14 @@ export function createSkyRenderer(location: Location): SkyRenderer {
   };
 
   let starLevel = 0;
+  let painted: FrostScene | null = null;
 
   return {
     get starLevel() {
       return starLevel;
+    },
+    get scene() {
+      return painted;
     },
     invalidate() {
       cache = null;
@@ -169,6 +176,22 @@ export function createSkyRenderer(location: Location): SkyRenderer {
       const moonOpacity = s.alt > 2 ? '0.5' : '1';
 
       moon.style.opacity = m.alt > -3 ? moonOpacity : '0';
+      painted = {
+        sky: [top, middle, horizon],
+        sun: {
+          x: sunX + SUN_SIZE / 2,
+          y: sunY + SUN_SIZE / 2,
+          r: SUN_SIZE / 2,
+          opacity: s.alt > -3 ? 1 : 0,
+          colour: mix('#ffe08a', '#ff8a3d', warm),
+        },
+        moon: {
+          x: moonX + r,
+          y: moonY + r,
+          r,
+          opacity: m.alt > -3 ? Number(moonOpacity) * lit : 0,
+        },
+      };
 
       // Reflection on water under the brightest body.
       const sunUp = s.alt > -1;

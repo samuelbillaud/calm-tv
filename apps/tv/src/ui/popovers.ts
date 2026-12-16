@@ -152,6 +152,8 @@ export function createPopovers<Id extends string>(
 
       panel.style.left = `${left}px`;
       panel.style.top = `${button.b + 14}px`;
+      // Its frosted background lines up with the sky behind it (see ui/frost.ts).
+      panel.style.backgroundPosition = `0 0, ${-left}px ${-(button.b + 14)}px`;
       panel.style.transformOrigin = `${(button.l + button.r) / 2 - left}px 0`;
 
       await renderRows(spec, body);
