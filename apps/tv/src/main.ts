@@ -3,6 +3,7 @@ import { applyBootVariant } from './boot-perf.ts';
 import { installDevKeys } from './dev.ts';
 import { createMetrics } from './metrics.ts';
 import { detectPlatform, exitApp, isTizen } from './platform/index.ts';
+import { startRenderProbe } from './render-probe.ts';
 import { startReports } from './report.ts';
 import { installSafetyNet } from './safety.ts';
 
@@ -22,6 +23,7 @@ const safety = installSafetyNet({
 });
 
 if (import.meta.env.VITE_REPORT_URL) {
+  startRenderProbe();
   applyBootVariant();
 }
 const motion = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;

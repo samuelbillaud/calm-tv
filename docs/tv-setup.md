@@ -115,6 +115,10 @@ This installs a report build (the normal one, plus network access to your comput
 writes what it sends to `apps/tv/release/tv-report-<date>.json`: the installed and running apps, the local API's
 answers without what identifies the TV, whether the icons load, then the measures every 20 seconds.
 
+The first step, `render`, comes 7 seconds after Calm TV starts: the resolution the TV draws at, and what slowed its
+intro down, from the very start of the script. Each long task (the main thread busy 50 ms or more) and each late
+frame is set against the start-up mark before it, and the time lost is added up per step.
+
 The last step, `perf`, presses keys by itself for about four minutes: it moves along the row, opens and closes
 Applications, and opens each menu of the top bar, moves down in it and closes it (never OK inside a menu, never on an
 app). It plays them as they are, then without the blurs, without the shadows, and without both. The terminal shows
