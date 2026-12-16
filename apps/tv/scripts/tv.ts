@@ -30,6 +30,7 @@ import { createServer } from 'node:http';
 import { homedir, networkInterfaces } from 'node:os';
 import { basename, join } from 'node:path';
 
+import { WATCHER_SCRIPT, watcherBuild, watcherManifest } from './home-watcher.ts';
 import {
   type SdbDevice,
   formatReport,
@@ -179,8 +180,21 @@ function buildPackage(manifest: (xml: string) => string): void {
     /(<widget[^>]*\sversion=")[^"]*/,
     `$1${version}`,
   );
+  // With `--home-watcher` only: without it, the package has no service, and installing it removes
+  // one installed before (the way back, docs/home-button.md).
+  const watcher = watcherBuild(process.argv);
 
-  writeFileSync(join(DIST, 'config.xml'), manifest(xml));
+  if (watcher !== 'none') {
+    process.env.WATCHER_TRIAL = watcher === 'trial' ? '1' : '';
+    run('pnpm', ['exec', 'vite', 'build', '--config', 'vite.service.config.ts']);
+    mkdirSync(join(DIST, 'service'), { recursive: true });
+    copyFileSync(join(ROOT, 'dist-service', 'home-watcher.js'), join(DIST, WATCHER_SCRIPT));
+    console.log(`Home watcher: ${watcher === 'trial' ? 'trial (never launches anything)' : 'on'}`);
+  }
+  writeFileSync(
+    join(DIST, 'config.xml'),
+    watcher === 'none' ? manifest(xml) : watcherManifest(manifest(xml)),
+  );
   copyFileSync(join(ROOT, 'tizen', 'icon.png'), join(DIST, 'icon.png'));
   run(tizen, ['package', '--type', 'wgt', '--sign', required('TIZEN_PROFILE'), '--', DIST]);
   const built = readdirSync(DIST).find((file) => file.endsWith('.wgt'));

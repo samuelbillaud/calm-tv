@@ -30,6 +30,18 @@ interface TizenBluetoothDevice {
   isConnected: boolean;
 }
 
+type TizenMessageData = { key: string; value: unknown }[];
+
+interface TizenMessagePortApi {
+  requestLocalMessagePort(name: string): {
+    addMessagePortListener(listener: (data: TizenMessageData) => void): number;
+  };
+  requestRemoteMessagePort(
+    appId: string,
+    name: string,
+  ): { sendMessage(data: TizenMessageData): void };
+}
+
 interface TizenApi {
   application: {
     getAppsInfo(
@@ -48,8 +60,8 @@ interface TizenApi {
     addAppStatusChangeListener?: unknown;
     getAppsUsageInfo?: unknown;
   };
-  /** Messages between an app and its service; only checked for by the report build. */
-  messageport?: unknown;
+  /** Messages between Calm TV and its Home watcher (docs/home-button.md). */
+  messageport?: TizenMessagePortApi;
   /** Only used by the report build (needs the filesystem.read privilege). */
   filesystem?: {
     listDirectory(
