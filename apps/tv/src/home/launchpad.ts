@@ -29,6 +29,7 @@ export interface Launchpad {
   /** The number of cells in each section, in order. */
   readonly sections: readonly number[];
   readonly isOpen: boolean;
+  /** Builds the grid, unless it was built from the same apps and favourites (no rebuild). */
   render(apps: readonly AppInfo[], favorites: readonly string[]): void;
   updateBadges(favorites: readonly string[]): void;
   focus(index: number): void;
@@ -64,6 +65,9 @@ export function createLaunchpad(overlay: HTMLElement): Launchpad {
   let scroll = 0;
   let isOpen = false;
   let closeTimer = 0;
+  // What the grid was built from: built again only when it changes, not at every opening.
+  let builtApps: readonly AppInfo[] | null = null;
+  let builtFavorites = '';
 
   const scrollTo = (offset: number) => {
     scroll = offset;
@@ -82,6 +86,13 @@ export function createLaunchpad(overlay: HTMLElement): Launchpad {
     },
 
     render(apps, favorites) {
+      const favoritesKey = favorites.join('\n');
+
+      if (apps === builtApps && favoritesKey === builtFavorites) {
+        return;
+      }
+      builtApps = apps;
+      builtFavorites = favoritesKey;
       const pinned = favorites.flatMap((id) => apps.filter((app) => app.id === id));
       const others = apps.filter((app) => !favorites.includes(app.id));
       const favoriteTiles = pinned.map((app) => createTile('app', app));
