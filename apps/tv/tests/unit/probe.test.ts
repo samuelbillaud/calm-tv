@@ -8,6 +8,7 @@ import {
   formatReport,
   HOME_KEY,
   PROBES,
+  sdbDevice,
   toResult,
   verdict,
 } from '../../scripts/probe.ts';
@@ -141,5 +142,29 @@ describe('formatReport', () => {
 
     expect(report).toContain('… (truncated)');
     expect(report.length).toBeLessThan(4000);
+  });
+});
+
+describe('sdbDevice', () => {
+  const devices = [
+    'List of devices attached ',
+    '192.168.68.52:26101    device          QE50Q68CAUXXC',
+    'emulator-26101         device          m-0612-1',
+    '',
+  ].join('\n');
+
+  it('gives the serial for sdb -s and the name for tizen --target', () => {
+    expect(sdbDevice(devices, '192.168.68.52')).toEqual({
+      serial: '192.168.68.52:26101',
+      name: 'QE50Q68CAUXXC',
+    });
+  });
+
+  it('never takes another IP that only starts the same', () => {
+    expect(sdbDevice('192.168.68.520:26101 device TV', '192.168.68.52')).toBeNull();
+  });
+
+  it('says when the TV is not listed', () => {
+    expect(sdbDevice(devices, '10.0.0.2')).toBeNull();
   });
 });

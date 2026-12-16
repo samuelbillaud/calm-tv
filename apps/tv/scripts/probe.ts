@@ -196,3 +196,25 @@ export function formatReport(
 export function summaryLine({ probe, outcome }: ProbeResult): string {
   return `${MARK[outcome].padEnd(10)} ${probe.id.padEnd(11)} ${probe.why}`;
 }
+
+/** The TV as `sdb devices` lists it: `sdb -s` takes its serial, `tizen --target` its name. */
+export interface SdbDevice {
+  /** First column, e.g. `192.168.1.20:26101`. */
+  serial: string;
+  /** Last column, e.g. `QE55Q80C`. */
+  name: string;
+}
+
+/** The device at this IP in the output of `sdb devices`, or `null` if it is not listed. */
+export function sdbDevice(devices: string, ip: string): SdbDevice | null {
+  for (const line of devices.split('\n')) {
+    const columns = line.trim().split(/\s+/);
+    const serial = columns[0] ?? '';
+
+    if (serial === ip || serial.startsWith(`${ip}:`)) {
+      return { serial, name: columns.at(-1) ?? serial };
+    }
+  }
+
+  return null;
+}
