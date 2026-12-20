@@ -51,4 +51,18 @@ describe('summarizeRender', () => {
       'ready',
     ]);
   });
+
+  it('tells how long each step took since the one before, finer steps included', () => {
+    const { took } = summarizeRender([], [], { ...boot, landscape: 300, row: 850 });
+
+    expect(took).toEqual({
+      script: 40,
+      platform: 20,
+      landscape: 240,
+      painted: 500,
+      row: 50,
+      started: 50,
+      ready: 1300,
+    });
+  });
 });
