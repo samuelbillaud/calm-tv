@@ -1,8 +1,9 @@
 /**
  * Calm TV's Home watcher: a Tizen web service, packaged with Calm TV only by
- * `pnpm tv:package --home-watcher` (docs/home-button.md). Every second it asks the TV's local API
- * whether Calm TV, and the apps Calm TV told it about, are on screen; `src/lib/home-watcher.ts`
- * decides, and this file only does what it answers: launch Calm TV again.
+ * `pnpm tv:package --home-watcher` (docs/home-button.md). About every second it asks the TV's local
+ * API whether Calm TV is on screen and, only once it is gone, which of the apps Calm TV told it about
+ * is; `src/lib/home-watcher.ts` decides, and this file only does what it answers: launch Calm TV
+ * again. One question at a time, each with a time limit: the API is slow while the TV is busy.
  *
  * In a trial build (`--home-watcher=trial`), it never launches anything: it only logs what it would
  * have done, so a press of Home on the real TV can be checked first.
@@ -11,9 +12,12 @@
 import {
   type KnownApp,
   type WatcherInput,
+  askOrder,
   decodeMessage,
+  firstShown,
   initialWatcher,
   localApiIds,
+  needsApps,
   watch,
   WATCHER_LOG_PORT,
   WATCHER_PORT,
@@ -25,14 +29,23 @@ declare const require: ((name: string) => unknown) | undefined;
 
 const CALM_TV = 'CalmTvHome.CalmTV';
 const LOCAL_API = 'http://127.0.0.1:8001/api/v2/applications/';
+/** Pause between two polls, counted from the end of the last one: polls never overlap. */
 const POLL_MS = 1000;
+/** An answer slower than this is no answer: the watcher then does nothing. */
+const ANSWER_MS = 1500;
+/** A poll slower than this is logged: the TV was busy. */
+const SLOW_POLL_MS = 1000;
 const LOG_SIZE = 200;
 
 let state = initialWatcher(true);
-let timer: ReturnType<typeof setInterval> | undefined;
-/** The local API ID each followed app answered to; `null`: none did. */
+let timer: ReturnType<typeof setTimeout> | undefined;
+let stopped = false;
+/** The local API ID each followed app answers to; `null`: the API does not know it. */
 const apiIds = new Map<string, string | null>();
 let known: KnownApp[] = [];
+/** The app last seen on screen, asked about first at the next poll. */
+let lastShown: string | null = null;
+let lastWhy = '';
 const log: string[] = [];
 
 function note(line: string): void {
@@ -51,12 +64,31 @@ function note(line: string): void {
   }
 }
 
-/** GET on the local API: the body, or `null` (no answer, or not 200). */
-function get(url: string): Promise<string | null> {
+/** What the local API answered about an app: its body, `'missing'` (404), or `null` (no answer). */
+type Answer = string | 'missing' | null;
+
+function answerOf(status: number | undefined, body: string): Answer {
+  if (status === 200) {
+    return body;
+  }
+
+  return status === 404 ? 'missing' : null;
+}
+
+/** GET on the local API, given up after `ANSWER_MS`. */
+function get(url: string): Promise<Answer> {
   if (typeof fetch === 'function') {
-    return fetch(url)
-      .then((response) => (response.ok ? response.text() : null))
-      .catch(() => null);
+    const abort = typeof AbortController === 'function' ? new AbortController() : null;
+    const limit = setTimeout(() => abort?.abort(), ANSWER_MS);
+
+    return Promise.race([
+      fetch(url, { signal: abort?.signal }).then(async (response) =>
+        answerOf(response.status, await response.text()),
+      ),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), ANSWER_MS)),
+    ])
+      .catch(() => null)
+      .finally(() => clearTimeout(limit));
   }
   const http = require?.('http') as
     | {
@@ -70,6 +102,7 @@ function get(url: string): Promise<string | null> {
         ): {
           on(event: string, listener: () => void): void;
           setTimeout(ms: number, listener: () => void): void;
+          destroy(): void;
         };
       }
     | undefined;
@@ -84,56 +117,85 @@ function get(url: string): Promise<string | null> {
 
       response.setEncoding('utf8');
       response.on('data', (chunk) => (body += chunk ?? ''));
-      response.on('end', () => resolve(response.statusCode === 200 ? body : null));
+      response.on('end', () => resolve(answerOf(response.statusCode, body)));
     });
 
     request.on('error', () => resolve(null));
-    request.setTimeout(800, () => resolve(null));
+    request.setTimeout(ANSWER_MS, () => {
+      request.destroy();
+      resolve(null);
+    });
   });
 }
 
-/** Whether the app is on screen, by its local API ID; `null`: no answer. */
-async function visible(apiId: string): Promise<boolean | null> {
-  const body = await get(`${LOCAL_API}${encodeURIComponent(apiId)}`);
+/** Whether the app is on screen, by its local API ID: `'missing'` if the API does not know it. */
+async function visible(apiId: string): Promise<boolean | 'missing' | null> {
+  const answer = await get(`${LOCAL_API}${encodeURIComponent(apiId)}`);
 
-  if (body === null) {
-    return null;
+  if (answer === null || answer === 'missing') {
+    return answer;
   }
   try {
-    return (JSON.parse(body) as { visible?: unknown }).visible === true;
+    return (JSON.parse(answer) as { visible?: unknown }).visible === true;
   } catch {
     return null;
   }
 }
 
-/** The local API ID an app answers to, found once and kept. */
-async function apiIdOf(app: KnownApp): Promise<string | null> {
+/**
+ * The local API ID an app answers to (kept once found), `null` if the API does not know it, or
+ * `undefined` when it did not answer: then it is asked again next time.
+ */
+async function apiIdOf(app: KnownApp): Promise<string | null | undefined> {
   const found = apiIds.get(app.id);
 
   if (found !== undefined) {
     return found;
   }
-  let answer: string | null = null;
-
   for (const id of localApiIds(app, WATCHED_APPS)) {
     // eslint-disable-next-line no-await-in-loop
-    if ((await visible(id)) !== null) {
-      answer = id;
-      break;
+    const answer = await visible(id);
+
+    if (answer === null) {
+      return undefined;
+    }
+    if (answer !== 'missing') {
+      apiIds.set(app.id, id);
+      note(`${app.name}: followed as ${id}`);
+
+      return id;
     }
   }
-  apiIds.set(app.id, answer);
-  note(`${app.name}: ${answer ? `followed as ${answer}` : 'unknown to the local API'}`);
+  apiIds.set(app.id, null);
+  note(`${app.name}: unknown to the local API`);
 
-  return answer;
+  return null;
+}
+
+/** Whether a known app is on screen; an app the local API does not know is never seen. */
+async function appShown(appId: string): Promise<boolean | null> {
+  const app = known.find((item) => item.id === appId);
+  const id = app ? await apiIdOf(app) : null;
+
+  if (id === undefined) {
+    return null;
+  }
+  if (id === null) {
+    return false;
+  }
+  const answer = await visible(id);
+
+  return answer === 'missing' ? false : answer;
 }
 
 function feed(input: WatcherInput): void {
   const step = watch(state, input);
 
-  if (step.why !== 'shown' && step.why !== 'not seen yet' && step.why !== 'gone') {
+  // Each change of mind once: a line a second while an app starts said nothing more.
+  if (step.why !== lastWhy && !['shown', 'not seen yet', 'gone'].includes(step.why)) {
     note(step.why);
   }
+  lastWhy = step.why;
   state = step.state;
   if (step.action !== 'bringBack') {
     return;
@@ -148,19 +210,46 @@ function feed(input: WatcherInput): void {
 }
 
 async function poll(): Promise<void> {
-  const calmVisible = await visible(CALM_TV);
-  const visibleApps: string[] = [];
+  const started = Date.now();
+  const calm = await visible(CALM_TV);
+  const calmVisible = calm === 'missing' ? null : calm;
+  let visibleApps: string[] | null = [];
 
-  for (const app of known) {
-    // eslint-disable-next-line no-await-in-loop
-    const id = await apiIdOf(app);
+  // The apps are asked about only once Calm TV is gone and the watcher may act: most of the time,
+  // one question is enough.
+  if (calmVisible === false && needsApps(state)) {
+    const order = askOrder(
+      known.map((app) => app.id),
+      state.away,
+      lastShown,
+    );
 
-    // eslint-disable-next-line no-await-in-loop
-    if (id && (await visible(id))) {
-      visibleApps.push(app.id);
-    }
+    visibleApps = await firstShown(order, appShown);
+    lastShown = visibleApps?.[0] ?? lastShown;
   }
-  feed({ type: 'poll', at: Date.now(), calmVisible, visibleApps });
+  const took = Date.now() - started;
+
+  if (took > SLOW_POLL_MS) {
+    note(`slow answers: ${took} ms`);
+  }
+  // A slow poll is stale: its answers may no longer be true.
+  feed({
+    type: 'poll',
+    at: Date.now(),
+    calmVisible: took > 2 * ANSWER_MS ? null : calmVisible,
+    visibleApps,
+  });
+}
+
+function schedule(): void {
+  if (stopped) {
+    return;
+  }
+  timer = setTimeout(() => {
+    void poll()
+      .catch((error: unknown) => note(`poll failed: ${String(error)}`))
+      .then(schedule);
+  }, POLL_MS);
 }
 
 async function receive(data: { key: string; value: unknown }[]): Promise<void> {
@@ -176,12 +265,14 @@ async function receive(data: { key: string; value: unknown }[]): Promise<void> {
     feed({ type: 'enabled', at: Date.now(), on: message.on });
   } else if (message.away.reason === 'app' && 'name' in message.away) {
     const app = { id: message.away.appId, name: message.away.name };
-    // An app the local API cannot tell about: the watcher cannot see it leave, so it stands down.
-    const apiId = await apiIdOf(app);
 
-    if (apiId && !known.some((item) => item.id === app.id)) {
+    if (!known.some((item) => item.id === app.id)) {
       known = [...known, app];
     }
+    // An app the local API cannot tell about (or that did not answer): the watcher cannot see it
+    // leave, so it stands down.
+    const apiId = await apiIdOf(app);
+
     feed({
       type: 'away',
       at: Date.now(),
@@ -201,12 +292,13 @@ export function onStart(): void {
   } catch (error) {
     note(`no message port: ${String(error)}`);
   }
-  timer = setInterval(() => void poll(), POLL_MS);
+  schedule();
 }
 
 export function onStop(): void {
   note('stopped');
+  stopped = true;
   if (timer !== undefined) {
-    clearInterval(timer);
+    clearTimeout(timer);
   }
 }

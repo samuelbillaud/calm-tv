@@ -20,8 +20,16 @@ export type Away =
   | { reason: 'source' | 'samsung' | 'untracked' };
 
 export type WatcherInput =
-  /** What the TV's local API answered: whether Calm TV is on screen (`null`: no answer), and which known apps are. */
-  | { type: 'poll'; at: number; calmVisible: boolean | null; visibleApps: readonly string[] }
+  /**
+   * What the TV's local API answered: whether Calm TV is on screen, and which known apps are (see
+   * `firstShown`). `null`: no answer, and the watcher never acts blind.
+   */
+  | {
+      type: 'poll';
+      at: number;
+      calmVisible: boolean | null;
+      visibleApps: readonly string[] | null;
+    }
   | { type: 'away'; at: number; away: Away }
   | { type: 'enabled'; at: number; on: boolean };
 
@@ -99,12 +107,21 @@ export function watch(state: WatcherState, input: WatcherInput): WatcherStep {
   if (away && away.reason !== 'app') {
     return keep(next, `stands down: ${away.reason}`);
   }
+  if (input.visibleApps === null) {
+    // Calm TV is gone, but whether an app took its place is not known: an app that did not answer
+    // may be the one on screen.
+    return keep({ ...next, goneSince: null }, 'no answer about the apps');
+  }
   if (away?.reason === 'app') {
     if (input.visibleApps.includes(away.appId)) {
       return keep({ ...next, away: { ...away, appSeen: true }, goneSince: null }, 'app shown');
     }
-    if (!away.appSeen && input.at - away.at < LAUNCH_GRACE_MS) {
-      return keep(next, 'app starting');
+    if (!away.appSeen) {
+      // Never seen on screen: still starting, or an app the local API reports wrongly. Either way,
+      // bringing Calm TV back could pull the user out of it: past the grace, the watcher stands down.
+      return input.at - away.at < LAUNCH_GRACE_MS
+        ? keep(next, 'app starting')
+        : keep({ ...next, away: { ...away, reason: 'untracked' } }, 'app never seen: stands down');
     }
   }
   if (input.visibleApps.length > 0) {
@@ -127,6 +144,53 @@ export function watch(state: WatcherState, input: WatcherInput): WatcherStep {
     action: 'bringBack',
     why: away ? 'the app left' : 'left without a word',
   };
+}
+
+/**
+ * Whether the next poll must ask about the apps, beyond Calm TV: only when Calm TV is gone and the
+ * watcher may act. Most of the time, one question a second is enough.
+ */
+export const needsApps = (state: WatcherState): boolean =>
+  state.enabled && state.seen && !state.shown && !(state.away && state.away.reason !== 'app');
+
+/**
+ * The order to ask about apps in, so that the one on screen is usually found first: the app Calm TV
+ * launched, then the one last seen on screen, then the other known ones.
+ */
+export function askOrder(
+  known: readonly string[],
+  away: WatcherState['away'],
+  lastShown: string | null,
+): string[] {
+  const first = away?.reason === 'app' ? [away.appId] : [];
+
+  return [...new Set([...first, ...(lastShown ? [lastShown] : []), ...known])];
+}
+
+/**
+ * Asks about the apps one at a time, in order, and stops at the first one on screen: its ID alone,
+ * none (`[]`), or `null` when an app did not answer before one was found (it may be the one shown).
+ * One at a time, as the TV's local API is slow to answer while it is busy.
+ */
+export async function firstShown(
+  order: readonly string[],
+  ask: (appId: string) => Promise<boolean | null>,
+): Promise<string[] | null> {
+  let unanswered = false;
+
+  for (const appId of order) {
+    // eslint-disable-next-line no-await-in-loop
+    const shown = await ask(appId);
+
+    if (shown === true) {
+      return [appId];
+    }
+    if (shown === null) {
+      unanswered = true;
+    }
+  }
+
+  return unanswered ? null : [];
 }
 
 // ---------- Between Calm TV and its watcher ----------

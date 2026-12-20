@@ -3,20 +3,23 @@ import { describe, expect, it } from 'vitest';
 import {
   type WatcherInput,
   type WatcherState,
+  askOrder,
   decodeMessage,
   encodeMessage,
+  firstShown,
   GONE_FOR_MS,
   initialWatcher,
   LAUNCH_GRACE_MS,
   localApiIds,
   MAX_BRING_BACKS,
+  needsApps,
   watch,
 } from '../../src/lib/home-watcher.ts';
 
 const poll = (
   at: number,
   calmVisible: boolean | null,
-  visibleApps: string[] = [],
+  visibleApps: string[] | null = [],
 ): WatcherInput => ({
   type: 'poll',
   at,
@@ -98,15 +101,49 @@ describe('Home watcher', () => {
     expect(actions).toEqual([60_000 + GONE_FOR_MS]);
   });
 
-  it('gives up on an app that never shows, after the grace', () => {
-    const { actions } = play([
+  it('stands down for an app it never sees on screen, until Calm TV shows again', () => {
+    // On the TV, YouTube was on screen but never seen as such: the watcher must not pull the user
+    // out of it.
+    const { actions, state } = play([
       poll(0, true),
-      { type: 'away', at: 0, away: { reason: 'app', appId: 'broken' } },
+      { type: 'away', at: 0, away: { reason: 'app', appId: 'youtube' } },
+      poll(1000, false),
       poll(LAUNCH_GRACE_MS, false),
       poll(LAUNCH_GRACE_MS + GONE_FOR_MS, false),
+      poll(600_000, false),
     ]);
 
-    expect(actions).toEqual([LAUNCH_GRACE_MS + GONE_FOR_MS]);
+    expect(actions).toEqual([]);
+    expect(state.away?.reason).toBe('untracked');
+    expect(
+      play([poll(700_000, true), poll(701_000, false), poll(701_000 + GONE_FOR_MS, false)], state)
+        .actions,
+    ).toEqual([701_000 + GONE_FOR_MS]);
+  });
+
+  it('never acts when the apps did not answer: one of them may be on screen', () => {
+    const { actions } = play([
+      poll(0, true),
+      { type: 'away', at: 100, away: { reason: 'app', appId: 'youtube' } },
+      poll(3000, false, ['youtube']),
+      poll(60_000, false, null),
+      poll(60_000 + GONE_FOR_MS, false, null),
+      poll(60_000 + 10 * GONE_FOR_MS, false, null),
+    ]);
+
+    expect(actions).toEqual([]);
+  });
+
+  it('starts counting again after an unanswered poll', () => {
+    const { actions } = play([
+      poll(0, true),
+      poll(500, false),
+      poll(1000, false, null),
+      poll(1500, false),
+      poll(1500 + GONE_FOR_MS - 1, false),
+    ]);
+
+    expect(actions).toEqual([]);
   });
 
   it('stands down for a source, Samsung home or an app it cannot follow, until Calm TV shows again', () => {
@@ -181,5 +218,54 @@ describe('localApiIds', () => {
       'znCs95n93Q.OqeeTV',
       'znCs95n93Q',
     ]);
+  });
+});
+
+describe('what the watcher asks the TV', () => {
+  it('asks only about Calm TV while it is on screen, or when the watcher cannot act', () => {
+    const shown = play([poll(0, true)]).state;
+    const gone = play([poll(0, true), poll(500, false)]).state;
+    const standingDown = play([
+      poll(0, true),
+      { type: 'away', at: 100, away: { reason: 'samsung' } },
+      poll(500, false),
+    ]).state;
+
+    expect(needsApps(initialWatcher(true))).toBe(false);
+    expect(needsApps(shown)).toBe(false);
+    expect(needsApps(gone)).toBe(true);
+    expect(needsApps(standingDown)).toBe(false);
+    expect(needsApps({ ...gone, enabled: false })).toBe(false);
+  });
+
+  it('asks first about the app launched, then the one last seen, then the others', () => {
+    const away = { reason: 'app' as const, appId: 'netflix', at: 0, appSeen: false };
+
+    expect(askOrder(['a', 'netflix', 'b'], away, 'b')).toEqual(['netflix', 'b', 'a']);
+    expect(askOrder(['a', 'b'], null, null)).toEqual(['a', 'b']);
+  });
+
+  it('stops at the first app on screen', async () => {
+    const asked: string[] = [];
+    const shown = await firstShown(['a', 'b', 'c'], (id) => {
+      asked.push(id);
+
+      return Promise.resolve(id === 'b');
+    });
+
+    expect(shown).toEqual(['b']);
+    expect(asked).toEqual(['a', 'b']);
+  });
+
+  it('knows nothing when an app did not answer and none was found on screen', async () => {
+    const answers: Record<string, boolean | null> = { a: false, b: null, c: false };
+
+    expect(await firstShown(['a', 'b', 'c'], (id) => Promise.resolve(answers[id] ?? null))).toBe(
+      null,
+    );
+    expect(await firstShown(['b', 'c', 'a'], () => Promise.resolve(false))).toEqual([]);
+    expect(await firstShown(['b', 'a'], (id) => Promise.resolve(id === 'a' ? true : null))).toEqual(
+      ['a'],
+    );
   });
 });
