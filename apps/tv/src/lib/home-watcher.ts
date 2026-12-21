@@ -50,6 +50,10 @@ export interface WatcherState {
 
 /** Gone this long without a word, and with no known app on screen: Home was pressed. */
 export const GONE_FOR_MS = 1200;
+/** Pause between two polls, counted from the end of the last one: polls never overlap. */
+export const POLL_MS = 1000;
+/** The same pause while Calm TV's absence is being confirmed: the watcher acts sooner. */
+export const CONFIRM_POLL_MS = 300;
 /** An app launched from Calm TV may take this long to show. */
 export const LAUNCH_GRACE_MS = 15_000;
 /** Brought back this many times within a minute: something else is going on, the watcher stops. */
@@ -176,21 +180,26 @@ export async function firstShown(
   order: readonly string[],
   ask: (appId: string) => Promise<boolean | null>,
 ): Promise<string[] | null> {
-  let unanswered = false;
+  const [first, ...rest] = order;
 
-  for (const appId of order) {
-    // eslint-disable-next-line no-await-in-loop
-    const shown = await ask(appId);
+  if (first === undefined) {
+    return [];
+  }
+  // The first app alone: while it is on screen, one question is enough.
+  const firstAnswer = await ask(first);
 
-    if (shown === true) {
-      return [appId];
-    }
-    if (shown === null) {
-      unanswered = true;
-    }
+  if (firstAnswer === true) {
+    return [first];
+  }
+  // The others together: once it left, the answer comes in one wait instead of one per app.
+  const answers = [firstAnswer, ...(await Promise.all(rest.map(ask)))];
+  const shown = order.find((_, index) => answers[index] === true);
+
+  if (shown !== undefined) {
+    return [shown];
   }
 
-  return unanswered ? null : [];
+  return answers.includes(null) ? null : [];
 }
 
 // ---------- Between Calm TV and its watcher ----------
@@ -247,4 +256,9 @@ export function localApiIds(app: KnownApp, storeId: string | undefined): string[
   const packageId = /^([0-9A-Za-z]{10})\./.exec(app.id)?.[1];
 
   return [...new Set([...(storeId ? [storeId] : []), app.id, ...(packageId ? [packageId] : [])])];
+}
+
+/** How long to wait before the next poll: shorter while Calm TV's absence is being confirmed. */
+export function nextPollIn(state: WatcherState): number {
+  return state.goneSince === null ? POLL_MS : CONFIRM_POLL_MS;
 }

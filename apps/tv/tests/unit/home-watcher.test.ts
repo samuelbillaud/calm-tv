@@ -4,6 +4,7 @@ import {
   type WatcherInput,
   type WatcherState,
   askOrder,
+  CONFIRM_POLL_MS,
   decodeMessage,
   encodeMessage,
   firstShown,
@@ -13,6 +14,8 @@ import {
   localApiIds,
   MAX_BRING_BACKS,
   needsApps,
+  nextPollIn,
+  POLL_MS,
   watch,
 } from '../../src/lib/home-watcher.ts';
 
@@ -250,16 +253,41 @@ describe('what the watcher asks the TV', () => {
     expect(askOrder(['a', 'b'], null, null)).toEqual(['a', 'b']);
   });
 
-  it('stops at the first app on screen', async () => {
+  it('asks only the first app while it is on screen', async () => {
     const asked: string[] = [];
     const shown = await firstShown(['a', 'b', 'c'], (id) => {
       asked.push(id);
 
-      return Promise.resolve(id === 'b');
+      return Promise.resolve(id === 'a');
     });
 
-    expect(shown).toEqual(['b']);
-    expect(asked).toEqual(['a', 'b']);
+    expect(shown).toEqual(['a']);
+    expect(asked).toEqual(['a']);
+  });
+
+  it('then asks the others together, and keeps the first one shown in order', async () => {
+    let waiting = 0;
+    let most = 0;
+    const shown = await firstShown(['a', 'b', 'c', 'd'], async (id) => {
+      waiting += 1;
+      most = Math.max(most, waiting);
+      await Promise.resolve();
+      waiting -= 1;
+
+      return id === 'c' || id === 'd';
+    });
+
+    expect(shown).toEqual(['c']);
+    expect(most).toBe(3);
+    expect(await firstShown([], () => Promise.resolve(true))).toEqual([]);
+  });
+
+  it('polls faster while the absence of Calm TV is being confirmed', () => {
+    const shown = play([poll(0, true)]).state;
+    const confirming = play([poll(0, true), poll(500, false)]).state;
+
+    expect(nextPollIn(shown)).toBe(POLL_MS);
+    expect(nextPollIn(confirming)).toBe(CONFIRM_POLL_MS);
   });
 
   it('knows nothing when an app did not answer and none was found on screen', async () => {

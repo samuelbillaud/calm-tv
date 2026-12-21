@@ -18,6 +18,7 @@ import {
   initialWatcher,
   localApiIds,
   needsApps,
+  nextPollIn,
   watch,
   WATCHER_LOG_PORT,
   WATCHER_PORT,
@@ -30,8 +31,6 @@ declare const require: ((name: string) => unknown) | undefined;
 
 const CALM_TV = 'CalmTvHome.CalmTV';
 const LOCAL_API = 'http://127.0.0.1:8001/api/v2/applications/';
-/** Pause between two polls, counted from the end of the last one: polls never overlap. */
-const POLL_MS = 1000;
 /** An answer slower than this is no answer: the watcher then does nothing. */
 const ANSWER_MS = 1500;
 /** A poll slower than this is logged: the TV was busy. */
@@ -176,6 +175,16 @@ async function apiIdOf(app: KnownApp): Promise<string | null | undefined> {
   return null;
 }
 
+/** Finds the local API's ID of every followed app not looked up yet, one after the other. */
+async function learnIds(): Promise<void> {
+  for (const app of known) {
+    if (!apiIds.has(app.id)) {
+      // eslint-disable-next-line no-await-in-loop
+      await apiIdOf(app);
+    }
+  }
+}
+
 /** Whether a known app is on screen; an app the local API does not know is never seen. */
 async function appShown(appId: string): Promise<boolean | null> {
   const app = known.find((item) => item.id === appId);
@@ -196,7 +205,7 @@ function feed(input: WatcherInput): void {
   const step = watch(state, input);
 
   // Each change of mind once: a line a second while an app starts said nothing more.
-  if (step.why !== lastWhy && !['shown', 'not seen yet', 'gone'].includes(step.why)) {
+  if (step.why !== lastWhy && !['shown', 'not seen yet'].includes(step.why)) {
     note(step.why);
   }
   lastWhy = step.why;
@@ -253,7 +262,7 @@ function schedule(): void {
     void poll()
       .catch((error: unknown) => note(`poll failed: ${String(error)}`))
       .then(schedule);
-  }, POLL_MS);
+  }, nextPollIn(state));
 }
 
 async function receive(data: { key: string; value: unknown }[]): Promise<void> {
@@ -282,6 +291,8 @@ async function receive(data: { key: string; value: unknown }[]): Promise<void> {
       at: Date.now(),
       away: apiId ? { reason: 'app', appId: app.id } : { reason: 'untracked' },
     });
+    // The other apps' IDs now, while the app plays, not once Home is pressed.
+    await learnIds();
   } else {
     feed({ type: 'away', at: Date.now(), away: message.away });
   }
