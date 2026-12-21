@@ -9,6 +9,7 @@ import type { Metrics } from './metrics.ts';
 import type { AppInfo, InputSource, Platform, SystemTarget } from './platform/types.ts';
 import type { RecordedError } from './safety.ts';
 
+import { bootStep } from './boot-steps.ts';
 import { runBoot } from './boot.ts';
 import { DEFAULT_FAVORITES, LOCATION, MAX_FAVORITES } from './config.ts';
 import {
@@ -71,6 +72,9 @@ export interface CalmTv {
   ready: Promise<void>;
   destroy(): void;
 }
+
+/** After the first app is selected: the top bar, which lands last, has landed by then. */
+const BUILD_LAUNCHPAD_AFTER_MS = 800;
 
 const $ = <T extends HTMLElement = HTMLElement>(selector: string): T => requireElement<T>(selector);
 
@@ -142,11 +146,17 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
     $('#snowfall'),
     sceneFor(now()),
   );
+
+  bootStep('landscape');
   const sky = createSkyRenderer(LOCATION); // after the landscape: it colours its gradients
+
+  bootStep('sky');
   const row = createHomeRow($('#row'));
   const launchpad = createLaunchpad($('#launchpad'));
   const launch = createLaunchTransition(stage);
   const editbar = $('#editbar');
+
+  bootStep('views');
 
   const favoriteApps = () =>
     favorites.map((id) => apps.find((app) => app.id === id)).filter((app) => app !== undefined);
@@ -222,7 +232,10 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
     favorites = prefs.favorites
       ? pruneFavorites(prefs.favorites, apps, MAX_FAVORITES)
       : defaultFavorites(apps, DEFAULT_FAVORITES, MAX_FAVORITES);
-    launchpad.render(apps, favorites);
+    // Applications (hundreds of tiles and icons) is built after the intro, out of its way.
+    if (!booting || launchpad.isOpen) {
+      launchpad.render(apps, favorites);
+    }
     renderRow();
   };
 
@@ -339,6 +352,8 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
       errors: () => options.errors?.() ?? [],
     }),
   );
+
+  bootStep('popovers');
 
   // ---------- Reorder mode ----------
   function startEditing() {
@@ -622,6 +637,7 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
 
   // ---------- Start ----------
   applyLook();
+  bootStep('look');
   // The sky and the landscape get their colours before anything is awaited: their gradients have
   // none until then, and the TV showed black mountains while it read the apps.
   tick();
@@ -631,10 +647,13 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
   // in the whole list, so it is awaited.
   const quick = prefs.favorites ? platform.appsById(prefs.favorites.slice(0, MAX_FAVORITES)) : [];
 
+  bootStep('favorites');
+
   if (quick.length > 0) {
     apps = quick;
     favorites = pruneFavorites(prefs.favorites ?? [], quick, MAX_FAVORITES);
     renderRow();
+    bootStep('row');
     void loadApps().then(() => options.metrics?.mark('apps'));
   } else {
     await loadApps();
@@ -644,6 +663,7 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
   // place depends on the row (painted before it, they would jump a second later).
   tick();
   every(1000, tick);
+  bootStep('placed');
   platform.onAppsChanged(() => void loadApps());
   platform.onResume(() => {
     goHome();
@@ -663,6 +683,7 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
     );
   }
 
+  bootStep('meteors');
   const ready = new Promise<void>((resolve) => {
     runBoot(
       stage,
@@ -676,7 +697,14 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
       },
       motion,
     );
+    bootStep('intro');
   });
+
+  // Once the intro is over and the top bar has landed: Applications is built, so that it opens at
+  // once. Built during the intro, its tiles and icons cost frames on the TV.
+  void ready.then(() =>
+    window.setTimeout(() => launchpad.render(apps, favorites), BUILD_LAUNCHPAD_AFTER_MS),
+  );
 
   return {
     get screen() {

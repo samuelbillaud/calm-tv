@@ -160,16 +160,24 @@ export function describeRender(data: unknown): string {
   if (typeof data !== 'object' || data === null || !('resolution' in data)) {
     return `render: ${JSON.stringify(data)}`;
   }
-  const { resolution, longTasks, lostByStep } = data as {
+  const {
+    resolution,
+    longTasks,
+    lostByStep,
+    took = {},
+  } = data as {
     resolution: { devicePixelRatio: number; inner: string; screen: string };
     longTasks: { at: number; ms: number; after: string }[];
     lostByStep: Record<string, number>;
+    took?: Record<string, number>;
   };
   const tasks = longTasks.map((task) => `${task.ms} ms at ${task.at} (${task.after})`);
   const lost = Object.entries(lostByStep).map(([step, ms]) => `${step} ${ms} ms`);
+  const steps = Object.entries(took).map(([step, ms]) => `${step} ${ms}`);
 
   return [
     `render: ${resolution.inner} at ×${resolution.devicePixelRatio}, screen ${resolution.screen}`,
+    `  steps (ms since the one before): ${steps.join(' · ') || 'none'}`,
     `  long tasks: ${tasks.join(' · ') || 'none'}`,
     `  lost to late frames, by step: ${lost.join(' · ') || 'none'}`,
   ].join('\n');

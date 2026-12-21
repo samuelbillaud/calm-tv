@@ -136,6 +136,7 @@ Adding a landscape takes one entry in [apps/tv/src/scenes/catalog.ts](apps/tv/sr
 | `pnpm check`                 | Lint, types and tests                                             |
 | `pnpm test`                  | Unit tests (Node) and interface tests (Chromium)                  |
 | `pnpm test:visual`           | Screenshot comparisons of every landscape (Linux, run by CI)      |
+| `pnpm test:visual:docker`    | The same on any computer with Docker, against `main` (or a ref)   |
 | `pnpm format`                | Format the code (`pnpm format:check` to only check)               |
 | `pnpm --filter calm-tv size` | After a build: the app's weight on the TV (CI fails above 100 kB) |
 
