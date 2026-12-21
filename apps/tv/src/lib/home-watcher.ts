@@ -238,13 +238,14 @@ export function decodeMessage(
 }
 
 /**
- * The IDs the TV's local API may know an app by, best first: its app ID, its package ID, and the
- * store ID of the few apps whose one is known (`storeIds`, by name).
+ * The IDs the TV's local API may know an app by, best first: the store ID of the few apps whose one is
+ * known (`storeIds`, by name), its app ID, then its package ID. The store ID comes first: the Q68C knows
+ * YouTube by its package ID too, but says it is on screen only under its store ID.
  */
 export function localApiIds(app: KnownApp, storeIds: Readonly<Record<string, string>>): string[] {
   // A web app's ID is its package ID (ten characters), a dot and a name.
   const packageId = /^([0-9A-Za-z]{10})\./.exec(app.id)?.[1];
   const storeId = storeIds[app.name];
 
-  return [...new Set([app.id, ...(packageId ? [packageId] : []), ...(storeId ? [storeId] : [])])];
+  return [...new Set([...(storeId ? [storeId] : []), app.id, ...(packageId ? [packageId] : [])])];
 }

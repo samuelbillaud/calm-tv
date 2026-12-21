@@ -210,10 +210,14 @@ describe('watcher messages', () => {
 });
 
 describe('localApiIds', () => {
-  it('tries the app ID, its package, then its store ID', () => {
+  it('tries the store ID first, then the app ID and its package', () => {
     expect(
       localApiIds({ id: 'org.tizen.netflix-app', name: 'Netflix' }, { Netflix: '3201907018807' }),
-    ).toEqual(['org.tizen.netflix-app', '3201907018807']);
+    ).toEqual(['3201907018807', 'org.tizen.netflix-app']);
+    // On the Q68C, YouTube's package ID is known but never says it is on screen.
+    expect(
+      localApiIds({ id: '9Ur5IzDKqV.TizenYouTube', name: 'YouTube' }, { YouTube: '111299001912' }),
+    ).toEqual(['111299001912', '9Ur5IzDKqV.TizenYouTube', '9Ur5IzDKqV']);
     expect(localApiIds({ id: 'znCs95n93Q.OqeeTV', name: 'Free TV' }, {})).toEqual([
       'znCs95n93Q.OqeeTV',
       'znCs95n93Q',
