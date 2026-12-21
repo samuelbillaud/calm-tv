@@ -9,6 +9,7 @@ import type { Metrics } from './metrics.ts';
 import type { AppInfo, InputSource, Platform, SystemTarget } from './platform/types.ts';
 import type { RecordedError } from './safety.ts';
 
+import { bootStep } from './boot-steps.ts';
 import { runBoot } from './boot.ts';
 import { DEFAULT_FAVORITES, LOCATION, MAX_FAVORITES } from './config.ts';
 import {
@@ -142,11 +143,17 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
     $('#snowfall'),
     sceneFor(now()),
   );
+
+  bootStep('landscape');
   const sky = createSkyRenderer(LOCATION); // after the landscape: it colours its gradients
+
+  bootStep('sky');
   const row = createHomeRow($('#row'));
   const launchpad = createLaunchpad($('#launchpad'));
   const launch = createLaunchTransition(stage);
   const editbar = $('#editbar');
+
+  bootStep('views');
 
   const favoriteApps = () =>
     favorites.map((id) => apps.find((app) => app.id === id)).filter((app) => app !== undefined);
@@ -336,6 +343,8 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
       errors: () => options.errors?.() ?? [],
     }),
   );
+
+  bootStep('popovers');
 
   // ---------- Reorder mode ----------
   function startEditing() {
@@ -619,6 +628,7 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
 
   // ---------- Start ----------
   applyLook();
+  bootStep('look');
   // The sky and the landscape get their colours before anything is awaited: their gradients have
   // none until then, and the TV showed black mountains while it read the apps.
   tick();
@@ -628,10 +638,13 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
   // in the whole list, so it is awaited.
   const quick = prefs.favorites ? platform.appsById(prefs.favorites.slice(0, MAX_FAVORITES)) : [];
 
+  bootStep('favorites');
+
   if (quick.length > 0) {
     apps = quick;
     favorites = pruneFavorites(prefs.favorites ?? [], quick, MAX_FAVORITES);
     renderRow();
+    bootStep('row');
     void loadApps().then(() => options.metrics?.mark('apps'));
   } else {
     await loadApps();
@@ -641,6 +654,7 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
   // place depends on the row (painted before it, they would jump a second later).
   tick();
   every(1000, tick);
+  bootStep('placed');
   platform.onAppsChanged(() => void loadApps());
   platform.onResume(() => {
     goHome();
@@ -660,6 +674,7 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
     );
   }
 
+  bootStep('meteors');
   const ready = new Promise<void>((resolve) => {
     runBoot(
       stage,
@@ -673,6 +688,7 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
       },
       motion,
     );
+    bootStep('intro');
   });
 
   return {
