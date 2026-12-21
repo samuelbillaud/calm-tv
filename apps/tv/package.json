@@ -19,6 +19,7 @@
     "test": "vitest run --project unit --project browser",
     "test:visual": "vitest run --project visual",
     "test:visual:update": "vitest run --project visual --update",
+    "test:visual:docker": "node scripts/visual.ts",
     "check": "pnpm typecheck && pnpm test",
     "tv:package": "node scripts/tv.ts package",
     "tv:install": "node scripts/tv.ts install",

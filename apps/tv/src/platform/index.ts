@@ -1,5 +1,6 @@
 import type { Platform } from './types.ts';
 
+import { bootStep } from '../boot-steps.ts';
 import { createDemoPlatform } from './demo.ts';
 import { type ReportStep, collectStep } from './report.ts';
 import { createTizenPlatform } from './tizen.ts';
@@ -12,6 +13,7 @@ export async function detectPlatform(): Promise<Platform> {
     return createDemoPlatform();
   }
   await loadSamsungProductApi();
+  bootStep('webapis');
 
   return createTizenPlatform(api);
 }

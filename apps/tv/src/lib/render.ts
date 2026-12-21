@@ -46,8 +46,17 @@ export function summarizeRender(
     lostByStep[step] = (lostByStep[step] ?? 0) + Math.round(frame.ms - 1000 / 60);
   }
 
+  // How long each step took since the one before: the marks made inside one long task tell what it
+  // is made of.
+  const took: Record<string, number> = {};
+
+  marks.forEach(([name, time], index) => {
+    took[name] = time - (marks[index - 1]?.[1] ?? 0);
+  });
+
   return {
     marks: Object.fromEntries(marks),
+    took,
     longTasks: tasks.map(({ at, ms }) => ({ at, ms, after: stepAt(at) })),
     lateFrames: late.map(({ at, ms }) => ({ at, ms, after: stepAt(at) })),
     lostByStep,

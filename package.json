@@ -19,6 +19,7 @@
     "test": "pnpm --recursive --if-present test",
     "test:visual": "pnpm --filter calm-tv test:visual",
     "test:visual:update": "pnpm --filter calm-tv test:visual:update",
+    "test:visual:docker": "pnpm --filter calm-tv test:visual:docker",
     "commitlint": "commitlint --from=HEAD~1 --to=HEAD",
     "tv:package": "pnpm --filter calm-tv tv:package",
     "tv:install": "pnpm --filter calm-tv tv:install",
