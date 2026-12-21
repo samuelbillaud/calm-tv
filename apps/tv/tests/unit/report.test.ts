@@ -3,6 +3,7 @@ import type { NetworkInterfaceInfo } from 'node:os';
 import { describe, expect, it } from 'vitest';
 
 import {
+  appendTo,
   describePart,
   hostAddressFor,
   LOCAL_API_ORIGIN,
@@ -129,5 +130,13 @@ describe('appsToAsk', () => {
       'CalmTvHome.CalmTV',
       'org.tizen.x',
     ]);
+  });
+});
+
+describe('appendTo', () => {
+  it('keeps every line of the watcher, in order', () => {
+    expect(appendTo(undefined, 'a')).toEqual(['a']);
+    expect(appendTo(['a'], 'b')).toEqual(['a', 'b']);
+    expect(appendTo('not a list', 'c')).toEqual(['c']);
   });
 });

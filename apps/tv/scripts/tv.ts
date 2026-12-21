@@ -30,7 +30,7 @@ import { createServer } from 'node:http';
 import { homedir, networkInterfaces } from 'node:os';
 import { basename, join } from 'node:path';
 
-import { WATCHER_SCRIPT, watcherBuild, watcherManifest } from './home-watcher.ts';
+import { WATCHER_ID, WATCHER_SCRIPT, watcherBuild, watcherManifest } from './home-watcher.ts';
 import {
   type SdbDevice,
   formatReport,
@@ -41,6 +41,7 @@ import {
   verdict,
 } from './probe.ts';
 import {
+  appendTo,
   describePart,
   hostAddressFor,
   MAX_REPORT_BYTES,
@@ -125,9 +126,16 @@ const commands: Record<string, () => void> = {
     const file = join(RELEASE, reportFileName(new Date()));
     const report: Record<string, unknown> = {};
 
-    process.env.VITE_REPORT_URL = `${origin}/report`;
     // `pnpm tv:report boot`: only the intro's runs (about a minute), without the other steps.
-    process.env.VITE_REPORT_ONLY = process.argv[3] === 'boot' ? 'boot' : '';
+    // `pnpm tv:report watch --home-watcher=trial`: only the watcher's log, for trying it by hand.
+    const only = ['boot', 'watch'].includes(process.argv[3] ?? '') ? (process.argv[3] ?? '') : '';
+    const watcher = watcherBuild(process.argv);
+
+    if (only === 'watch' && watcher === 'none') {
+      fail('"pnpm tv:report watch" needs --home-watcher=trial (or --home-watcher).');
+    }
+    process.env.VITE_REPORT_URL = `${origin}/report`;
+    process.env.VITE_REPORT_ONLY = only;
     buildPackage((manifest) => reportManifest(manifest, origin));
     const target = connect().name;
 
@@ -155,7 +163,9 @@ const commands: Record<string, () => void> = {
 
           return;
         }
-        report[part.step] = part.data;
+        // The watcher's lines add up; any other step is sent once.
+        report[part.step] =
+          part.step === 'watcher' ? appendTo(report.watcher, part.data) : part.data;
         writeFileSync(file, `${JSON.stringify(report, null, 2)}\n`);
         response.writeHead(204).end();
         console.log(`✓ ${new Date().toLocaleTimeString()} · ${describePart(part)}`);
@@ -163,6 +173,18 @@ const commands: Record<string, () => void> = {
     }).listen(REPORT_PORT, '0.0.0.0', () => {
       installPackage(target);
       run(tizen, ['run', '--pkgid', APP_ID, '--target', target]);
+      if (watcher !== 'none') {
+        // The service starts with the TV: started by hand, it is tried without restarting the TV.
+        run(tizen, ['run', '--pkgid', WATCHER_ID, '--target', target]);
+      }
+      if (only === 'watch') {
+        console.log(
+          `\nThe Home watcher runs. Its lines are written here, and to ${file}, once Calm TV is open ` +
+            'again. Ctrl+C to stop, then "pnpm tv:package" and "pnpm tv:install" to go back.\n',
+        );
+
+        return;
+      }
       console.log(
         `\nWaiting for reports on ${origin}, written to ${file}. The steps come 7 s after Calm ` +
           'TV starts; the last one, "perf", presses keys by itself for about four minutes: leave the ' +

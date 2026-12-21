@@ -8,6 +8,8 @@ import { LOCAL_API_ORIGIN } from './report.ts';
 
 /** Where the service's script goes in the package. */
 export const WATCHER_SCRIPT = 'service/home-watcher.js';
+/** The service's ID on the TV. */
+export const WATCHER_ID = 'CalmTvHome.HomeWatcher';
 
 export type WatcherBuild = 'none' | 'trial' | 'on';
 
@@ -31,7 +33,7 @@ export function watcherManifest(xml: string): string {
   const additions = [
     // No double hyphen in an XML comment: the packager refuses it.
     '  <!-- Home watcher: see docs/home-button.md -->',
-    '  <tizen:service id="CalmTvHome.HomeWatcher" type="ui" on-boot="true" auto-restart="true">',
+    `  <tizen:service id="${WATCHER_ID}" type="ui" on-boot="true" auto-restart="true">`,
     `    <tizen:content src="${WATCHER_SCRIPT}"/>`,
     '    <tizen:name>Calm TV Home watcher</tizen:name>',
     '  </tizen:service>',

@@ -65,10 +65,9 @@ decisions live in `apps/tv/src/lib/home-watcher.ts`, with their tests; the servi
 
 ### Trying it
 
-1. **Trial**: `pnpm tv:report boot --home-watcher=trial` (it builds, installs and starts Calm TV, then plays
-   the intro for about a minute). The watcher only logs what it would do; the terminal shows each line
-   (`watcher: …`), once Calm TV is open again. The service starts with the TV: to try it without restarting
-   the TV, start it by hand with `tizen run -p CalmTvHome.HomeWatcher -t <TV name>`. The first time, the TV
+1. **Trial**: `pnpm tv:report watch --home-watcher=trial` (it builds, installs and starts Calm TV and the
+   watcher, without any measure: Calm TV is ready at once). The watcher only logs what it would do; the
+   terminal shows each line (`watcher: …`), once Calm TV is open again. The first time, the TV
    asks to allow access to its local API: allow it. Then press Home on Calm TV, in an app launched from Calm
    TV, and in an app opened from Smart Hub; open Samsung home from Calm TV's settings. Each time, the log must
    say what was expected.

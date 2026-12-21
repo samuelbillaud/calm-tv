@@ -39,6 +39,10 @@ export function startReports(url: string, platform: Platform, metrics: Metrics):
     // Not on a TV, or no message ports: no log.
   }
 
+  // A trial of the watcher by hand: its log only, no measure, no reload.
+  if (import.meta.env.VITE_REPORT_ONLY === 'watch') {
+    return;
+  }
   // One of the intro's runs: only its measure, then the page reloads for the next one.
   if (bootPerfRunning()) {
     void recordBootRun(metrics).then((summary) => summary && post('bootPerf', summary));

@@ -182,3 +182,8 @@ export function describeRender(data: unknown): string {
     `  lost to late frames, by step: ${lost.join(' · ') || 'none'}`,
   ].join('\n');
 }
+
+/** A list with one more item: `previous` when it is a list, or a new one. */
+export function appendTo(previous: unknown, item: unknown): unknown[] {
+  return [...(Array.isArray(previous) ? previous : []), item];
+}
