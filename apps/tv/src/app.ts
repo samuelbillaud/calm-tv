@@ -73,6 +73,9 @@ export interface CalmTv {
   destroy(): void;
 }
 
+/** After the first app is selected: the top bar, which lands last, has landed by then. */
+const BUILD_LAUNCHPAD_AFTER_MS = 800;
+
 const $ = <T extends HTMLElement = HTMLElement>(selector: string): T => requireElement<T>(selector);
 
 export async function startApp(options: AppOptions): Promise<CalmTv> {
@@ -226,7 +229,10 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
     favorites = prefs.favorites
       ? pruneFavorites(prefs.favorites, apps, MAX_FAVORITES)
       : defaultFavorites(apps, DEFAULT_FAVORITES, MAX_FAVORITES);
-    launchpad.render(apps, favorites);
+    // Applications (hundreds of tiles and icons) is built after the intro, out of its way.
+    if (!booting || launchpad.isOpen) {
+      launchpad.render(apps, favorites);
+    }
     renderRow();
   };
 
@@ -690,6 +696,12 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
     );
     bootStep('intro');
   });
+
+  // Once the intro is over and the top bar has landed: Applications is built, so that it opens at
+  // once. Built during the intro, its tiles and icons cost frames on the TV.
+  void ready.then(() =>
+    window.setTimeout(() => launchpad.render(apps, favorites), BUILD_LAUNCHPAD_AFTER_MS),
+  );
 
   return {
     get screen() {
