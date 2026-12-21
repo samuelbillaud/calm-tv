@@ -23,6 +23,7 @@ import {
   WATCHER_PORT,
 } from '../../lib/home-watcher.ts';
 import { WATCHED_APPS } from '../../lib/report.ts';
+import { KNOWN_APPS } from '../known-apps.ts';
 
 /** In the service, `require` loads Node's modules: the web service runtime is Node-based. */
 declare const require: ((name: string) => unknown) | undefined;
@@ -152,7 +153,10 @@ async function apiIdOf(app: KnownApp): Promise<string | null | undefined> {
   if (found !== undefined) {
     return found;
   }
-  for (const id of localApiIds(app, WATCHED_APPS)) {
+  // Calm TV's own list knows more store IDs than the report's.
+  const storeId = KNOWN_APPS[app.id]?.storeId ?? WATCHED_APPS[app.name];
+
+  for (const id of localApiIds(app, storeId)) {
     // eslint-disable-next-line no-await-in-loop
     const answer = await visible(id);
 
