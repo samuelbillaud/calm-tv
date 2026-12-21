@@ -40,7 +40,7 @@ export const SAMSUNG_APPS: Record<
   network: null, // network settings (falls back to `settings`)
   bluetooth: null, // Bluetooth settings (falls back to `settings`)
   store: null, // Samsung Apps store
-  smartHub: null, // original Samsung home screen
+  smartHub: 'com.samsung.tv.csfs', // original Samsung home screen (Smart Hub), on the Q68C (2023)
 };
 
 /** Friendly names for the inputs you use, keyed by the name the TV gives them. */

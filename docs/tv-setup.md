@@ -91,7 +91,8 @@ To find them, open **Settings › Customise home screen › About & diagnostics*
 installed on the TV, hidden system apps included, with its ID. Copy the right ones into `SAMSUNG_APPS`, then
 package and install again.
 
-If you find the IDs for your model, please share them in an issue so they can become defaults.
+Smart Hub is `com.samsung.tv.csfs` on a 2023 Q68C (Tizen 7), and Calm TV uses it by default. If you find the
+IDs for your model, please share them in an issue so they can become defaults.
 
 ## 6. Probe the TV (optional)
 
