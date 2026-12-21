@@ -62,6 +62,7 @@ export function createDemoPlatform(): Platform {
         .map((id) => DEMO_APPS.find((demo) => demo.id === id))
         .filter((demo) => demo !== undefined),
     launchApp: async () => {},
+    followApps: () => {},
     listInputs: async () => DEMO_INPUTS.slice(),
     switchToInput: async () => {},
     leaveInput() {},

@@ -95,6 +95,9 @@ export function describePart({ step, data }: ReportPart): string {
   if (step === 'render') {
     return describeRender(data);
   }
+  if (step === 'watcher') {
+    return `watcher: ${String(data)}`;
+  }
   if (Array.isArray(data)) {
     const shown = data.filter(
       (app: unknown) => typeof app === 'object' && app !== null && 'show' in app && app.show,
@@ -178,4 +181,9 @@ export function describeRender(data: unknown): string {
     `  long tasks: ${tasks.join(' · ') || 'none'}`,
     `  lost to late frames, by step: ${lost.join(' · ') || 'none'}`,
   ].join('\n');
+}
+
+/** A list with one more item: `previous` when it is a list, or a new one. */
+export function appendTo(previous: unknown, item: unknown): unknown[] {
+  return [...(Array.isArray(previous) ? previous : []), item];
 }

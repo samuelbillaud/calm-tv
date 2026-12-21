@@ -68,6 +68,8 @@ export interface Platform {
   appsById(ids: readonly string[]): AppInfo[];
   /** Starts an app. On the TV, our page goes to the background until the user comes back home. */
   launchApp(app: AppInfo): Promise<void>;
+  /** The apps of the home row: the Home watcher leaves them alone on screen (docs/home-button.md). */
+  followApps(apps: readonly AppInfo[]): void;
   listInputs(): Promise<InputSource[]>;
   switchToInput(input: InputSource): Promise<void>;
   /** Leaves an input shown by `switchToInput` (Back or Home pressed). */

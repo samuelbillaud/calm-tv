@@ -10,3 +10,5 @@ interface ImportMetaEnv {
   /** `boot` with `pnpm tv:report boot`: only the intro's runs. */
   readonly VITE_REPORT_ONLY?: string;
 }
+/** Home watcher builds only: the trial logs what it would do, and never launches anything. */
+declare const __WATCHER_TRIAL__: boolean;

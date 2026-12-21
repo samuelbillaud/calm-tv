@@ -16,6 +16,12 @@ import type {
 
 import { SAMSUNG_APPS } from '../config.ts';
 import { isUserApp, shortName } from '../lib/apps.ts';
+import {
+  type WatcherMessage,
+  encodeMessage,
+  WATCHER_APP_ID,
+  WATCHER_PORT,
+} from '../lib/home-watcher.ts';
 import { KNOWN_APPS, smartHubIcon } from './known-apps.ts';
 
 /** Turns a callback-style Tizen call into a promise. */
@@ -63,6 +69,13 @@ function toAppInfo(info: TizenApplicationInformation): AppInfo {
 export function createTizenPlatform(api: TizenApi): Platform {
   const ownId = safe(() => api.application.getCurrentApplication().appInfo.id);
   const sources = new Map<string, TizenVideoSourceInfo>();
+  // Tells the Home watcher, when it is installed (docs/home-button.md); without it, nothing happens.
+  const tell = (message: WatcherMessage) =>
+    safe(() =>
+      api.messageport
+        ?.requestRemoteMessagePort(WATCHER_APP_ID, WATCHER_PORT)
+        .sendMessage(encodeMessage(message)),
+    );
 
   return {
     isTV: true,
@@ -94,7 +107,15 @@ export function createTizenPlatform(api: TizenApi): Platform {
         return info && isUserApp(info) && info.id !== ownId ? [toAppInfo(info)] : [];
       }),
 
-    launchApp: (app) => call<void>((ok, ko) => api.application.launch(app.id, () => ok(), ko)),
+    launchApp(app) {
+      tell({ type: 'away', away: { reason: 'app', appId: app.id, name: app.name } });
+
+      return call<void>((ok, ko) => api.application.launch(app.id, () => ok(), ko));
+    },
+
+    followApps(apps) {
+      tell({ type: 'known', apps: apps.map(({ id, name }) => ({ id, name })) });
+    },
 
     // To verify on the TV: reading the inputs needs the `tv.inputdevice`/`tv.window` privileges.
     async listInputs() {
@@ -195,6 +216,7 @@ export function createTizenPlatform(api: TizenApi): Platform {
       if (!id) {
         return false;
       }
+      tell({ type: 'away', away: { reason: 'samsung' } });
       await call<void>((ok, ko) => api.application.launch(id, () => ok(), ko));
 
       return true;

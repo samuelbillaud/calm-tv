@@ -213,7 +213,10 @@ export async function startApp(options: AppOptions): Promise<CalmTv> {
   };
 
   const renderRow = () => {
-    row.render(favoriteApps());
+    const shown = favoriteApps();
+
+    row.render(shown);
+    platform.followApps(shown);
     rowIndex = clamp(rowIndex, 0, row.cells.length - 1);
     focusView();
   };
