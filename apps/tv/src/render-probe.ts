@@ -4,6 +4,7 @@
  * they can be set against the start-up marks; and at what resolution the TV draws the page.
  */
 
+import { bootSteps } from './boot-steps.ts';
 import { type LateFrame, type LongTask, summarizeRender } from './lib/render.ts';
 
 /** Watches the first seconds only: the intro and what follows it. */
@@ -46,6 +47,7 @@ export function renderReport(boot: Partial<Record<string, number>>) {
       stage: stage ? `${stage.offsetWidth}×${stage.offsetHeight}` : null,
       stageTransform: stage ? getComputedStyle(stage).transform : null,
     },
-    ...summarizeRender(longTasks, lateFrames, boot),
+    // The finer steps (src/boot-steps.ts) with the metrics' marks.
+    ...summarizeRender(longTasks, lateFrames, { ...boot, ...bootSteps() }),
   };
 }
